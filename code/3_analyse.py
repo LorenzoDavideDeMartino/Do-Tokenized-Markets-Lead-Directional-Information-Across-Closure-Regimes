@@ -1,0 +1,347 @@
+"""Stage 3: identification test and inference.
+
+Reads resultats/panel.csv and reports, in order:
+
+1. Identification. Nested logistic regressions of the sign of the reopening gap
+   on X_ext alone, X_we alone, both, then both with controls. If X_we loses its
+   predictive power once X_ext is included, the signal came from Friday's
+   extended session rather than from the weekend.
+2. Significance by permutation across dates. The ten tokens share the same
+   weekends and move together, so the observations are not independent. Gaps
+   are shuffled between dates as whole blocks, which preserves the
+   cross-sectional dependence without modelling it.
+3. Per-token accuracy, with p-values corrected for multiple testing (max-t).
+4. Magnitude: the share of the gap already contained in the token's move.
+5. Walk-forward validation: train on past weekends, predict the next one.
+
+The benchmark is always the majority class, learned on the training data only.
+
+The logistic regression is fitted by Newton's method (iteratively reweighted
+least squares, Lecture 4) rather than through scikit-learn, so that every step
+can be inspected and the code depends on numpy and pandas only.
+"""
+
+from __future__ import annotations
+
+import os
+
+import numpy as np
+import pandas as pd
+
+from config import RESULTS, SEED
+
+os.makedirs(RESULTS, exist_ok=True)
+
+N_PERM = 10000
+TRAIN_FRACTION = 0.8      # the most recent 20% of weekends form the test set
+
+rng = np.random.default_rng(SEED)
+
+
+# ====================================================================== models
+class Standardiser:
+    """Centre and scale, with parameters estimated on the training data only."""
+
+    def fit(self, X: np.ndarray) -> "Standardiser":
+        self.mu_ = X.mean(axis=0)
+        self.sd_ = X.std(axis=0)
+        self.sd_[self.sd_ == 0] = 1.0
+        return self
+
+    def transform(self, X: np.ndarray) -> np.ndarray:
+        return (X - self.mu_) / self.sd_
+
+
+class Logistic:
+    """Logistic regression fitted by Newton's method, with a small ridge penalty.
+
+    Returns are of the order of 0.01. Without standardisation the penalty would
+    shrink the coefficients to almost nothing, hence the standardiser.
+    """
+
+    def __init__(self, ridge: float = 1e-3, n_iter: int = 60, tol: float = 1e-8):
+        self.ridge, self.n_iter, self.tol = ridge, n_iter, tol
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> "Logistic":
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y, dtype=float)
+        self.scaler_ = Standardiser().fit(X)
+        Z = np.column_stack([np.ones(len(X)), self.scaler_.transform(X)])
+        beta = np.zeros(Z.shape[1])
+        penalty = self.ridge * np.eye(Z.shape[1])
+        penalty[0, 0] = 0.0                       # the intercept is not penalised
+
+        for _ in range(self.n_iter):
+            eta = np.clip(Z @ beta, -30, 30)
+            p = 1.0 / (1.0 + np.exp(-eta))
+            W = np.clip(p * (1 - p), 1e-6, None)
+            gradient = Z.T @ (y - p) - penalty @ beta
+            hessian = Z.T @ (Z * W[:, None]) + penalty
+            try:
+                step = np.linalg.solve(hessian, gradient)
+            except np.linalg.LinAlgError:
+                step = np.linalg.lstsq(hessian, gradient, rcond=None)[0]
+            beta = beta + step
+            if np.max(np.abs(step)) < self.tol:
+                break
+
+        self.intercept_ = float(beta[0])
+        self.coef_ = beta[1:]
+        return self
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        Z = self.scaler_.transform(np.asarray(X, dtype=float))
+        eta = np.clip(self.intercept_ + Z @ self.coef_, -30, 30)
+        return 1.0 / (1.0 + np.exp(-eta))
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        return (self.predict_proba(X) >= 0.5).astype(int)
+
+    def score(self, X: np.ndarray, y: np.ndarray) -> float:
+        return float((self.predict(X) == np.asarray(y)).mean())
+
+
+def linear_r2(x: np.ndarray, y: np.ndarray) -> float:
+    """R-squared of a simple least-squares regression of y on x."""
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    A = np.column_stack([np.ones(len(x)), x])
+    beta, *_ = np.linalg.lstsq(A, y, rcond=None)
+    resid = y - A @ beta
+    sst = ((y - y.mean()) ** 2).sum()
+    return float(1 - (resid ** 2).sum() / sst) if sst > 0 else np.nan
+
+
+# ====================================================================== tools
+def directional_accuracy(x: np.ndarray, y: np.ndarray) -> float:
+    m = (x != 0) & (y != 0)
+    return float((np.sign(x[m]) == np.sign(y[m])).mean()) if m.sum() else np.nan
+
+
+def permutation_by_date(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
+                        n_perm: int = N_PERM) -> tuple[float, float, np.ndarray]:
+    """Shuffle gaps across dates, as whole blocks over all tokens."""
+    d = panel[[xcol, ycol, "friday", "series"]].dropna()
+    wide_x = d.pivot_table(index="friday", columns="series", values=xcol)
+    wide_y = d.pivot_table(index="friday", columns="series", values=ycol)
+    common = wide_x.index.intersection(wide_y.index)
+    X = wide_x.loc[common].to_numpy()
+    Y = wide_y.loc[common].to_numpy()
+
+    observed = directional_accuracy(X.ravel(), Y.ravel())
+    null = np.empty(n_perm)
+    for i in range(n_perm):
+        perm = rng.permutation(len(common))
+        null[i] = directional_accuracy(X.ravel(), Y[perm].ravel())
+    p = float((null >= observed).mean())
+    return observed, p, null
+
+
+def permutation_max_t(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
+                      n_perm: int = 2000) -> pd.DataFrame:
+    """Accuracy per token, with a p-value corrected for multiple testing.
+
+    Each token is compared with the permutation distribution of the maximum
+    accuracy across all tokens.
+    """
+    d = panel[[xcol, ycol, "friday", "series"]].dropna()
+    wide_x = d.pivot_table(index="friday", columns="series", values=xcol)
+    wide_y = d.pivot_table(index="friday", columns="series", values=ycol)
+    common = wide_x.index.intersection(wide_y.index)
+    X, Y = wide_x.loc[common], wide_y.loc[common]
+    tokens = list(X.columns)
+
+    observed = np.array([directional_accuracy(X[t].to_numpy(), Y[t].to_numpy())
+                         for t in tokens])
+    max_null = np.empty(n_perm)
+    for i in range(n_perm):
+        perm = rng.permutation(len(common))
+        Yp = Y.to_numpy()[perm]
+        accs = [directional_accuracy(X[t].to_numpy(), Yp[:, j]) for j, t in enumerate(tokens)]
+        max_null[i] = np.nanmax(accs)
+
+    return pd.DataFrame({
+        "token": tokens,
+        "accuracy_%": np.round(100 * observed, 1),
+        "p_maxt": [round(float((max_null >= o).mean()), 4) for o in observed],
+    }).sort_values("accuracy_%", ascending=False)
+
+
+def capture_aggregate(panel: pd.DataFrame, xcol: str) -> dict:
+    """Share of the gap contained in the token's move.
+
+    An aggregate ratio and a slope without intercept, rather than a median of
+    per-weekend ratios, which explodes whenever a gap is close to zero.
+    """
+    d = panel[[xcol, "gap"]].dropna()
+    if d.empty:
+        return {}
+    aggregate = float(np.abs(d[xcol]).sum() / np.abs(d["gap"]).sum())
+    slope = float((d[xcol] * d["gap"]).sum() / (d[xcol] ** 2).sum())
+    return {"aggregate_capture": round(aggregate, 3), "slope_no_intercept": round(slope, 3)}
+
+
+def reliability_ratio(panel_bybit: pd.DataFrame, panel_kraken: pd.DataFrame | None) -> float:
+    """Bound on the attenuation caused by measurement error in the token price.
+
+    Instrumenting Bybit with Kraken would require independent measurement
+    errors across the two venues. They share the issuer and the market makers,
+    so that assumption is not credible, and only a bound is reported.
+    """
+    if panel_kraken is None or panel_kraken.empty:
+        return np.nan
+    m = panel_bybit.merge(panel_kraken, on=["friday", "underlying"],
+                          suffixes=("_by", "_kr")).dropna(subset=["X_we_by", "X_we_kr"])
+    if len(m) < 20:
+        return np.nan
+    return linear_r2(m["X_we_by"].to_numpy(), m["X_we_kr"].to_numpy())
+
+
+# ====================================================================== tests
+def nested_identification(panel: pd.DataFrame) -> pd.DataFrame:
+    d = panel.dropna(subset=["X_we", "X_ext", "gap"]).copy()
+    if len(d) < 50:
+        return pd.DataFrame([{"note": "not enough observations with X_ext"}])
+    d["y"] = (d["gap"] > 0).astype(int)
+
+    dates = sorted(d["friday"].unique())
+    cut = dates[int(len(dates) * TRAIN_FRACTION)]
+    train, test = d[d["friday"] < cut], d[d["friday"] >= cut]
+    base = max(train["y"].mean(), 1 - train["y"].mean())   # learned on training data
+
+    specs = {
+        "A. X_ext only (extended session)": ["X_ext"],
+        "B. X_we only (pure weekend)": ["X_we"],
+        "C. both": ["X_ext", "X_we"],
+        "D. both + controls": ["X_ext", "X_we", "btc_we", "usdt_we"],
+    }
+    rows = []
+    for label, cols in specs.items():
+        # A specification that cannot be estimated stays in the table, with the reason.
+        empty = [c for c in cols if c not in d.columns or d[c].isna().all()]
+        if empty:
+            rows.append({"specification": label, "note": f"SKIPPED: empty column(s) {empty}"})
+            continue
+        tr = train.dropna(subset=cols)
+        te = test.dropna(subset=cols)
+        if len(tr) < 40 or len(te) < 10:
+            coverage = {c: f"{int(d[c].notna().sum())}/{len(d)}" for c in cols}
+            rows.append({"specification": label, "n_train": len(tr), "n_test": len(te),
+                         "note": f"SKIPPED: too few complete rows (min 40/10). "
+                                 f"Coverage: {coverage}"})
+            continue
+        model = Logistic().fit(tr[cols].to_numpy(), tr["y"].to_numpy())
+        acc = model.score(te[cols].to_numpy(), te["y"].to_numpy())
+        rows.append({
+            "specification": label,
+            "n_train": len(tr), "n_test": len(te),
+            "accuracy_test_%": round(100 * acc, 1),
+            "base_rate_%": round(100 * base, 1),
+            "edge_pts": round(100 * (acc - base), 1),
+            "coefficients": str(dict(zip(cols, np.round(model.coef_, 3).tolist()))),
+            "note": "",
+        })
+    table = pd.DataFrame(rows)
+    for c in ("n_train", "n_test"):
+        if c in table.columns:
+            table[c] = table[c].astype("Int64")
+    return table
+
+
+def walk_forward(panel: pd.DataFrame, cols: list[str]) -> dict:
+    """Train on all past weekends, predict the next one, move forward."""
+    d = panel.dropna(subset=cols + ["gap"]).copy()
+    d["y"] = (d["gap"] > 0).astype(int)
+    dates = sorted(d["friday"].unique())
+    if len(dates) < 25:
+        return {"note": "too few dates"}
+
+    start = max(20, len(dates) // 2)
+    preds, truth, bases = [], [], []
+    skipped = 0
+    for i in range(start, len(dates)):
+        tr = d[d["friday"].isin(dates[:i])]
+        te = d[d["friday"] == dates[i]]
+        if len(tr) < 40 or te.empty:
+            skipped += 1
+            continue
+        model = Logistic().fit(tr[cols].to_numpy(), tr["y"].to_numpy())
+        preds.extend(model.predict(te[cols].to_numpy()))
+        truth.extend(te["y"].tolist())
+        bases.append(max(tr["y"].mean(), 1 - tr["y"].mean()))
+
+    if not preds:
+        return {"note": "walk-forward not possible"}
+    acc = float(np.mean(np.array(preds) == np.array(truth)))
+    return {
+        "n_predictions": len(preds),
+        "accuracy_%": round(100 * acc, 1),
+        "mean_base_rate_%": round(100 * float(np.mean(bases)), 1),
+        "edge_pts": round(100 * (acc - float(np.mean(bases))), 1),
+        "dates_skipped": skipped,
+    }
+
+
+def main() -> None:
+    path = f"{RESULTS}/panel.csv"
+    if not os.path.exists(path):
+        print(f"{path} not found. Run code/2_panel.py first.")
+        return
+    panel = pd.read_csv(path)
+    print("=" * 74)
+    print(f"3_analyse: {len(panel)} observations, {panel['friday'].nunique()} weekends, "
+          f"{panel['series'].nunique()} tokens, seed {SEED}")
+    print("=" * 74)
+
+    clean = panel[~panel["monday_event"].fillna(False)]
+    print(f"\nExcluding reopening days with a corporate event: {len(clean)} observations")
+
+    print("\n" + "-" * 74)
+    print("1. IDENTIFICATION: does the signal come from the weekend or the extended session?")
+    print("-" * 74)
+    ident = nested_identification(clean)
+    print(ident.to_string(index=False))
+    ident.to_csv(f"{RESULTS}/identification.csv", index=False)
+    print("\nIf the edge of B disappears in C, the predictive power came from Friday")
+    print("evening rather than from the weekend.")
+
+    print("\n" + "-" * 74)
+    print("2. SIGNIFICANCE: permutation across dates")
+    print("-" * 74)
+    for col in ["X_we", "X_total"]:
+        if col not in clean.columns or clean[col].isna().all():
+            print(f"  {col:8s} SKIPPED: column missing or empty")
+            continue
+        obs, p, null = permutation_by_date(clean, col)
+        print(f"  {col:8s} accuracy {100*obs:.1f} %  |  mean under H0 {100*null.mean():.1f} %"
+              f"  |  p = {p:.4f}")
+
+    print("\n" + "-" * 74)
+    print("3. PER TOKEN: p-values corrected for multiple testing (max-t)")
+    print("-" * 74)
+    per_token = permutation_max_t(clean, "X_we")
+    print(per_token.to_string(index=False))
+    per_token.to_csv(f"{RESULTS}/per_token.csv", index=False)
+
+    print("\n" + "-" * 74)
+    print("4. MAGNITUDE: share of the gap already in the token's move")
+    print("-" * 74)
+    for k, v in capture_aggregate(clean, "X_we").items():
+        print(f"  {k:22s} {v}")
+    print("  (the median of per-weekend capture ratios is not used: a median of ratios)")
+
+    print("\n" + "-" * 74)
+    print("5. WALK-FORWARD: train on the past, predict the next weekend")
+    print("-" * 74)
+    for cols in (["X_we"], ["X_we", "X_ext"]):
+        res = walk_forward(clean, [c for c in cols if c in clean.columns])
+        print(f"  {str(cols):22s} {res}")
+
+    print(f"\nWritten to {RESULTS}/: identification.csv, per_token.csv")
+    print("\nREMINDER: the most recent 20% of dates are the holdout. Look at them")
+    print("only once, after fixing the specification in preregistration.md and")
+    print("committing that file.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,22 @@
+# Python and editor caches (Requirement 4.12)
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.vscode/
+.DS_Store
+
+# Private material: course documents, drafts, old versions
+documents/
+archive/
+briefing_entretien_TA.docx
+nuvolos_upload.zip
+
+# Copyrighted source papers (PDF and extracted text)
+papers/
+
+# Working notes for the author and Claude (not deliverables)
+CLAUDE.md
+feuille_de_route.md
+
+# Generated at each run
+run_log.txt
