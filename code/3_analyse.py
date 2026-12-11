@@ -364,29 +364,35 @@ def predictions(panel: pd.DataFrame, walk: bool) -> pd.DataFrame:
     return pd.concat(parts)
 
 
-def bootstrap_by_date(pred: pd.DataFrame, n_boot: int = N_PERM) -> pd.DataFrame:
+# The differences reported for the nested specifications.
+PAIRS = [("A - majority", "A", "majority"), ("B - majority", "B", "majority"),
+         ("C - majority", "C", "majority"), ("D - majority", "D", "majority"),
+         ("C - A (X_we added to X_ext)", "C", "A"),
+         ("D - C (controls added)", "D", "C"),
+         ("E - majority", "E", "majority"),
+         ("E - D (Sunday evening added)", "E", "D"),
+         ("F - majority", "F", "majority"),
+         ("G - F (token added to the share after hours)", "G", "F")]
+
+
+def bootstrap_by_date(pred: pd.DataFrame, pairs: list = PAIRS, n_boot: int = N_PERM) -> pd.DataFrame:
     """95% intervals of accuracy differences, resampling whole dates.
 
     The ten tokens of a date move together, so dates rather than observations
     are drawn with replacement. The forecasts are kept fixed: the interval
     describes the uncertainty of the evaluation, not of the fitted model.
+    `pairs` lists (label, column a, column b): the difference is a minus b,
+    where each column of `pred` holds forecasts and `y` the outcome.
     """
     boot_rng = np.random.default_rng(SEED)
     fridays = pred["friday"].unique()
     g = pred.groupby("friday")
     n = g.size().loc[fridays].to_numpy()
     hits = {k: g.apply(lambda x, k=k: int((x[k] == x["y"]).sum())).loc[fridays].to_numpy()
-            for k in ["majority"] + [label[0] for label in SPECS]}
+            for k in sorted({c for _, a, b in pairs for c in (a, b)})}
     idx = boot_rng.integers(0, len(fridays), size=(n_boot, len(fridays)))
     rows = []
-    for label, a, b in [("A - majority", "A", "majority"), ("B - majority", "B", "majority"),
-                        ("C - majority", "C", "majority"), ("D - majority", "D", "majority"),
-                        ("C - A (X_we added to X_ext)", "C", "A"),
-                        ("D - C (controls added)", "D", "C"),
-                        ("E - majority", "E", "majority"),
-                        ("E - D (Sunday evening added)", "E", "D"),
-                        ("F - majority", "F", "majority"),
-                        ("G - F (token added to the share after hours)", "G", "F")]:
+    for label, a, b in pairs:
         point = (hits[a].sum() - hits[b].sum()) / n.sum()
         draws = (hits[a][idx].sum(1) - hits[b][idx].sum(1)) / n[idx].sum(1)
         lo, hi = np.percentile(draws, [2.5, 97.5])
@@ -433,6 +439,20 @@ def rival_tests(panel: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def clean_sample(panel: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
+    """The sample of every analysis, after the exclusions of the analysis plan."""
+    say = print if verbose else (lambda *args, **kwargs: None)
+    clean = panel[~panel["monday_event"].fillna(False)]
+    say(f"\nExcluding reopening days with a corporate event: {len(clean)} observations")
+    clean = clean[clean["gap"].abs() >= ZERO_GAP]
+    say(f"Excluding zero gaps (|gap| < {ZERO_GAP:g}): {len(clean)} observations")
+    clean = clean[~clean["half_day_friday"].fillna(False)]
+    say(f"Excluding half-day Fridays (NYSE closed at 13:00): {len(clean)} observations")
+    clean = clean[clean["sessions_since_listing"] >= MIN_SESSIONS_LISTED]
+    say(f"Excluding the first {MIN_SESSIONS_LISTED} sessions after listing: {len(clean)} observations")
+    return clean
+
+
 def main() -> None:
     path = f"{RESULTS}/panel.csv"
     if not os.path.exists(path):
@@ -444,14 +464,7 @@ def main() -> None:
           f"{panel['series'].nunique()} tokens, seed {SEED}")
     print("=" * 74)
 
-    clean = panel[~panel["monday_event"].fillna(False)]
-    print(f"\nExcluding reopening days with a corporate event: {len(clean)} observations")
-    clean = clean[clean["gap"].abs() >= ZERO_GAP]
-    print(f"Excluding zero gaps (|gap| < {ZERO_GAP:g}): {len(clean)} observations")
-    clean = clean[~clean["half_day_friday"].fillna(False)]
-    print(f"Excluding half-day Fridays (NYSE closed at 13:00): {len(clean)} observations")
-    clean = clean[clean["sessions_since_listing"] >= MIN_SESSIONS_LISTED]
-    print(f"Excluding the first {MIN_SESSIONS_LISTED} sessions after listing: {len(clean)} observations")
+    clean = clean_sample(panel)
 
     print("\n" + "-" * 74)
     print("1. IDENTIFICATION: does the signal come from the weekend or the extended session?")

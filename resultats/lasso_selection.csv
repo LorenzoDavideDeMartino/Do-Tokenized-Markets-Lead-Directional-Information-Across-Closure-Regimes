@@ -1,0 +1,9 @@
+variable,lasso_coefficient_80_20,share_of_windows_kept_by_lasso,ridge_coefficient_80_20
+btc_we,0.1,1.0,0.141
+stock_ext,0.211,1.0,0.163
+nq_sun,0.561,1.0,0.27
+X_sun,0.218,1.0,0.217
+X_we,0.087,0.735,0.122
+usdt_we,-0.038,0.559,-0.082
+es_sun,0.0,0.324,0.199
+X_ext,0.0,0.0,0.07

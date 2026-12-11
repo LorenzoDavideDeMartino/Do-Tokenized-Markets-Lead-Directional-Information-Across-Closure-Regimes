@@ -22,6 +22,7 @@ if ANALYSE_ONLY:
     STAGES = [
         ("Build the panel", ["code/2_panel.py"]),
         ("Identification and inference", ["code/3_analyse.py"]),
+        ("Methods of the course", ["code/4_methods.py"]),
     ]
 else:
     STAGES = [
@@ -34,6 +35,7 @@ else:
     STAGES += [
         ("Build the panel", ["code/2_panel.py"]),
         ("Identification and inference", ["code/3_analyse.py"]),
+        ("Methods of the course", ["code/4_methods.py"]),
     ]
 
 log = open("run_log.txt", "a", encoding="utf-8")
@@ -70,6 +72,7 @@ for i, (title, cmd) in enumerate(STAGES, 1):
     write(f"[ok] {title}, {elapsed:.0f}s")
 
 write(f"\nFinished in {(time.time() - t_start) / 60:.1f} min.")
-write("Results in resultats/: panel.csv, identification.csv, per_token.csv, walk_forward.csv, intervals.csv, permutation.csv, rival_tests.csv")
+write("Results in resultats/: panel.csv, identification.csv, per_token.csv, walk_forward.csv, intervals.csv, permutation.csv, rival_tests.csv,"
+      " methods.csv, lasso_selection.csv")
 write("Full log: run_log.txt")
 log.close()

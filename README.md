@@ -53,6 +53,7 @@ Each stage can also be run on its own, in this order:
 | 1. Collection | `python code/1_collecte.py all` | internet | `data/brut/` |
 | 2. Panel | `python code/2_panel.py` | `data/brut/` | `resultats/panel.csv` |
 | 3. Analysis | `python code/3_analyse.py` | `resultats/panel.csv` | `resultats/identification.csv`, `resultats/per_token.csv`, `resultats/walk_forward.csv`, `resultats/intervals.csv`, `resultats/permutation.csv`, `resultats/rival_tests.csv` |
+| 4. Methods | `python code/4_methods.py` | `resultats/panel.csv` | `resultats/methods.csv`, `resultats/lasso_selection.csv` |
 
 Stage 1 also has the modes `discover`, `klines`, `refs`, `ticks` and `daily`
 (see the docstring of `code/1_collecte.py`).
@@ -68,7 +69,7 @@ mostly on download speed.
 
 | Mode | Time |
 |---|---|
-| `--analyse` | under one minute |
+| `--analyse` | about two minutes |
 | standard | about 20 minutes, mostly downloads |
 | `--full` | 1 to 3 hours the first time, because of the tick archive |
 
@@ -90,12 +91,13 @@ code/
   1_collecte.py      stage 1: download from Bybit, Kraken and Yahoo Finance
   2_panel.py         stage 2: one row per token and weekend
   3_analyse.py       stage 3: identification test and inference
+  4_methods.py       stage 4: methods of the course (LASSO, ridge)
 notebooks/
   data_overview.ipynb
 data/
   brut/              raw downloaded files, never edited by hand
   traite/            minute bars rebuilt from tick data (filled by --full)
-resultats/           tables written by stages 2 and 3
+resultats/           tables written by stages 2 to 4
 figures/             figures for the paper, produced by code
 paper/               the paper
 analysis_plan.md     analysis plan: what was planned, what is done, and why

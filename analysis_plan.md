@@ -96,11 +96,17 @@ Friday's extended session (Yahoo hourly bars with extended hours), and (G) is
 after-hours price. Yahoo reports no volume outside regular hours, and the last
 after-hours bar is often missing, so the window sometimes ends at 19:00.
 
+**Methods of the course, coded** (`code/4_methods.py`, same protocol):
+
+- LASSO and ridge (Lecture 4): penalised logistic regressions on the eight
+  candidate variables (those of (E) plus `stock_ext`), with the penalty chosen
+  by 5-fold cross-validation over whole dates of the training part. Written to
+  `resultats/methods.csv` and `resultats/lasso_selection.csv`.
+
 **Planned additions (not yet coded)**:
 
 - **Methods taught in the course**, each answering one question, all under the
   same protocol (walk-forward, majority-class benchmark, permutation by date):
-  - LASSO and ridge (Lecture 4): which controls matter;
   - a shallow decision tree and AdaBoost (Lecture 6): is the effect non-linear,
     for instance present only for large weekend moves;
   - PCA (Lecture 11): how much of the token's move is common to all ten tokens
