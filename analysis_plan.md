@@ -78,6 +78,16 @@ on the past, and keeps its power once `X_ext` is controlled for.
 
 ## 4. Inference
 
+Two measures are used, and they are not interchangeable:
+
+- **Sign agreement**: the token's sign is taken as the forecast of the gap's
+  sign, with no model. It is the statistic of the permutation tests.
+- **Model accuracy**: the share of correct forecasts of a logistic regression
+  learned on past weekends. It is used for specifications (A) to (D) and the
+  walk-forward. Because gaps are positive slightly more often than not, the
+  model forecasts a positive gap unless the token falls by more than about
+  0.18%, so the two measures differ on 9% of the observations for `X_we`.
+
 - Permutation test across dates, 10,000 draws, seed 20261220. Whole dates are
   shuffled as blocks over all tokens, which keeps the correlation between tokens
   of the same weekend. The effective sample size is the number of dates, not the

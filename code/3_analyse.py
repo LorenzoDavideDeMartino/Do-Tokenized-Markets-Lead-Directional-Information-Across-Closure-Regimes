@@ -10,11 +10,20 @@ Reads resultats/panel.csv and reports, in order:
    weekends and move together, so the observations are not independent. Gaps
    are shuffled between dates as whole blocks, which preserves the
    cross-sectional dependence without modelling it.
-3. Per-token accuracy, with p-values corrected for multiple testing (max-t).
+3. Per-token sign agreement, with p-values corrected for multiple testing (max-t).
 4. Magnitude: the share of the gap already contained in the token's move.
 5. Walk-forward validation: train on past weekends, predict the next one.
 
 The benchmark is always the majority class, learned on the training data only.
+
+Two measures are reported, and they answer different questions:
+- sign agreement (sections 2 and 3): the token's sign is used as the forecast
+  of the gap's sign, with no model and nothing estimated. Does the direction of
+  the token carry information?
+- model accuracy (sections 1 and 5): a logistic regression learned on past
+  weekends, which also learns that gaps are positive slightly more often than
+  not. Does a model fitted on the past beat the majority class?
+The two differ whenever the token moves only slightly downwards.
 
 The logistic regression is fitted by Newton's method (iteratively reweighted
 least squares, Lecture 4) rather than through scikit-learn, so that every step
@@ -113,8 +122,8 @@ def linear_r2(x: np.ndarray, y: np.ndarray) -> float:
 
 
 # ====================================================================== tools
-def directional_accuracy(x: np.ndarray, y: np.ndarray) -> float:
-    """Share of cells where x and y have the same sign.
+def sign_agreement(x: np.ndarray, y: np.ndarray) -> float:
+    """Share of cells where x and y have the same sign (no model is fitted).
 
     Missing cells (a token not observed on a date, NaN in the date x token
     table) and exact zeros are left out, so they are never counted as errors.
@@ -133,21 +142,21 @@ def permutation_by_date(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
     X = wide_x.loc[common].to_numpy()
     Y = wide_y.loc[common].to_numpy()
 
-    observed = directional_accuracy(X.ravel(), Y.ravel())
+    observed = sign_agreement(X.ravel(), Y.ravel())
     null = np.empty(n_perm)
     for i in range(n_perm):
         perm = rng.permutation(len(common))
-        null[i] = directional_accuracy(X.ravel(), Y[perm].ravel())
+        null[i] = sign_agreement(X.ravel(), Y[perm].ravel())
     p = float((null >= observed).mean())
     return observed, p, null
 
 
 def permutation_max_t(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
                       n_perm: int = 2000) -> pd.DataFrame:
-    """Accuracy per token, with a p-value corrected for multiple testing.
+    """Sign agreement per token, with a p-value corrected for multiple testing.
 
     Each token is compared with the permutation distribution of the maximum
-    accuracy across all tokens.
+    sign agreement across all tokens.
     """
     d = panel[[xcol, ycol, "friday", "series"]].dropna()
     wide_x = d.pivot_table(index="friday", columns="series", values=xcol)
@@ -156,20 +165,20 @@ def permutation_max_t(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
     X, Y = wide_x.loc[common], wide_y.loc[common]
     tokens = list(X.columns)
 
-    observed = np.array([directional_accuracy(X[t].to_numpy(), Y[t].to_numpy())
+    observed = np.array([sign_agreement(X[t].to_numpy(), Y[t].to_numpy())
                          for t in tokens])
     max_null = np.empty(n_perm)
     for i in range(n_perm):
         perm = rng.permutation(len(common))
         Yp = Y.to_numpy()[perm]
-        accs = [directional_accuracy(X[t].to_numpy(), Yp[:, j]) for j, t in enumerate(tokens)]
+        accs = [sign_agreement(X[t].to_numpy(), Yp[:, j]) for j, t in enumerate(tokens)]
         max_null[i] = np.nanmax(accs)
 
     return pd.DataFrame({
         "token": tokens,
-        "accuracy_%": np.round(100 * observed, 1),
+        "sign_agreement_%": np.round(100 * observed, 1),
         "p_maxt": [round(float((max_null >= o).mean()), 4) for o in observed],
-    }).sort_values("accuracy_%", ascending=False)
+    }).sort_values("sign_agreement_%", ascending=False)
 
 
 def capture_aggregate(panel: pd.DataFrame, xcol: str) -> dict:
@@ -240,7 +249,7 @@ def nested_identification(panel: pd.DataFrame) -> pd.DataFrame:
         rows.append({
             "specification": label,
             "n_train": len(tr), "n_test": len(te),
-            "accuracy_test_%": round(100 * acc, 1),
+            "model_accuracy_test_%": round(100 * acc, 1),
             "base_rate_%": round(100 * base, 1),
             "edge_pts": round(100 * (acc - base), 1),
             "coefficients": str(dict(zip(cols, np.round(model.coef_, 3).tolist()))),
@@ -280,7 +289,7 @@ def walk_forward(panel: pd.DataFrame, cols: list[str]) -> dict:
     acc = float(np.mean(np.array(preds) == np.array(truth)))
     return {
         "n_predictions": len(preds),
-        "accuracy_%": round(100 * acc, 1),
+        "model_accuracy_%": round(100 * acc, 1),
         "mean_base_rate_%": round(100 * float(np.mean(bases)), 1),
         "edge_pts": round(100 * (acc - float(np.mean(bases))), 1),
         "dates_skipped": skipped,
@@ -318,7 +327,7 @@ def main() -> None:
             print(f"  {col:8s} SKIPPED: column missing or empty")
             continue
         obs, p, null = permutation_by_date(clean, col)
-        print(f"  {col:8s} accuracy {100*obs:.1f} %  |  mean under H0 {100*null.mean():.1f} %"
+        print(f"  {col:8s} sign agreement {100*obs:.1f} %  |  mean under H0 {100*null.mean():.1f} %"
               f"  |  p = {p:.4f}")
 
     print("\n" + "-" * 74)
