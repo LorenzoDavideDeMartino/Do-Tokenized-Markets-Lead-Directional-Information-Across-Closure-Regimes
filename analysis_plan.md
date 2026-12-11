@@ -45,6 +45,11 @@ this file is in the git log (it was renamed from `preregistration.md`).
 
 The pure weekend ends on Sunday at 18:00 because CME index futures reopen then.
 
+Hourly candles are stamped with the time they open. The price at a boundary is
+therefore the close of the candle that ends at that boundary, and the Sunday
+boundaries are set from the calendar date in New York time, so they stay at
+18:00 and 20:00 on daylight-saving weekends.
+
 ## 3. Main hypothesis and specifications
 
 **H1**: `X_we` predicts the sign of `gap` beyond the majority-class rate learned
@@ -140,6 +145,7 @@ Two measures are used, and they are not interchangeable:
 | Exclusion of windows with fewer than 20 trades | Coded, but never applies | The hourly candles carry no trade count. Windows with fewer than 3 active candles are dropped instead. |
 | Exclusion of the first 10 sessions after a token's listing | Not coded | Open point. |
 | Controls `es_sun`, `nq_sun` in the main specification | Moved to a robustness specification (planned) | The main result stays on the two windows of the question. |
+| Windows as defined in section 2 | Corrected on 11 December 2026 | Every boundary was read one hour late (the candle stamped 20:00 closes at 21:00), so the pure weekend included the first hour of CME futures trading. The Sunday boundaries also moved by one hour on the three daylight-saving weekends. After the correction, specification (C) falls from 59.9% to 49.7% on the test part, below the majority class. |
 | Reliability ratio between Bybit and Kraken | Function written, not used | Kraken's hourly history is too short. |
 | Tokenized ETFs SPYx, QQQx, GLDx (Kraken) | Downloaded, not used | Role still to be decided. Kraken keeps a short history. |
 | Methods of the approved proposal | See section 3 (planned) and section 6 (ruled out) | Each method kept answers a question of the paper. |

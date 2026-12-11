@@ -28,7 +28,12 @@ import numpy as np
 import pandas as pd
 
 from config import (RAW, PROCESSED, RESULTS, NY, UNDERLYING, CRYPTO_LINKED,
-                    FRI_CLOSE_RTH, FRI_CLOSE_EXT)
+                    FRI_CLOSE_RTH, FRI_CLOSE_EXT, SUN_CME_OPEN)
+
+# Hourly candles (Bybit and Yahoo) are stamped with the time they open: the
+# candle stamped 20:00 closes at 21:00. The price at time t is therefore the
+# close of the candle that ends at t, i.e. the one stamped t - 1 hour.
+BAR = pd.Timedelta(hours=1)
 
 os.makedirs(RESULTS, exist_ok=True)
 
@@ -51,13 +56,13 @@ def load_token(sym: str) -> pd.DataFrame | None:
 
 
 def last_trade_at(df: pd.DataFrame, when: pd.Timestamp):
-    """Last bar with trades at or before `when`, or None."""
-    seg = df[(df["ts"] <= when) & (df["volume"] > 0)]
+    """Last bar with trades that has closed by `when`, or None."""
+    seg = df[(df["ts"] + BAR <= when) & (df["volume"] > 0)]
     return None if seg.empty else seg.iloc[-1]
 
 
 def window_stats(df: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> dict:
-    seg = df[(df["ts"] > start) & (df["ts"] <= end)]
+    seg = df[(df["ts"] >= start) & (df["ts"] + BAR <= end)]    # bars wholly inside
     active = seg[seg["volume"] > 0]
     if active.empty:
         return {"n_bars": 0, "n_trades": 0, "volume": 0.0, "realized_vol": np.nan}
@@ -101,8 +106,8 @@ def load_usdt_kraken() -> pd.DataFrame | None:
 def control_return(df: pd.DataFrame | None, t0, t1) -> float:
     if df is None:
         return np.nan
-    a = df[df["ts"] <= t0]
-    b = df[df["ts"] <= t1]
+    a = df[df["ts"] + BAR <= t0]
+    b = df[df["ts"] + BAR <= t1]
     if a.empty or b.empty:
         return np.nan
     p0, p1 = float(a.iloc[-1]["close"]), float(b.iloc[-1]["close"])
@@ -140,8 +145,11 @@ def build(sym: str, events: pd.DataFrame, controls: dict) -> pd.DataFrame:
     for fri in fridays:
         fri_close = pd.Timestamp(f"{fri} {FRI_CLOSE_RTH}:00", tz=NY)
         fri_ext_close = pd.Timestamp(f"{fri} {FRI_CLOSE_EXT}:00", tz=NY)
-        sun_cme_open = fri_ext_close + pd.Timedelta(hours=46)     # Sunday 18:00
-        sun_end = fri_ext_close + pd.Timedelta(days=2)            # Sunday 20:00
+        # Built from the calendar date, not by adding hours, so that the
+        # boundaries stay at 18:00 and 20:00 on daylight-saving weekends.
+        sunday = (pd.Timestamp(fri) + pd.Timedelta(days=2)).date()
+        sun_cme_open = pd.Timestamp(f"{sunday} {SUN_CME_OPEN}:00", tz=NY)
+        sun_end = pd.Timestamp(f"{sunday} {FRI_CLOSE_EXT}:00", tz=NY)
 
         pure = window_stats(tok, fri_ext_close, sun_cme_open)
         if pure["n_bars"] < 3:
