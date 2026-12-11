@@ -28,7 +28,8 @@ import numpy as np
 import pandas as pd
 
 from config import (RAW, PROCESSED, RESULTS, NY, UNDERLYING, CRYPTO_LINKED,
-                    FRI_CLOSE_RTH, FRI_CLOSE_EXT, SUN_CME_OPEN, HALF_DAY_FRIDAYS)
+                    FRI_CLOSE_RTH, FRI_CLOSE_EXT, SUN_CME_OPEN, HALF_DAY_FRIDAYS,
+                    MIN_ACTIVE_BARS)
 
 # Hourly candles (Bybit and Yahoo) are stamped with the time they open: the
 # candle stamped 20:00 closes at 21:00. The price at time t is therefore the
@@ -36,8 +37,6 @@ from config import (RAW, PROCESSED, RESULTS, NY, UNDERLYING, CRYPTO_LINKED,
 BAR = pd.Timedelta(hours=1)
 
 os.makedirs(RESULTS, exist_ok=True)
-
-MIN_TRADES_PER_WINDOW = 20     # below this, the window has no usable price
 
 
 # ---------------------------------------------------------------- tokens
@@ -48,8 +47,6 @@ def load_token(sym: str) -> pd.DataFrame | None:
         if os.path.exists(path):
             df = pd.read_csv(path)
             df["ts"] = pd.to_datetime(df["time"], unit="s", utc=True).dt.tz_convert(NY)
-            if "trades" not in df.columns:
-                df["trades"] = np.nan
             df.attrs["source"] = source
             return df.sort_values("ts")
     return None
@@ -65,11 +62,10 @@ def window_stats(df: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> di
     seg = df[(df["ts"] >= start) & (df["ts"] + BAR <= end)]    # bars wholly inside
     active = seg[seg["volume"] > 0]
     if active.empty:
-        return {"n_bars": 0, "n_trades": 0, "volume": 0.0, "realized_vol": np.nan}
+        return {"n_bars": 0, "volume": 0.0, "realized_vol": np.nan}
     r = np.log(active["close"]).diff().dropna()
     return {
         "n_bars": len(active),
-        "n_trades": float(active["trades"].sum()) if active["trades"].notna().any() else np.nan,
         "volume": float(active["volume"].sum()),
         "realized_vol": float(r.std()) if len(r) > 2 else np.nan,
     }
@@ -152,9 +148,7 @@ def build(sym: str, events: pd.DataFrame, controls: dict) -> pd.DataFrame:
         sun_end = pd.Timestamp(f"{sunday} {FRI_CLOSE_EXT}:00", tz=NY)
 
         pure = window_stats(tok, fri_ext_close, sun_cme_open)
-        if pure["n_bars"] < 3:
-            continue
-        if not np.isnan(pure["n_trades"]) and pure["n_trades"] < MIN_TRADES_PER_WINDOW:
+        if pure["n_bars"] < MIN_ACTIVE_BARS:
             continue
 
         fri_day = pd.Timestamp(fri)
@@ -194,7 +188,6 @@ def build(sym: str, events: pd.DataFrame, controls: dict) -> pd.DataFrame:
 
             # liquidity and data quality
             "n_bars_we": pure["n_bars"],
-            "n_trades_we": pure["n_trades"],
             "volume_we": pure["volume"],
             "rv_we": pure["realized_vol"],
             "monday_event": bool((sym_events["date"] == reopen).any()),

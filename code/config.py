@@ -49,3 +49,8 @@ ZERO_GAP = 1e-6
 # session then starts at 13:00, not 16:00, so X_ext is mismeasured and these
 # weekends are left out. Extend the list if the sample grows.
 HALF_DAY_FRIDAYS = ["2025-11-28", "2026-11-27"]
+
+# A pure-weekend window needs at least this many hourly candles with trades to
+# give a usable price. Bybit candles carry no trade count, so activity is
+# measured in active candles rather than in trades.
+MIN_ACTIVE_BARS = 3

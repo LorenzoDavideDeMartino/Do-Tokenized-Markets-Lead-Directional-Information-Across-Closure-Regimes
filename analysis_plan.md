@@ -150,7 +150,7 @@ Two measures are used, and they are not interchangeable:
 | 65 weekends | 71 weekends, data to 11 December 2026 | Data updated during the project. |
 | Sealed holdout, run once | No sealed holdout, every weekend analysed | Decision of the author. The 20% test part had already been seen. |
 | A success criterion based on the edge of (B) | Dropped | (B) alone does not beat the majority class, so a criterion expressed as a share of its edge has no meaning. |
-| Exclusion of windows with fewer than 20 trades | Coded, but never applies | The hourly candles carry no trade count. Windows with fewer than 3 active candles are dropped instead. |
+| Exclusion of windows with fewer than 20 trades | Removed | The hourly candles carry no trade count, so the rule could never apply. Windows with fewer than 3 active candles (`MIN_ACTIVE_BARS`) are dropped instead. None is, since the least active window has 7. |
 | Exclusion of the first 10 sessions after a token's listing | Not coded | Open point. |
 | Controls `es_sun`, `nq_sun` in the main specification | Moved to a robustness specification (planned) | The main result stays on the two windows of the question. |
 | Windows as defined in section 2 | Corrected on 11 December 2026 | Every boundary was read one hour late (the candle stamped 20:00 closes at 21:00), so the pure weekend included the first hour of CME futures trading. The Sunday boundaries also moved by one hour on the three daylight-saving weekends. After the correction, specification (C) falls from 59.9% to 49.7% on the test part, below the majority class. |
