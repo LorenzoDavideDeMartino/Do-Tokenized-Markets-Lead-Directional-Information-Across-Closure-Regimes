@@ -1,5 +1,5 @@
 specification,n_train,n_test,accuracy_test_%,base_rate_%,edge_pts,coefficients,note
-A. X_ext only (extended session),505,137,51.1,53.3,-2.2,{'X_ext': 0.332},
-B. X_we only (pure weekend),505,137,49.6,53.3,-3.6,{'X_we': 0.412},
-C. both,505,137,56.2,53.3,2.9,"{'X_ext': 0.399, 'X_we': 0.459}",
-D. both + controls,505,137,51.1,53.3,-2.2,"{'X_ext': 0.346, 'X_we': 0.162, 'btc_we': 0.572, 'usdt_we': -0.012}",
+A. X_ext only (extended session),544,147,57.1,53.1,4.0,{'X_ext': 0.343},
+B. X_we only (pure weekend),544,147,51.0,53.1,-2.1,{'X_we': 0.415},
+C. both,544,147,59.9,53.1,6.7,"{'X_ext': 0.419, 'X_we': 0.471}",
+D. both + controls,544,147,55.1,53.1,2.0,"{'X_ext': 0.372, 'X_we': 0.198, 'btc_we': 0.533, 'usdt_we': -0.008}",

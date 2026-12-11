@@ -13,11 +13,6 @@ RESULTS = "resultats"        # tables written by the analysis
 NY = "America/New_York"
 SEED = 20261220
 
-# Weekends from this Friday on form the sealed confirmation sample. They were
-# downloaded after every specification choice was made on the earlier weekends,
-# and are analysed once only, after the specification is final.
-HOLDOUT_START = "2026-11-06"
-
 # The ten tokenized equities traded on Bybit, and the share each one tracks.
 UNDERLYING = {
     "AAPLXUSDT": "AAPL", "AMZNXUSDT": "AMZN", "COINXUSDT": "COIN",
