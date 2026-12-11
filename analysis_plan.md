@@ -68,7 +68,10 @@ boundaries are set from the calendar date in New York time, so they stay at
 on the past, and keeps its power once `X_ext` is controlled for.
 
 - Logistic regression on standardised variables, compared with the majority
-  class of the training weekends.
+  class of the training weekends. The benchmark is the accuracy of that
+  majority class on exactly the observations the model predicts, not its
+  share in the training data (corrected on 11 December 2026: on the test part,
+  rises were 53.3% of the training gaps but only 50.4% of the test gaps).
 - Nested specifications: (A) `X_ext` alone, (B) `X_we` alone, (C) both,
   (D) both plus `btc_we` and `usdt_we`.
 - If the edge of (B) disappears in (C), the predictive power came from Friday's

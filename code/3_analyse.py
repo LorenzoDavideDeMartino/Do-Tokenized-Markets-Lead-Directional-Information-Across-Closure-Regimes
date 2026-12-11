@@ -15,7 +15,10 @@ Reads resultats/panel.csv and reports, in order:
 4. Magnitude: the share of the gap already contained in the token's move.
 5. Walk-forward validation: train on past weekends, predict the next one.
 
-The benchmark is always the majority class, learned on the training data only.
+The benchmark is always the majority class, learned on the training data only
+and scored on exactly the observations the model predicts. Its share in the
+training data is also reported, but it is not the benchmark: when the test
+period has fewer rises than the training period, it overstates the benchmark.
 
 Two measures are reported, and they answer different questions:
 - sign agreement (sections 2 and 3): the token's sign is used as the forecast
@@ -242,7 +245,7 @@ def nested_identification(panel: pd.DataFrame) -> pd.DataFrame:
     dates = sorted(d["friday"].unique())
     cut = dates[int(len(dates) * TRAIN_FRACTION)]
     train, test = d[d["friday"] < cut], d[d["friday"] >= cut]
-    base = max(train["y"].mean(), 1 - train["y"].mean())   # learned on training data
+    majority = int(train["y"].mean() >= 0.5)                 # learned on training data
 
     rows = []
     for label, cols in SPECS.items():
@@ -261,12 +264,14 @@ def nested_identification(panel: pd.DataFrame) -> pd.DataFrame:
             continue
         model = Logistic().fit(tr[cols].to_numpy(), tr["y"].to_numpy())
         acc = model.score(te[cols].to_numpy(), te["y"].to_numpy())
+        base = float((te["y"] == majority).mean())         # same test rows as the model
         rows.append({
             "specification": label,
             "n_train": len(tr), "n_test": len(te),
             "model_accuracy_test_%": round(100 * acc, 1),
-            "base_rate_%": round(100 * base, 1),
+            "majority_accuracy_test_%": round(100 * base, 1),
             "edge_pts": round(100 * (acc - base), 1),
+            "train_majority_share_%": round(100 * max(tr["y"].mean(), 1 - tr["y"].mean()), 1),
             "coefficients": str(dict(zip(cols, np.round(model.coef_, 3).tolist()))),
             "note": "",
         })
@@ -286,7 +291,7 @@ def walk_forward(panel: pd.DataFrame, cols: list[str]) -> dict:
         return {"note": "too few dates"}
 
     start = max(20, len(dates) // 2)
-    preds, truth, bases = [], [], []
+    preds, truth, naive, shares = [], [], [], []
     skipped = 0
     for i in range(start, len(dates)):
         tr = d[d["friday"].isin(dates[:i])]
@@ -297,16 +302,20 @@ def walk_forward(panel: pd.DataFrame, cols: list[str]) -> dict:
         model = Logistic().fit(tr[cols].to_numpy(), tr["y"].to_numpy())
         preds.extend(model.predict(te[cols].to_numpy()))
         truth.extend(te["y"].tolist())
-        bases.append(max(tr["y"].mean(), 1 - tr["y"].mean()))
+        majority = int(tr["y"].mean() >= 0.5)
+        naive.extend([majority] * len(te))
+        shares.append(max(tr["y"].mean(), 1 - tr["y"].mean()))
 
     if not preds:
         return {"note": "walk-forward not possible"}
     acc = float(np.mean(np.array(preds) == np.array(truth)))
+    base = float(np.mean(np.array(naive) == np.array(truth)))   # same weekends
     return {
         "n_predictions": len(preds),
         "model_accuracy_%": round(100 * acc, 1),
-        "mean_base_rate_%": round(100 * float(np.mean(bases)), 1),
-        "edge_pts": round(100 * (acc - float(np.mean(bases))), 1),
+        "majority_accuracy_%": round(100 * base, 1),
+        "edge_pts": round(100 * (acc - base), 1),
+        "train_majority_share_%": round(100 * float(np.mean(shares)), 1),
         "dates_skipped": skipped,
     }
 

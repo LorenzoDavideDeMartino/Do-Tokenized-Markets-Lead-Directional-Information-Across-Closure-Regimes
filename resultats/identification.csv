@@ -1,5 +1,5 @@
-specification,n_train,n_test,model_accuracy_test_%,base_rate_%,edge_pts,coefficients,note
-A. X_ext only (extended session),522,135,57.0,53.3,3.8,{'X_ext': 0.167},
-B. X_we only (pure weekend),522,135,48.1,53.3,-5.1,{'X_we': 0.422},
-C. both,522,135,49.6,53.3,-3.6,"{'X_ext': 0.215, 'X_we': 0.444}",
-D. both + controls,522,135,55.6,53.3,2.3,"{'X_ext': 0.24, 'X_we': 0.246, 'btc_we': 0.401, 'usdt_we': -0.132}",
+specification,n_train,n_test,model_accuracy_test_%,majority_accuracy_test_%,edge_pts,train_majority_share_%,coefficients,note
+A. X_ext only (extended session),522,135,57.0,50.4,6.7,53.3,{'X_ext': 0.167},
+B. X_we only (pure weekend),522,135,48.1,50.4,-2.2,53.3,{'X_we': 0.422},
+C. both,522,135,49.6,50.4,-0.7,53.3,"{'X_ext': 0.215, 'X_we': 0.444}",
+D. both + controls,522,135,55.6,50.4,5.2,53.3,"{'X_ext': 0.24, 'X_we': 0.246, 'btc_we': 0.401, 'usdt_we': -0.132}",
