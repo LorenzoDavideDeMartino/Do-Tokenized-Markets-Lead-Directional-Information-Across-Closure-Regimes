@@ -10,7 +10,8 @@ Reads resultats/panel.csv and reports, in order:
    weekends and move together, so the observations are not independent. Gaps
    are shuffled between dates as whole blocks, which preserves the
    cross-sectional dependence without modelling it.
-3. Per-token sign agreement, with p-values corrected for multiple testing (max-t).
+3. Per-token sign agreement, with p-values corrected for multiple testing
+   (maximum statistic over the ten tokens).
 4. Magnitude: the share of the gap already contained in the token's move.
 5. Walk-forward validation: train on past weekends, predict the next one.
 
@@ -132,6 +133,15 @@ def sign_agreement(x: np.ndarray, y: np.ndarray) -> float:
     return float((np.sign(x[m]) == np.sign(y[m])).mean()) if m.sum() else np.nan
 
 
+def permutation_p(null: np.ndarray, observed: float) -> float:
+    """Permutation p-value, counting the observed value as one of the draws.
+
+    (k + 1) / (n + 1) rather than k / n, so that the p-value is never exactly
+    zero: with n draws, the smallest p-value that can be claimed is 1 / (n + 1).
+    """
+    return float(((null >= observed).sum() + 1) / (len(null) + 1))
+
+
 def permutation_by_date(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
                         n_perm: int = N_PERM) -> tuple[float, float, np.ndarray]:
     """Shuffle gaps across dates, as whole blocks over all tokens."""
@@ -147,16 +157,18 @@ def permutation_by_date(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
     for i in range(n_perm):
         perm = rng.permutation(len(common))
         null[i] = sign_agreement(X.ravel(), Y[perm].ravel())
-    p = float((null >= observed).mean())
+    p = permutation_p(null, observed)
     return observed, p, null
 
 
-def permutation_max_t(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
-                      n_perm: int = 2000) -> pd.DataFrame:
+def permutation_max_stat(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
+                         n_perm: int = N_PERM) -> pd.DataFrame:
     """Sign agreement per token, with a p-value corrected for multiple testing.
 
     Each token is compared with the permutation distribution of the maximum
-    sign agreement across all tokens.
+    sign agreement across all tokens (Westfall and Young). The raw agreement is
+    used rather than a studentised one because every token has 65 to 71
+    weekends, so their sampling variances are almost equal.
     """
     d = panel[[xcol, ycol, "friday", "series"]].dropna()
     wide_x = d.pivot_table(index="friday", columns="series", values=xcol)
@@ -177,7 +189,7 @@ def permutation_max_t(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
     return pd.DataFrame({
         "token": tokens,
         "sign_agreement_%": np.round(100 * observed, 1),
-        "p_maxt": [round(float((max_null >= o).mean()), 4) for o in observed],
+        "p_max": [round(permutation_p(max_null, o), 4) for o in observed],
     }).sort_values("sign_agreement_%", ascending=False)
 
 
@@ -331,9 +343,9 @@ def main() -> None:
               f"  |  p = {p:.4f}")
 
     print("\n" + "-" * 74)
-    print("3. PER TOKEN: p-values corrected for multiple testing (max-t)")
+    print("3. PER TOKEN: p-values corrected for multiple testing (maximum statistic)")
     print("-" * 74)
-    per_token = permutation_max_t(clean, "X_we")
+    per_token = permutation_max_stat(clean, "X_we")
     print(per_token.to_string(index=False))
     per_token.to_csv(f"{RESULTS}/per_token.csv", index=False)
 

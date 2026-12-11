@@ -92,9 +92,14 @@ Two measures are used, and they are not interchangeable:
   shuffled as blocks over all tokens, which keeps the correlation between tokens
   of the same weekend. The effective sample size is the number of dates, not the
   number of observations.
-- Per token: the observed accuracy of each token is compared with the
-  permutation distribution of the maximum accuracy across the ten tokens
-  (2,000 draws). This corrects for testing ten tokens at once.
+- Per token: the observed sign agreement of each token is compared with the
+  permutation distribution of the maximum sign agreement across the ten tokens
+  (10,000 draws, Westfall and Young). This corrects for testing ten tokens at
+  once. The raw agreement is used, not a studentised one, because every token
+  has 65 to 71 weekends.
+- Every permutation p-value is computed as (k + 1) / (n + 1), counting the
+  observed value as one of the draws, so it is never exactly zero. With 10,000
+  draws the smallest possible p-value is about 0.0001.
 - Walk-forward: train on all past weekends, predict the next one, move forward,
   starting from the middle of the sample.
 - Directional accuracy leaves out missing cells and exact zeros (corrected on
