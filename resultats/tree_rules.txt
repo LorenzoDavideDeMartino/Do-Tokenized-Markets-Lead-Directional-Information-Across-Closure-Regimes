@@ -1,0 +1,8 @@
+Fitted on the 80/20 training part (522 observations).
+Tree settings: {'max_depth': 1, 'min_samples_leaf': 20}
+AdaBoost settings: {'learning_rate': 0.1, 'n_estimators': 200}
+
+|--- btc_we <= 0.0075
+|   |--- class: 0
+|--- btc_we >  0.0075
+|   |--- class: 1

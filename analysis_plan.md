@@ -102,13 +102,18 @@ after-hours bar is often missing, so the window sometimes ends at 19:00.
   candidate variables (those of (E) plus `stock_ext`), with the penalty chosen
   by 5-fold cross-validation over whole dates of the training part. Written to
   `resultats/methods.csv` and `resultats/lasso_selection.csv`.
+- A shallow decision tree and AdaBoost on stumps (Lecture 6), on the same eight
+  variables, tuned by cross-validation over dates on the Brier score. Settings,
+  tree rules and importances in `resultats/tree_adaboost.csv` and
+  `resultats/tree_rules.txt`. The same question, whether the effect is
+  non-linear, is also asked directly: sign agreement by fifth of the size of
+  the token's move, in `resultats/by_size.csv`. This table is exploratory,
+  since five groups are looked at.
 
 **Planned additions (not yet coded)**:
 
 - **Methods taught in the course**, each answering one question, all under the
   same protocol (walk-forward, majority-class benchmark, permutation by date):
-  - a shallow decision tree and AdaBoost (Lecture 6): is the effect non-linear,
-    for instance present only for large weekend moves;
   - PCA (Lecture 11): how much of the token's move is common to all ten tokens
     and how much is specific to the token;
   - Gaussian process classification (Lecture 10): a comparison with the

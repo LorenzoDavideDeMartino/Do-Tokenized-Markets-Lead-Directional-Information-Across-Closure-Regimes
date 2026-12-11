@@ -3,15 +3,27 @@ evaluation,comparison,points,ci95_low,ci95_high,n_predictions,n_dates
 80/20 test part,logistic accuracy,66.7,,,135,14
 80/20 test part,lasso accuracy,64.4,,,135,14
 80/20 test part,ridge accuracy,68.9,,,135,14
+80/20 test part,tree accuracy,50.4,,,135,14
+80/20 test part,adaboost accuracy,50.4,,,135,14
 80/20 test part,lasso - majority,14.1,1.5,28.9,135,14
 80/20 test part,ridge - majority,18.5,3.8,34.8,135,14
+80/20 test part,tree - majority,0.0,-18.8,19.3,135,14
+80/20 test part,adaboost - majority,0.0,-16.3,17.5,135,14
 80/20 test part,lasso - logistic,-2.2,-8.0,3.0,135,14
 80/20 test part,ridge - logistic,2.2,-2.9,8.2,135,14
+80/20 test part,tree - logistic,-16.3,-34.8,1.5,135,14
+80/20 test part,adaboost - logistic,-16.3,-33.1,-1.5,135,14
 walk-forward,majority accuracy,51.5,,,330,34
 walk-forward,logistic accuracy,61.5,,,330,34
 walk-forward,lasso accuracy,62.4,,,330,34
 walk-forward,ridge accuracy,63.0,,,330,34
+walk-forward,tree accuracy,51.5,,,330,34
+walk-forward,adaboost accuracy,56.7,,,330,34
 walk-forward,lasso - majority,10.9,-2.1,23.3,330,34
 walk-forward,ridge - majority,11.5,-1.8,23.9,330,34
+walk-forward,tree - majority,0.0,-17.1,17.5,330,34
+walk-forward,adaboost - majority,5.2,-10.6,20.7,330,34
 walk-forward,lasso - logistic,0.9,-1.5,3.6,330,34
 walk-forward,ridge - logistic,1.5,-0.6,3.9,330,34
+walk-forward,tree - logistic,-10.0,-22.5,2.5,330,34
+walk-forward,adaboost - logistic,-4.8,-15.8,6.2,330,34

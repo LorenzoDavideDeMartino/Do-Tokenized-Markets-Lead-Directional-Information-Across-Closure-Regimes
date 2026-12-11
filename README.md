@@ -53,7 +53,7 @@ Each stage can also be run on its own, in this order:
 | 1. Collection | `python code/1_collecte.py all` | internet | `data/brut/` |
 | 2. Panel | `python code/2_panel.py` | `data/brut/` | `resultats/panel.csv` |
 | 3. Analysis | `python code/3_analyse.py` | `resultats/panel.csv` | `resultats/identification.csv`, `resultats/per_token.csv`, `resultats/walk_forward.csv`, `resultats/intervals.csv`, `resultats/permutation.csv`, `resultats/rival_tests.csv` |
-| 4. Methods | `python code/4_methods.py` | `resultats/panel.csv` | `resultats/methods.csv`, `resultats/lasso_selection.csv` |
+| 4. Methods | `python code/4_methods.py` | `resultats/panel.csv` | `resultats/methods.csv`, `resultats/lasso_selection.csv`, `resultats/tree_adaboost.csv`, `resultats/tree_rules.txt`, `resultats/by_size.csv` |
 
 Stage 1 also has the modes `discover`, `klines`, `refs`, `ticks` and `daily`
 (see the docstring of `code/1_collecte.py`).
@@ -69,7 +69,7 @@ mostly on download speed.
 
 | Mode | Time |
 |---|---|
-| `--analyse` | about two minutes |
+| `--analyse` | about five minutes |
 | standard | about 20 minutes, mostly downloads |
 | `--full` | 1 to 3 hours the first time, because of the tick archive |
 
@@ -91,7 +91,7 @@ code/
   1_collecte.py      stage 1: download from Bybit, Kraken and Yahoo Finance
   2_panel.py         stage 2: one row per token and weekend
   3_analyse.py       stage 3: identification test and inference
-  4_methods.py       stage 4: methods of the course (LASSO, ridge)
+  4_methods.py       stage 4: methods of the course (LASSO, ridge, tree, AdaBoost)
 notebooks/
   data_overview.ipynb
 data/

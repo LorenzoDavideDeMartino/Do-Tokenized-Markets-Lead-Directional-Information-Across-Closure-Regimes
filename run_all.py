@@ -73,6 +73,6 @@ for i, (title, cmd) in enumerate(STAGES, 1):
 
 write(f"\nFinished in {(time.time() - t_start) / 60:.1f} min.")
 write("Results in resultats/: panel.csv, identification.csv, per_token.csv, walk_forward.csv, intervals.csv, permutation.csv, rival_tests.csv,"
-      " methods.csv, lasso_selection.csv")
+      " methods.csv, lasso_selection.csv, tree_adaboost.csv, tree_rules.txt, by_size.csv")
 write("Full log: run_log.txt")
 log.close()
