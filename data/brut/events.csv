@@ -116,6 +116,7 @@ AAPL,ex_dividend,2025-11-10
 AAPL,ex_dividend,2026-02-09
 AAPL,ex_dividend,2026-05-11
 AAPL,ex_dividend,2026-08-10
+AAPL,ex_dividend,2026-11-12
 AMZN,earnings,2027-02-04
 AMZN,earnings,2026-10-29
 AMZN,earnings,2026-07-30
@@ -207,6 +208,7 @@ GOOGL,ex_dividend,2025-12-08
 GOOGL,ex_dividend,2026-03-09
 GOOGL,ex_dividend,2026-06-08
 GOOGL,ex_dividend,2026-09-04
+GOOGL,ex_dividend,2026-12-07
 HOOD,earnings,2027-02-10
 HOOD,earnings,2026-10-27
 HOOD,earnings,2026-07-29
@@ -434,6 +436,7 @@ MCD,ex_dividend,2025-12-01
 MCD,ex_dividend,2026-03-03
 MCD,ex_dividend,2026-06-02
 MCD,ex_dividend,2026-09-01
+MCD,ex_dividend,2026-12-01
 META,earnings,2027-01-27
 META,earnings,2026-10-21
 META,earnings,2026-07-29
@@ -470,6 +473,7 @@ META,ex_dividend,2025-12-15
 META,ex_dividend,2026-03-16
 META,ex_dividend,2026-06-15
 META,ex_dividend,2026-09-21
+NVDA,earnings,2027-02-24
 NVDA,earnings,2026-11-17
 NVDA,earnings,2026-08-26
 NVDA,earnings,2026-05-20
@@ -494,7 +498,6 @@ NVDA,earnings,2021-11-17
 NVDA,earnings,2021-08-18
 NVDA,earnings,2021-05-26
 NVDA,earnings,2021-02-24
-NVDA,earnings,2020-11-18
 NVDA,ex_dividend,2012-11-20
 NVDA,ex_dividend,2013-02-26
 NVDA,ex_dividend,2013-05-21
@@ -551,6 +554,7 @@ NVDA,ex_dividend,2025-12-04
 NVDA,ex_dividend,2026-03-11
 NVDA,ex_dividend,2026-06-04
 NVDA,ex_dividend,2026-09-10
+NVDA,ex_dividend,2026-12-02
 TSLA,earnings,2027-01-27
 TSLA,earnings,2026-10-21
 TSLA,earnings,2026-07-22
