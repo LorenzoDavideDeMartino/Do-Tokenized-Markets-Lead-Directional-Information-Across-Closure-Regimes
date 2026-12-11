@@ -126,7 +126,17 @@ Two measures are used, and they are not interchangeable:
 - Directional accuracy leaves out missing cells and exact zeros (corrected on
   11 December 2026, commit `4c9e7eb`: missing cells were counted as errors,
   which made the permutation p-values too small).
+- Intervals: the edge of each specification over the majority class, and the
+  gains C − A (`X_we` added to `X_ext`) and D − C (controls added), get a 95%
+  interval from a bootstrap over dates (10,000 draws, whole dates resampled,
+  forecasts kept fixed), for the 80/20 split and the walk-forward. Written to
+  `resultats/intervals.csv`.
 - A binomial test treating all observations as independent is ruled out.
+- The Pesaran and Timmermann test is not computed. It assumes independent
+  observations, while the ten tokens of a date move together, so it would
+  treat about 650 observations as independent when the information comes
+  from about 70 weekends. The permutation and the bootstrap over dates
+  account for this dependence.
 
 ## 5. Secondary hypotheses
 

@@ -1,0 +1,13 @@
+evaluation,difference,points,ci95_low,ci95_high,n_predictions,n_dates
+80/20 test part,A - majority,6.7,-2.3,19.1,135,14
+80/20 test part,B - majority,-2.2,-12.6,8.1,135,14
+80/20 test part,C - majority,-0.7,-15.6,14.0,135,14
+80/20 test part,D - majority,5.2,-7.5,18.8,135,14
+80/20 test part,C - A (X_we added to X_ext),-7.4,-19.3,3.0,135,14
+80/20 test part,D - C (controls added),5.9,-1.5,14.2,135,14
+walk-forward,A - majority,-0.6,-9.9,9.1,330,34
+walk-forward,B - majority,-1.2,-10.5,7.8,330,34
+walk-forward,C - majority,-0.9,-11.8,9.7,330,34
+walk-forward,D - majority,2.7,-7.9,13.6,330,34
+walk-forward,C - A (X_we added to X_ext),-0.3,-9.7,9.7,330,34
+walk-forward,D - C (controls added),3.6,-2.1,10.0,330,34

@@ -14,6 +14,9 @@ Reads resultats/panel.csv and reports, in order:
    (maximum statistic over the ten tokens).
 4. Magnitude: the share of the gap already contained in the token's move.
 5. Walk-forward validation: train on past weekends, predict the next one.
+6. Intervals: a bootstrap over dates of each model's edge over the majority
+   class, and of the gain from adding X_we to X_ext (C - A) and the controls
+   to both windows (D - C), for the 80/20 split and the walk-forward.
 
 The benchmark is always the majority class, learned on the training data only
 and scored on exactly the observations the model predicts. Its share in the
@@ -320,6 +323,63 @@ def walk_forward(panel: pd.DataFrame, cols: list[str]) -> dict:
     }
 
 
+def predictions(panel: pd.DataFrame, walk: bool) -> pd.DataFrame:
+    """One row per predicted observation: the outcome, the majority-class
+    forecast and the forecast of each specification.
+
+    walk=False reproduces the 80/20 split, walk=True the walk-forward. The
+    models are the same as in nested_identification and walk_forward.
+    """
+    cols_all = sorted({c for cols in SPECS.values() for c in cols})
+    d = panel.dropna(subset=cols_all + ["gap"]).copy()
+    d["y"] = (d["gap"] > 0).astype(int)
+    dates = sorted(d["friday"].unique())
+    if walk:
+        folds = [(dates[:i], [dates[i]]) for i in range(max(20, len(dates) // 2), len(dates))]
+    else:
+        cut = int(len(dates) * TRAIN_FRACTION)
+        folds = [(dates[:cut], dates[cut:])]
+    parts = []
+    for train_dates, test_dates in folds:
+        tr = d[d["friday"].isin(train_dates)]
+        te = d[d["friday"].isin(test_dates)]
+        out = te[["friday", "y"]].copy()
+        out["majority"] = int(tr["y"].mean() >= 0.5)
+        for label, cols in SPECS.items():
+            model = Logistic().fit(tr[cols].to_numpy(), tr["y"].to_numpy())
+            out[label[0]] = model.predict(te[cols].to_numpy())
+        parts.append(out)
+    return pd.concat(parts)
+
+
+def bootstrap_by_date(pred: pd.DataFrame, n_boot: int = N_PERM) -> pd.DataFrame:
+    """95% intervals of accuracy differences, resampling whole dates.
+
+    The ten tokens of a date move together, so dates rather than observations
+    are drawn with replacement. The forecasts are kept fixed: the interval
+    describes the uncertainty of the evaluation, not of the fitted model.
+    """
+    boot_rng = np.random.default_rng(SEED)
+    fridays = pred["friday"].unique()
+    g = pred.groupby("friday")
+    n = g.size().loc[fridays].to_numpy()
+    hits = {k: g.apply(lambda x, k=k: int((x[k] == x["y"]).sum())).loc[fridays].to_numpy()
+            for k in ["majority", "A", "B", "C", "D"]}
+    idx = boot_rng.integers(0, len(fridays), size=(n_boot, len(fridays)))
+    rows = []
+    for label, a, b in [("A - majority", "A", "majority"), ("B - majority", "B", "majority"),
+                        ("C - majority", "C", "majority"), ("D - majority", "D", "majority"),
+                        ("C - A (X_we added to X_ext)", "C", "A"),
+                        ("D - C (controls added)", "D", "C")]:
+        point = (hits[a].sum() - hits[b].sum()) / n.sum()
+        draws = (hits[a][idx].sum(1) - hits[b][idx].sum(1)) / n[idx].sum(1)
+        lo, hi = np.percentile(draws, [2.5, 97.5])
+        rows.append({"difference": label, "points": round(100 * point, 1),
+                     "ci95_low": round(100 * lo, 1), "ci95_high": round(100 * hi, 1),
+                     "n_predictions": int(n.sum()), "n_dates": len(fridays)})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     path = f"{RESULTS}/panel.csv"
     if not os.path.exists(path):
@@ -384,7 +444,20 @@ def main() -> None:
         wf.append({"specification": label, **res})
     pd.DataFrame(wf).to_csv(f"{RESULTS}/walk_forward.csv", index=False)
 
-    print(f"\nWritten to {RESULTS}/: identification.csv, per_token.csv, walk_forward.csv")
+    print("\n" + "-" * 74)
+    print("6. INTERVALS: bootstrap over dates, 95%, accuracy differences in points")
+    print("-" * 74)
+    tables = []
+    for name, walk in (("80/20 test part", False), ("walk-forward", True)):
+        t = bootstrap_by_date(predictions(clean, walk))
+        t.insert(0, "evaluation", name)
+        tables.append(t)
+        print(f"  {name}")
+        for _, r in t.iterrows():
+            print(f"    {r['difference']:30s} {r['points']:+5.1f}  [{r['ci95_low']:+5.1f} ; {r['ci95_high']:+5.1f}]")
+    pd.concat(tables).to_csv(f"{RESULTS}/intervals.csv", index=False)
+
+    print(f"\nWritten to {RESULTS}/: identification.csv, per_token.csv, walk_forward.csv, intervals.csv")
     print("\nNOTE: the test part of the 80/20 split is not a sealed holdout: the")
     print("specification was chosen with knowledge of all the weekends.")
 
