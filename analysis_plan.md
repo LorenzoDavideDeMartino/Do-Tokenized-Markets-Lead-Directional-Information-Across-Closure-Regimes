@@ -83,10 +83,14 @@ on the past, and keeps its power once `X_ext` is controlled for.
   extended session rather than from the weekend. That is a result, and it is
   reported as such.
 
+**Robustness, coded**: (E) is (D) plus `X_sun`, `es_sun` and `nq_sun`. Once
+index futures trade again on Sunday evening, does the token still add
+anything? It was chosen before any accuracy with `X_sun` was looked at, and is
+not part of the main identification. `es_sun` and `nq_sun` are almost
+collinear (correlation 0.97), so their separate coefficients are not read.
+
 **Planned additions (not yet coded)**:
 
-- **Sunday evening**, robustness only: (D) plus `X_sun`, `es_sun` and `nq_sun`.
-  Once index futures trade again, does the token still add anything?
 - **After-hours move of the share itself**, robustness only: (C) plus
   `stock_ext`, the share's return from Friday 16:00 to about 20:00, from Yahoo
   Finance hourly bars including extended hours. Without it, the token could

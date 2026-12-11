@@ -240,6 +240,10 @@ SPECS = {
     "B. X_we only (pure weekend)": ["X_we"],
     "C. both": ["X_ext", "X_we"],
     "D. both + controls": ["X_ext", "X_we", "btc_we", "usdt_we"],
+    # Robustness: once CME index futures trade again on Sunday evening, does the
+    # token still add anything? Not part of the main identification (A to D).
+    "E. D + Sunday evening (robustness)": ["X_ext", "X_we", "btc_we", "usdt_we",
+                                           "X_sun", "es_sun", "nq_sun"],
 }
 
 
@@ -368,13 +372,15 @@ def bootstrap_by_date(pred: pd.DataFrame, n_boot: int = N_PERM) -> pd.DataFrame:
     g = pred.groupby("friday")
     n = g.size().loc[fridays].to_numpy()
     hits = {k: g.apply(lambda x, k=k: int((x[k] == x["y"]).sum())).loc[fridays].to_numpy()
-            for k in ["majority", "A", "B", "C", "D"]}
+            for k in ["majority"] + [label[0] for label in SPECS]}
     idx = boot_rng.integers(0, len(fridays), size=(n_boot, len(fridays)))
     rows = []
     for label, a, b in [("A - majority", "A", "majority"), ("B - majority", "B", "majority"),
                         ("C - majority", "C", "majority"), ("D - majority", "D", "majority"),
                         ("C - A (X_we added to X_ext)", "C", "A"),
-                        ("D - C (controls added)", "D", "C")]:
+                        ("D - C (controls added)", "D", "C"),
+                        ("E - majority", "E", "majority"),
+                        ("E - D (Sunday evening added)", "E", "D")]:
         point = (hits[a].sum() - hits[b].sum()) / n.sum()
         draws = (hits[a][idx].sum(1) - hits[b][idx].sum(1)) / n[idx].sum(1)
         lo, hi = np.percentile(draws, [2.5, 97.5])
