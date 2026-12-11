@@ -34,6 +34,10 @@ this file is in the git log (it was renamed from `preregistration.md`).
   - the two Fridays on which NYSE closed at 13:00 (28 November 2025 and
     27 November 2026): the extended session then starts at 13:00, not 16:00,
     so `X_ext` would be mismeasured (18 observations, leaving 669);
+  - weekends whose Friday comes before the token's 10th US trading session
+    since its first trade on Bybit, while the market was being set up: the
+    first weekend (11 July 2025) for all ten tokens and the second for MCD
+    and TSLA (12 observations, leaving 657);
   - pure-weekend windows with fewer than 3 hourly candles carrying volume.
 - **Kept**: the five long weekends on which the market reopens on Tuesday
   (Labor Day, Martin Luther King Day, Presidents' Day, Memorial Day), 50
@@ -151,7 +155,7 @@ Two measures are used, and they are not interchangeable:
 | Sealed holdout, run once | No sealed holdout, every weekend analysed | Decision of the author. The 20% test part had already been seen. |
 | A success criterion based on the edge of (B) | Dropped | (B) alone does not beat the majority class, so a criterion expressed as a share of its edge has no meaning. |
 | Exclusion of windows with fewer than 20 trades | Removed | The hourly candles carry no trade count, so the rule could never apply. Windows with fewer than 3 active candles (`MIN_ACTIVE_BARS`) are dropped instead. None is, since the least active window has 7. |
-| Exclusion of the first 10 sessions after a token's listing | Not coded | Open point. |
+| Exclusion of the first 10 sessions after a token's listing | Coded on 11 December 2026 (`MIN_SESSIONS_LISTED`) | Applied as planned. 12 observations. The permutation p-value of `X_we` moves from 0.0285 to 0.0322. |
 | Controls `es_sun`, `nq_sun` in the main specification | Moved to a robustness specification (planned) | The main result stays on the two windows of the question. |
 | Windows as defined in section 2 | Corrected on 11 December 2026 | Every boundary was read one hour late (the candle stamped 20:00 closes at 21:00), so the pure weekend included the first hour of CME futures trading. The Sunday boundaries also moved by one hour on the three daylight-saving weekends. After the correction, specification (C) falls from 59.9% to 49.7% on the test part, below the majority class. |
 | Reliability ratio between Bybit and Kraken | Function written, not used | Kraken's hourly history is too short. |

@@ -54,3 +54,7 @@ HALF_DAY_FRIDAYS = ["2025-11-28", "2026-11-27"]
 # give a usable price. Bybit candles carry no trade count, so activity is
 # measured in active candles rather than in trades.
 MIN_ACTIVE_BARS = 3
+
+# Weekends whose Friday comes before a token's 10th US trading session since
+# its first trade on Bybit are left out: the market was still being set up.
+MIN_SESSIONS_LISTED = 10

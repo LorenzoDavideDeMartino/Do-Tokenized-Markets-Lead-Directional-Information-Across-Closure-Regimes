@@ -137,6 +137,7 @@ def build(sym: str, events: pd.DataFrame, controls: dict) -> pd.DataFrame:
         return pd.DataFrame()
 
     fridays = sorted({t.date() for t in tok["ts"] if t.dayofweek == 4})
+    listed = tok.loc[tok["volume"] > 0, "ts"].min().tz_localize(None).normalize()
     rows = []
     for fri in fridays:
         fri_close = pd.Timestamp(f"{fri} {FRI_CLOSE_RTH}:00", tz=NY)
@@ -192,6 +193,8 @@ def build(sym: str, events: pd.DataFrame, controls: dict) -> pd.DataFrame:
             "rv_we": pure["realized_vol"],
             "monday_event": bool((sym_events["date"] == reopen).any()),
             "half_day_friday": str(fri) in HALF_DAY_FRIDAYS,
+            # US sessions from the token's first trade to this Friday, both included
+            "sessions_since_listing": int(((und.index >= listed) & (und.index <= fri_day)).sum()),
         })
     return pd.DataFrame(rows)
 
