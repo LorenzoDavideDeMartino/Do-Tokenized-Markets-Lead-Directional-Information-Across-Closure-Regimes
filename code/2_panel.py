@@ -29,7 +29,7 @@ import pandas as pd
 
 from config import (RAW, PROCESSED, RESULTS, NY, UNDERLYING, CRYPTO_LINKED,
                     FRI_CLOSE_RTH, FRI_CLOSE_EXT, SUN_CME_OPEN, HALF_DAY_FRIDAYS,
-                    MIN_ACTIVE_BARS)
+                    MIN_ACTIVE_BARS, PREMARKET_OPEN, LAST_BAR_BEFORE_OPEN)
 
 # Hourly candles (Bybit and Yahoo) are stamped with the time they open: the
 # candle stamped 20:00 closes at 21:00. The price at time t is therefore the
@@ -159,6 +159,8 @@ def build(sym: str, events: pd.DataFrame, controls: dict) -> pd.DataFrame:
         if len(later) == 0 or (later[0] - fri_day).days > 5:
             continue
         reopen = later[0]
+        pre_open = pd.Timestamp(f"{reopen.date()} {PREMARKET_OPEN}:00", tz=NY)
+        last_bar = pd.Timestamp(f"{reopen.date()} {LAST_BAR_BEFORE_OPEN}:00", tz=NY)
 
         sym_events = events[events["symbol"] == UNDERLYING[sym]]
 
@@ -175,6 +177,10 @@ def build(sym: str, events: pd.DataFrame, controls: dict) -> pd.DataFrame:
             "X_we": token_return(tok, fri_ext_close, sun_cme_open),
             "X_sun": token_return(tok, sun_cme_open, sun_end),
             "X_total": token_return(tok, fri_close, sun_end),
+            # after the closure windows, until just before the open (descriptive only:
+            # from 04:00 the share itself trades again in the pre-market)
+            "X_late": token_return(tok, sun_end, pre_open),
+            "X_pre": token_return(tok, pre_open, last_bar),
 
             # target
             "gap": float(und.loc[reopen, "Open"]) / float(und.loc[fri_day, "Close"]) - 1,

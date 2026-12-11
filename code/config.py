@@ -39,6 +39,8 @@ REFS_HOURLY = ["ES=F", "NQ=F", "BTC-USD", "GC=F", "USDT-USD"]
 FRI_CLOSE_RTH = 16    # regular session close
 FRI_CLOSE_EXT = 20    # end of the extended session
 SUN_CME_OPEN = 18     # CME index futures reopen on Sunday evening
+PREMARKET_OPEN = 4    # US pre-market opens on the reopening day
+LAST_BAR_BEFORE_OPEN = 9   # last full hourly candle ends at 09:00, before the 09:30 open
 
 # A reopening gap smaller than this in absolute value is treated as zero: the
 # share reopened at Friday's close, and the residue (around 1e-8) comes from

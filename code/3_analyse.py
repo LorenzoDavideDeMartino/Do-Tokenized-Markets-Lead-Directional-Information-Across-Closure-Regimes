@@ -51,7 +51,6 @@ os.makedirs(RESULTS, exist_ok=True)
 N_PERM = 10000
 TRAIN_FRACTION = 0.8      # the most recent 20% of weekends form the test set
 
-rng = np.random.default_rng(SEED)
 
 
 # ====================================================================== models
@@ -151,6 +150,7 @@ def permutation_p(null: np.ndarray, observed: float) -> float:
 def permutation_by_date(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
                         n_perm: int = N_PERM) -> tuple[float, float, np.ndarray]:
     """Shuffle gaps across dates, as whole blocks over all tokens."""
+    rng = np.random.default_rng(SEED)     # own generator: results do not depend on test order
     d = panel[[xcol, ycol, "friday", "series"]].dropna()
     wide_x = d.pivot_table(index="friday", columns="series", values=xcol)
     wide_y = d.pivot_table(index="friday", columns="series", values=ycol)
@@ -185,6 +185,7 @@ def permutation_max_stat(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
 
     observed = np.array([sign_agreement(X[t].to_numpy(), Y[t].to_numpy())
                          for t in tokens])
+    rng = np.random.default_rng(SEED)     # own generator: results do not depend on test order
     max_null = np.empty(n_perm)
     for i in range(n_perm):
         perm = rng.permutation(len(common))
@@ -412,13 +413,19 @@ def main() -> None:
     print("\n" + "-" * 74)
     print("2. SIGNIFICANCE: permutation across dates")
     print("-" * 74)
-    for col in ["X_we", "X_total"]:
+    # X_late and X_pre come after the closure and are descriptive only: they show
+    # how the information builds up until the open, they are not predictors.
+    perm_rows = []
+    for col in ["X_ext", "X_we", "X_sun", "X_total", "X_late", "X_pre"]:
         if col not in clean.columns or clean[col].isna().all():
             print(f"  {col:8s} SKIPPED: column missing or empty")
             continue
         obs, p, null = permutation_by_date(clean, col)
         print(f"  {col:8s} sign agreement {100*obs:.1f} %  |  mean under H0 {100*null.mean():.1f} %"
               f"  |  p = {p:.4f}")
+        perm_rows.append({"window": col, "sign_agreement_%": round(100 * obs, 1),
+                          "mean_under_h0_%": round(100 * float(null.mean()), 1), "p": round(p, 4)})
+    pd.DataFrame(perm_rows).to_csv(f"{RESULTS}/permutation.csv", index=False)
 
     print("\n" + "-" * 74)
     print("3. PER TOKEN: p-values corrected for multiple testing (maximum statistic)")
@@ -457,7 +464,8 @@ def main() -> None:
             print(f"    {r['difference']:30s} {r['points']:+5.1f}  [{r['ci95_low']:+5.1f} ; {r['ci95_high']:+5.1f}]")
     pd.concat(tables).to_csv(f"{RESULTS}/intervals.csv", index=False)
 
-    print(f"\nWritten to {RESULTS}/: identification.csv, per_token.csv, walk_forward.csv, intervals.csv")
+    print(f"\nWritten to {RESULTS}/: identification.csv, per_token.csv, walk_forward.csv, intervals.csv,"
+          " permutation.csv")
     print("\nNOTE: the test part of the 80/20 split is not a sealed holdout: the")
     print("specification was chosen with knowledge of all the weekends.")
 

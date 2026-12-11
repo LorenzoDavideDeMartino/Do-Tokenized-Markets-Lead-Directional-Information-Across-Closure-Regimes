@@ -51,11 +51,16 @@ this file is in the git log (it was renamed from `preregistration.md`).
 | `X_we` | token return, Friday 20:00 to Sunday 18:00 (no conventional venue quotes the share) |
 | `X_sun` | token return, Sunday 18:00 to 20:00 (CME index futures have reopened) |
 | `X_total` | token return, Friday 16:00 to Sunday 20:00 |
+| `X_late` | token return, Sunday 20:00 to 04:00 on the reopening day (descriptive) |
+| `X_pre` | token return, 04:00 to 09:00 on the reopening day, while the share trades in the pre-market (descriptive) |
 | `gap` | open (reopening day) / close (Friday) − 1 of the underlying share |
 | `y` | 1 if `gap` > 0, 0 otherwise |
 | Controls | `btc_we`, `usdt_we` (Bitcoin and USDT over the pure weekend), `es_sun`, `nq_sun` (E-mini S&P 500 and Nasdaq-100 futures, Sunday 18:00 to 20:00) |
 
 The pure weekend ends on Sunday at 18:00 because CME index futures reopen then.
+`X_late` and `X_pre` cover the 13.5 hours between Sunday 20:00 and the open,
+which the gap contains but the closure windows do not. They are reported to
+show how the information builds up until the open, and are not predictors.
 
 Hourly candles are stamped with the time they open. The price at a boundary is
 therefore the close of the candle that ends at that boundary, and the Sunday
@@ -108,7 +113,9 @@ Two measures are used, and they are not interchangeable:
   model forecasts a positive gap unless the token falls by more than about
   0.18%, so the two measures differ on 9% of the observations for `X_we`.
 
-- Permutation test across dates, 10,000 draws, seed 20261220. Whole dates are
+- Permutation test across dates, 10,000 draws, seed 20261220, for every
+  window, written to `resultats/permutation.csv`. Each test has its own
+  generator, so its result does not depend on the order of the tests. Whole dates are
   shuffled as blocks over all tokens, which keeps the correlation between tokens
   of the same weekend. The effective sample size is the number of dates, not the
   number of observations.

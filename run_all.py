@@ -70,6 +70,6 @@ for i, (title, cmd) in enumerate(STAGES, 1):
     write(f"[ok] {title}, {elapsed:.0f}s")
 
 write(f"\nFinished in {(time.time() - t_start) / 60:.1f} min.")
-write("Results in resultats/: panel.csv, identification.csv, per_token.csv, walk_forward.csv, intervals.csv")
+write("Results in resultats/: panel.csv, identification.csv, per_token.csv, walk_forward.csv, intervals.csv, permutation.csv")
 write("Full log: run_log.txt")
 log.close()
