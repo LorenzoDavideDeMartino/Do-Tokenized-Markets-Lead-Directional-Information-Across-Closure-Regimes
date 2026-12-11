@@ -114,7 +114,12 @@ def linear_r2(x: np.ndarray, y: np.ndarray) -> float:
 
 # ====================================================================== tools
 def directional_accuracy(x: np.ndarray, y: np.ndarray) -> float:
-    m = (x != 0) & (y != 0)
+    """Share of cells where x and y have the same sign.
+
+    Missing cells (a token not observed on a date, NaN in the date x token
+    table) and exact zeros are left out, so they are never counted as errors.
+    """
+    m = np.isfinite(x) & np.isfinite(y) & (x != 0) & (y != 0)
     return float((np.sign(x[m]) == np.sign(y[m])).mean()) if m.sum() else np.nan
 
 
