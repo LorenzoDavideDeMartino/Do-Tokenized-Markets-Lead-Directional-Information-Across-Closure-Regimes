@@ -1,0 +1,131 @@
+# Analysis plan
+
+**Project**: Do Tokenized Markets Lead? Directional Information Across Closure Regimes
+**Author**: Lorenzo De Martino Davide
+
+## Status of this document
+
+This is an analysis plan, not a pre-registration. An earlier version of this
+file was titled "pre-registration", but it was never dated before the data were
+looked at, and the most recent 20% of weekends, meant as a sealed holdout, were
+examined during the project. Every choice described below was therefore made
+with knowledge of the data, which now run to 11 December 2026 (71 weekends).
+
+The document records what was planned, what the code does, and why the two
+differ. Section 7 lists every departure from the original plan. The history of
+this file is in the git log (it was renamed from `preregistration.md`).
+
+---
+
+## 1. Sample
+
+- Ten tokenized equities traded on Bybit, hourly candles, 71 weekends from
+  July 2025 to the weekend of 4 December 2026 (710 token-weekend observations).
+- **Split**: the logistic specifications are estimated on the oldest 80% of
+  weekends and evaluated on the most recent 20% (147 observations). This test
+  part is **not** a sealed holdout (see the status above). The main evidence is
+  therefore the permutation test across all dates and the walk-forward
+  evaluation (section 4).
+- **Exclusions applied in the code**:
+  - observations whose reopening day carries an earnings release or an
+    ex-dividend date for the share (19 observations, leaving 691);
+  - pure-weekend windows with fewer than 3 hourly candles carrying volume.
+
+## 2. Variables
+
+| Name | Definition (New York time) |
+|---|---|
+| `X_ext` | token return, Friday 16:00 to 20:00 (US extended session) |
+| `X_we` | token return, Friday 20:00 to Sunday 18:00 (no conventional venue quotes the share) |
+| `X_sun` | token return, Sunday 18:00 to 20:00 (CME index futures have reopened) |
+| `X_total` | token return, Friday 16:00 to Sunday 20:00 |
+| `gap` | open (reopening day) / close (Friday) − 1 of the underlying share |
+| `y` | 1 if `gap` > 0, 0 otherwise |
+| Controls | `btc_we`, `usdt_we` (Bitcoin and USDT over the pure weekend), `es_sun`, `nq_sun` (E-mini S&P 500 and Nasdaq-100 futures, Sunday 18:00 to 20:00) |
+
+The pure weekend ends on Sunday at 18:00 because CME index futures reopen then.
+
+## 3. Main hypothesis and specifications
+
+**H1**: `X_we` predicts the sign of `gap` beyond the majority-class rate learned
+on the past, and keeps its power once `X_ext` is controlled for.
+
+- Logistic regression on standardised variables, compared with the majority
+  class of the training weekends.
+- Nested specifications: (A) `X_ext` alone, (B) `X_we` alone, (C) both,
+  (D) both plus `btc_we` and `usdt_we`.
+- If the edge of (B) disappears in (C), the predictive power came from Friday's
+  extended session rather than from the weekend. That is a result, and it is
+  reported as such.
+
+**Planned additions (not yet coded)**:
+
+- **Sunday evening**, robustness only: (D) plus `X_sun`, `es_sun` and `nq_sun`.
+  Once index futures trade again, does the token still add anything?
+- **After-hours move of the share itself**, robustness only: (C) plus
+  `stock_ext`, the share's return from Friday 16:00 to about 20:00, from Yahoo
+  Finance hourly bars including extended hours. Without it, the token could
+  simply be copying the share's after-hours price.
+- **Methods taught in the course**, each answering one question, all under the
+  same protocol (walk-forward, majority-class benchmark, permutation by date):
+  - LASSO and ridge (Lecture 4): which controls matter;
+  - a shallow decision tree and AdaBoost (Lecture 6): is the effect non-linear,
+    for instance present only for large weekend moves;
+  - PCA (Lecture 11): how much of the token's move is common to all ten tokens
+    and how much is specific to the token;
+  - Gaussian process classification (Lecture 10): a comparison with the
+    logistic regression.
+
+## 4. Inference
+
+- Permutation test across dates, 10,000 draws, seed 20261220. Whole dates are
+  shuffled as blocks over all tokens, which keeps the correlation between tokens
+  of the same weekend. The effective sample size is the number of dates, not the
+  number of observations.
+- Per token: the observed accuracy of each token is compared with the
+  permutation distribution of the maximum accuracy across the ten tokens
+  (2,000 draws). This corrects for testing ten tokens at once.
+- Walk-forward: train on all past weekends, predict the next one, move forward,
+  starting from the middle of the sample.
+- Directional accuracy leaves out missing cells and exact zeros (corrected on
+  11 December 2026, commit `4c9e7eb`: missing cells were counted as errors,
+  which made the permutation p-values too small).
+- A binomial test treating all observations as independent is ruled out.
+
+## 5. Secondary hypotheses
+
+| Hypothesis | Status |
+|---|---|
+| H2: accuracy and beta increase with the token's trading depth | Not tested. The hourly candles carry no trade count. |
+| H3: accuracy increases with realised volatility, decreases with noise | Not tested. |
+| H4: beta is below 1, and part of the jump reverses after the open | Partly: the slope of the gap on `X_we` without intercept is reported. The reversal is not tested. |
+| H5: the effect is a clientele effect and disappears once the market move is controlled for | Planned through the PCA (common component of the ten tokens). |
+
+## 6. What is not done, and why
+
+- **No instrumental variable across venues.** Instrumenting Bybit with Kraken
+  would require independent measurement errors on the two venues. With the same
+  issuer and the same market makers, that assumption is not credible.
+- **No RNN and no reinforcement learning.** About seventy dates allow neither
+  learning a sequential dynamic nor a policy.
+- **No Gaussian mixture model (Lecture 12).** Splitting about seventy weekends
+  into regimes leaves around 25 weekends per group, so the accuracy within a
+  group is known only to within about 10 points, more than the effect studied.
+- **No median capture ratio.** A median of ratios is unstable when the
+  denominator approaches zero. An aggregate ratio and a slope without intercept
+  are reported instead.
+
+## 7. Planned versus done
+
+| Original plan | What the code does | Why |
+|---|---|---|
+| 65 weekends | 71 weekends, data to 11 December 2026 | Data updated during the project. |
+| Sealed holdout, run once | No sealed holdout, every weekend analysed | Decision of the author. The 20% test part had already been seen. |
+| A success criterion based on the edge of (B) | Dropped | (B) alone does not beat the majority class, so a criterion expressed as a share of its edge has no meaning. |
+| Exclusion of windows with fewer than 20 trades | Coded, but never applies | The hourly candles carry no trade count. Windows with fewer than 3 active candles are dropped instead. |
+| Exclusion of the first 10 sessions after a token's listing | Not coded | Open point. |
+| Controls `es_sun`, `nq_sun` in the main specification | Moved to a robustness specification (planned) | The main result stays on the two windows of the question. |
+| Reliability ratio between Bybit and Kraken | Function written, not used | Kraken's hourly history is too short. |
+| Tokenized ETFs SPYx, QQQx, GLDx (Kraken) | Downloaded, not used | Role still to be decided. Kraken keeps a short history. |
+| Methods of the approved proposal | See section 3 (planned) and section 6 (ruled out) | Each method kept answers a question of the paper. |
+| Weekend against weekday overnight | Extended session against pure weekend | The comparison inside the closure is where the question is new. |

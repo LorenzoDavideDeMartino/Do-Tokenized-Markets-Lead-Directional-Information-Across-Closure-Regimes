@@ -19,8 +19,9 @@ The closure is split into windows, in New York time:
 | `X_we` | Friday 20:00 | Sunday 18:00 | no conventional venue quotes the share |
 | `X_sun` | Sunday 18:00 | Sunday 20:00 | CME index futures have reopened |
 
-The sample covers 10 tokens and 66 weekends (660 observations), from July 2025.
-The specification is fixed in advance in [`preregistration.md`](preregistration.md).
+The sample covers 10 tokens and 71 weekends (710 observations), from July 2025
+to December 2026. The analysis plan, and how the analysis departs from it, is in
+[`analysis_plan.md`](analysis_plan.md).
 
 ## Installation
 
@@ -97,7 +98,7 @@ data/
 resultats/           tables written by stages 2 and 3
 figures/             figures for the paper, produced by code
 paper/               the paper
-preregistration.md   specification fixed before looking at the holdout
+analysis_plan.md     analysis plan: what was planned, what is done, and why
 run_all.py, run.bat  run every stage in order
 ```
 
