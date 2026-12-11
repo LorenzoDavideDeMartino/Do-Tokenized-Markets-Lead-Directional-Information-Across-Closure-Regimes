@@ -51,6 +51,7 @@ this file is in the git log (it was renamed from `preregistration.md`).
 | `X_we` | token return, Friday 20:00 to Sunday 18:00 (no conventional venue quotes the share) |
 | `X_sun` | token return, Sunday 18:00 to 20:00 (CME index futures have reopened) |
 | `X_total` | token return, Friday 16:00 to Sunday 20:00 |
+| `stock_ext` | the share's own return, Friday 16:00 to 20:00, from Yahoo hourly bars with extended hours (robustness) |
 | `X_late` | token return, Sunday 20:00 to 04:00 on the reopening day (descriptive) |
 | `X_pre` | token return, 04:00 to 09:00 on the reopening day, while the share trades in the pre-market (descriptive) |
 | `gap` | open (reopening day) / close (Friday) − 1 of the underlying share |
@@ -89,12 +90,14 @@ anything? It was chosen before any accuracy with `X_sun` was looked at, and is
 not part of the main identification. `es_sun` and `nq_sun` are almost
 collinear (correlation 0.97), so their separate coefficients are not read.
 
+**Robustness, coded**: (F) is `stock_ext` alone, the share's own return over
+Friday's extended session (Yahoo hourly bars with extended hours), and (G) is
+(C) plus `stock_ext`. Without it, the token could simply be copying the share's
+after-hours price. Yahoo reports no volume outside regular hours, and the last
+after-hours bar is often missing, so the window sometimes ends at 19:00.
+
 **Planned additions (not yet coded)**:
 
-- **After-hours move of the share itself**, robustness only: (C) plus
-  `stock_ext`, the share's return from Friday 16:00 to about 20:00, from Yahoo
-  Finance hourly bars including extended hours. Without it, the token could
-  simply be copying the share's after-hours price.
 - **Methods taught in the course**, each answering one question, all under the
   same protocol (walk-forward, majority-class benchmark, permutation by date):
   - LASSO and ridge (Lecture 4): which controls matter;

@@ -244,6 +244,10 @@ SPECS = {
     # token still add anything? Not part of the main identification (A to D).
     "E. D + Sunday evening (robustness)": ["X_ext", "X_we", "btc_we", "usdt_we",
                                            "X_sun", "es_sun", "nq_sun"],
+    # Robustness: the share's own after-hours move. Does the token add anything
+    # to the share's extended-session price (decision D4)?
+    "F. stock_ext only (share after hours, robustness)": ["stock_ext"],
+    "G. C + stock_ext (robustness)": ["X_ext", "X_we", "stock_ext"],
 }
 
 
@@ -380,7 +384,9 @@ def bootstrap_by_date(pred: pd.DataFrame, n_boot: int = N_PERM) -> pd.DataFrame:
                         ("C - A (X_we added to X_ext)", "C", "A"),
                         ("D - C (controls added)", "D", "C"),
                         ("E - majority", "E", "majority"),
-                        ("E - D (Sunday evening added)", "E", "D")]:
+                        ("E - D (Sunday evening added)", "E", "D"),
+                        ("F - majority", "F", "majority"),
+                        ("G - F (token added to the share after hours)", "G", "F")]:
         point = (hits[a].sum() - hits[b].sum()) / n.sum()
         draws = (hits[a][idx].sum(1) - hits[b][idx].sum(1)) / n[idx].sum(1)
         lo, hi = np.percentile(draws, [2.5, 97.5])
@@ -507,7 +513,7 @@ def main() -> None:
         tables.append(t)
         print(f"  {name}")
         for _, r in t.iterrows():
-            print(f"    {r['difference']:30s} {r['points']:+5.1f}  [{r['ci95_low']:+5.1f} ; {r['ci95_high']:+5.1f}]")
+            print(f"    {r['difference']:46s} {r['points']:+5.1f}  [{r['ci95_low']:+5.1f} ; {r['ci95_high']:+5.1f}]")
     pd.concat(tables).to_csv(f"{RESULTS}/intervals.csv", index=False)
 
     print("\n" + "-" * 74)

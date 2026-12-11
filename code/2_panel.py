@@ -111,6 +111,36 @@ def control_return(df: pd.DataFrame | None, t0, t1) -> float:
 
 
 # ---------------------------------------------------------------- underlying
+def load_stock_hourly(sym: str) -> pd.DataFrame | None:
+    """Hourly bars of the share with extended hours (Yahoo, prepost=True)."""
+    path = f"{RAW}/ext_{sym}_60.csv"
+    if not os.path.exists(path):
+        return None
+    df = pd.read_csv(path)
+    df["ts"] = pd.to_datetime(df["time"], unit="s", utc=True).dt.tz_convert(NY)
+    return df.sort_values("ts")
+
+
+def stock_ext_return(df: pd.DataFrame | None, fri_close: pd.Timestamp,
+                     fri_ext_close: pd.Timestamp) -> float:
+    """The share's own return over Friday's extended session.
+
+    Both prices come from the same hourly series, which Yahoo does not adjust
+    for dividends like the daily one. The start is the last regular-session
+    bar (stamped 15:30, it ends at 16:00), the end the last after-hours bar
+    that has closed by 20:00. Yahoo reports no volume outside regular hours,
+    so the bars cannot be filtered on activity.
+    """
+    if df is None:
+        return np.nan
+    day = df[df["ts"].dt.date == fri_close.date()]
+    a = day[day["ts"] < fri_close]
+    b = day[(day["ts"] >= fri_close) & (day["ts"] + BAR <= fri_ext_close)]
+    if a.empty or b.empty or a.iloc[-1]["Close"] <= 0:
+        return np.nan
+    return float(b.iloc[-1]["Close"]) / float(a.iloc[-1]["Close"]) - 1
+
+
 def load_underlying(sym: str) -> pd.DataFrame | None:
     path = f"{RAW}/ref_{sym}_1d.csv"
     if not os.path.exists(path):
@@ -133,6 +163,7 @@ def load_events() -> pd.DataFrame:
 def build(sym: str, events: pd.DataFrame, controls: dict) -> pd.DataFrame:
     tok = load_token(sym)
     und = load_underlying(UNDERLYING[sym])
+    stock_hourly = load_stock_hourly(UNDERLYING[sym])
     if tok is None or und is None:
         return pd.DataFrame()
 
@@ -185,6 +216,8 @@ def build(sym: str, events: pd.DataFrame, controls: dict) -> pd.DataFrame:
             # target
             "gap": float(und.loc[reopen, "Open"]) / float(und.loc[fri_day, "Close"]) - 1,
             "intraday": float(und.loc[reopen, "Close"]) / float(und.loc[reopen, "Open"]) - 1,
+            # the share itself over Friday's extended session (robustness, decision D4)
+            "stock_ext": stock_ext_return(stock_hourly, fri_close, fri_ext_close),
 
             # controls
             "btc_we": control_return(controls.get("BTC-USD"), fri_ext_close, sun_cme_open),
