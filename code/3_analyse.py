@@ -28,7 +28,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from config import RESULTS, SEED
+from config import HOLDOUT_START, RESULTS, SEED
 
 os.makedirs(RESULTS, exist_ok=True)
 
@@ -293,6 +293,10 @@ def main() -> None:
         print(f"{path} not found. Run code/2_panel.py first.")
         return
     panel = pd.read_csv(path)
+    sealed = panel["friday"] >= HOLDOUT_START
+    panel = panel[~sealed]
+    print(f"Sealed confirmation sample (Fridays from {HOLDOUT_START}): "
+          f"{int(sealed.sum())} observations set aside, not used here.")
     print("=" * 74)
     print(f"3_analyse: {len(panel)} observations, {panel['friday'].nunique()} weekends, "
           f"{panel['series'].nunique()} tokens, seed {SEED}")
@@ -343,9 +347,9 @@ def main() -> None:
         print(f"  {str(cols):22s} {res}")
 
     print(f"\nWritten to {RESULTS}/: identification.csv, per_token.csv")
-    print("\nREMINDER: the most recent 20% of dates are the holdout. Look at them")
-    print("only once, after fixing the specification in preregistration.md and")
-    print("committing that file.")
+    print("\nNOTE: the 80/20 split above is within the development weekends, and its")
+    print(f"test part has already been looked at. The weekends from {HOLDOUT_START} on")
+    print("are the sealed confirmation sample, analysed once only at the end.")
 
 
 if __name__ == "__main__":
