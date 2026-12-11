@@ -39,3 +39,8 @@ REFS_HOURLY = ["ES=F", "NQ=F", "BTC-USD", "GC=F", "USDT-USD"]
 FRI_CLOSE_RTH = 16    # regular session close
 FRI_CLOSE_EXT = 20    # end of the extended session
 SUN_CME_OPEN = 18     # CME index futures reopen on Sunday evening
+
+# A reopening gap smaller than this in absolute value is treated as zero: the
+# share reopened at Friday's close, and the residue (around 1e-8) comes from
+# Yahoo's dividend adjustment. A zero gap has no sign and is left out.
+ZERO_GAP = 1e-6

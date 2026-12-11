@@ -38,7 +38,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from config import RESULTS, SEED
+from config import RESULTS, SEED, ZERO_GAP
 
 os.makedirs(RESULTS, exist_ok=True)
 
@@ -321,6 +321,8 @@ def main() -> None:
 
     clean = panel[~panel["monday_event"].fillna(False)]
     print(f"\nExcluding reopening days with a corporate event: {len(clean)} observations")
+    clean = clean[clean["gap"].abs() >= ZERO_GAP]
+    print(f"Excluding zero gaps (|gap| < {ZERO_GAP:g}): {len(clean)} observations")
 
     print("\n" + "-" * 74)
     print("1. IDENTIFICATION: does the signal come from the weekend or the extended session?")

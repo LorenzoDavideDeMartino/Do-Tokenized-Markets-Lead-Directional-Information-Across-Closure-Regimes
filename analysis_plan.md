@@ -29,6 +29,8 @@ this file is in the git log (it was renamed from `preregistration.md`).
 - **Exclusions applied in the code**:
   - observations whose reopening day carries an earnings release or an
     ex-dividend date for the share (19 observations, leaving 691);
+  - zero gaps, |gap| < 0.000001: the share reopened at Friday's close and the
+    gap has no sign (4 observations, leaving 687);
   - pure-weekend windows with fewer than 3 hourly candles carrying volume.
 
 ## 2. Variables
