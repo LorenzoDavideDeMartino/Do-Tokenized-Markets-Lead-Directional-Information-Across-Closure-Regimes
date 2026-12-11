@@ -224,6 +224,15 @@ def reliability_ratio(panel_bybit: pd.DataFrame, panel_kraken: pd.DataFrame | No
 
 
 # ====================================================================== tests
+# The nested specifications, shared by the 80/20 split and the walk-forward.
+SPECS = {
+    "A. X_ext only (extended session)": ["X_ext"],
+    "B. X_we only (pure weekend)": ["X_we"],
+    "C. both": ["X_ext", "X_we"],
+    "D. both + controls": ["X_ext", "X_we", "btc_we", "usdt_we"],
+}
+
+
 def nested_identification(panel: pd.DataFrame) -> pd.DataFrame:
     d = panel.dropna(subset=["X_we", "X_ext", "gap"]).copy()
     if len(d) < 50:
@@ -235,14 +244,8 @@ def nested_identification(panel: pd.DataFrame) -> pd.DataFrame:
     train, test = d[d["friday"] < cut], d[d["friday"] >= cut]
     base = max(train["y"].mean(), 1 - train["y"].mean())   # learned on training data
 
-    specs = {
-        "A. X_ext only (extended session)": ["X_ext"],
-        "B. X_we only (pure weekend)": ["X_we"],
-        "C. both": ["X_ext", "X_we"],
-        "D. both + controls": ["X_ext", "X_we", "btc_we", "usdt_we"],
-    }
     rows = []
-    for label, cols in specs.items():
+    for label, cols in SPECS.items():
         # A specification that cannot be estimated stays in the table, with the reason.
         empty = [c for c in cols if c not in d.columns or d[c].isna().all()]
         if empty:
@@ -365,11 +368,14 @@ def main() -> None:
     print("\n" + "-" * 74)
     print("5. WALK-FORWARD: train on the past, predict the next weekend")
     print("-" * 74)
-    for cols in (["X_we"], ["X_we", "X_ext"]):
-        res = walk_forward(clean, [c for c in cols if c in clean.columns])
-        print(f"  {str(cols):22s} {res}")
+    wf = []
+    for label, cols in SPECS.items():
+        res = walk_forward(clean, cols)
+        print(f"  {label:34s} {res}")
+        wf.append({"specification": label, **res})
+    pd.DataFrame(wf).to_csv(f"{RESULTS}/walk_forward.csv", index=False)
 
-    print(f"\nWritten to {RESULTS}/: identification.csv, per_token.csv")
+    print(f"\nWritten to {RESULTS}/: identification.csv, per_token.csv, walk_forward.csv")
     print("\nNOTE: the test part of the 80/20 split is not a sealed holdout: the")
     print("specification was chosen with knowledge of all the weekends.")
 

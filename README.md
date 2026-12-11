@@ -52,7 +52,7 @@ Each stage can also be run on its own, in this order:
 |---|---|---|---|
 | 1. Collection | `python code/1_collecte.py all` | internet | `data/brut/` |
 | 2. Panel | `python code/2_panel.py` | `data/brut/` | `resultats/panel.csv` |
-| 3. Analysis | `python code/3_analyse.py` | `resultats/panel.csv` | `resultats/identification.csv`, `resultats/per_token.csv` |
+| 3. Analysis | `python code/3_analyse.py` | `resultats/panel.csv` | `resultats/identification.csv`, `resultats/per_token.csv`, `resultats/walk_forward.csv` |
 
 Stage 1 also has the modes `discover`, `klines`, `refs`, `ticks` and `daily`
 (see the docstring of `code/1_collecte.py`).

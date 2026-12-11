@@ -1,0 +1,5 @@
+specification,n_predictions,model_accuracy_%,mean_base_rate_%,edge_pts,dates_skipped
+A. X_ext only (extended session),330,50.9,52.3,-1.4,0
+B. X_we only (pure weekend),330,50.3,52.3,-2.0,0
+C. both,330,50.6,52.3,-1.7,0
+D. both + controls,330,54.2,52.3,1.9,0

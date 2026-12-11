@@ -118,7 +118,8 @@ Two measures are used, and they are not interchangeable:
   observed value as one of the draws, so it is never exactly zero. With 10,000
   draws the smallest possible p-value is about 0.0001.
 - Walk-forward: train on all past weekends, predict the next one, move forward,
-  starting from the middle of the sample.
+  starting from the middle of the sample. It is run for the four specifications
+  (A) to (D) and written to `resultats/walk_forward.csv`.
 - Directional accuracy leaves out missing cells and exact zeros (corrected on
   11 December 2026, commit `4c9e7eb`: missing cells were counted as errors,
   which made the permutation p-values too small).
