@@ -31,7 +31,13 @@ this file is in the git log (it was renamed from `preregistration.md`).
     ex-dividend date for the share (19 observations, leaving 691);
   - zero gaps, |gap| < 0.000001: the share reopened at Friday's close and the
     gap has no sign (4 observations, leaving 687);
+  - the two Fridays on which NYSE closed at 13:00 (28 November 2025 and
+    27 November 2026): the extended session then starts at 13:00, not 16:00,
+    so `X_ext` would be mismeasured (18 observations, leaving 669);
   - pure-weekend windows with fewer than 3 hourly candles carrying volume.
+- **Kept**: the five long weekends on which the market reopens on Tuesday
+  (Labor Day, Martin Luther King Day, Presidents' Day, Memorial Day), 50
+  observations. The gap then spans one more day than the token's windows.
 
 ## 2. Variables
 

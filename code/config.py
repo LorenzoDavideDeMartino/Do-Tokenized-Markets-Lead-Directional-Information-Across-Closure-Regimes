@@ -44,3 +44,8 @@ SUN_CME_OPEN = 18     # CME index futures reopen on Sunday evening
 # share reopened at Friday's close, and the residue (around 1e-8) comes from
 # Yahoo's dividend adjustment. A zero gap has no sign and is left out.
 ZERO_GAP = 1e-6
+
+# Fridays on which NYSE closed at 13:00 (day after Thanksgiving). The extended
+# session then starts at 13:00, not 16:00, so X_ext is mismeasured and these
+# weekends are left out. Extend the list if the sample grows.
+HALF_DAY_FRIDAYS = ["2025-11-28", "2026-11-27"]

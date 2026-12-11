@@ -323,6 +323,8 @@ def main() -> None:
     print(f"\nExcluding reopening days with a corporate event: {len(clean)} observations")
     clean = clean[clean["gap"].abs() >= ZERO_GAP]
     print(f"Excluding zero gaps (|gap| < {ZERO_GAP:g}): {len(clean)} observations")
+    clean = clean[~clean["half_day_friday"].fillna(False)]
+    print(f"Excluding half-day Fridays (NYSE closed at 13:00): {len(clean)} observations")
 
     print("\n" + "-" * 74)
     print("1. IDENTIFICATION: does the signal come from the weekend or the extended session?")

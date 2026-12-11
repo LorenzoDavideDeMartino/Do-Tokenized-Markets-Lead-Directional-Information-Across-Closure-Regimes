@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 from config import (RAW, PROCESSED, RESULTS, NY, UNDERLYING, CRYPTO_LINKED,
-                    FRI_CLOSE_RTH, FRI_CLOSE_EXT, SUN_CME_OPEN)
+                    FRI_CLOSE_RTH, FRI_CLOSE_EXT, SUN_CME_OPEN, HALF_DAY_FRIDAYS)
 
 # Hourly candles (Bybit and Yahoo) are stamped with the time they open: the
 # candle stamped 20:00 closes at 21:00. The price at time t is therefore the
@@ -198,6 +198,7 @@ def build(sym: str, events: pd.DataFrame, controls: dict) -> pd.DataFrame:
             "volume_we": pure["volume"],
             "rv_we": pure["realized_vol"],
             "monday_event": bool((sym_events["date"] == reopen).any()),
+            "half_day_friday": str(fri) in HALF_DAY_FRIDAYS,
         })
     return pd.DataFrame(rows)
 
