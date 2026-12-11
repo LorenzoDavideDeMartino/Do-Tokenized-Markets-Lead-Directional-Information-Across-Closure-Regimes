@@ -3,7 +3,8 @@
 Modes
     python code/1_collecte.py discover   check which tokens Bybit's public archive holds
     python code/1_collecte.py klines     hourly candles from Bybit and Kraken (fast)
-    python code/1_collecte.py refs       underlying shares, futures, Bitcoin, USDT, events
+    python code/1_collecte.py refs       underlying shares (daily, and hourly with extended
+                                         hours), futures, Bitcoin, USDT, events
     python code/1_collecte.py ticks      Bybit tick data, aggregated to minutes (slow)
     python code/1_collecte.py all        everything, in that order
     python code/1_collecte.py daily      daily top-up: Kraken only keeps 30 days hourly
@@ -321,6 +322,39 @@ def find_date_column(px: pd.DataFrame):
     return None
 
 
+def refs_extended() -> None:
+    """Hourly bars of the underlying shares, extended hours included.
+
+    Used for stock_ext, the share's own move after Friday's close. Yahoo keeps
+    730 days of hourly data and reports no volume outside regular hours, so
+    the prices cannot be filtered on activity.
+    """
+    import yfinance as yf
+    log("  Underlying shares, hourly with extended hours")
+    for sym in sorted(set(UNDERLYING.values())):
+        try:
+            px = yf.Ticker(sym).history(period="730d", interval="1h", prepost=True)
+            if px.empty:
+                log(f"  {sym:6s} empty")
+                continue
+            px = px.reset_index()
+            tcol = find_date_column(px)
+            if tcol is None:
+                log(f"  {sym:6s} FAILED: no date column in {list(px.columns)}")
+                continue
+            ts = pd.to_datetime(px[tcol], utc=True, errors="coerce")
+            px = px.loc[ts.notna()].copy()
+            px["time"] = to_unix_seconds(ts.dropna()).to_numpy()
+            px[["time", "Open", "High", "Low", "Close", "Volume"]] \
+                .to_csv(f"{RAW}/ext_{sym}_60.csv", index=False)
+            log(f"  {sym:6s} {len(px):5d} hourly bars, "
+                f"{pd.to_datetime(px['time'].min(), unit='s'):%Y-%m-%d} -> "
+                f"{pd.to_datetime(px['time'].max(), unit='s'):%Y-%m-%d}")
+        except Exception as exc:
+            log(f"  {sym:6s} FAILED: {str(exc)[:60]}")
+        time.sleep(0.4)
+
+
 def refs() -> None:
     try:
         import yfinance as yf
@@ -378,6 +412,8 @@ def refs() -> None:
         except Exception as exc:
             log(f"  {sym:8s} FAILED: {str(exc)[:60]}")
         time.sleep(0.4)
+
+    refs_extended()
 
     log("  Corporate events: earnings and ex-dividend dates")
     rows = []
