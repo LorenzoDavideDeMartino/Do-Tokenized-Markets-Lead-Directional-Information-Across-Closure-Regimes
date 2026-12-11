@@ -17,6 +17,9 @@ Reads resultats/panel.csv and reports, in order:
 6. Intervals: a bootstrap over dates of each model's edge over the majority
    class, and of the gain from adding X_we to X_ext (C - A) and the controls
    to both windows (D - C), for the 80/20 split and the walk-forward.
+7. Rival explanation (clientele): is the information specific to each token,
+   or only the common mood of the weekend? And does the gap reverse during the
+   reopening day, as a move without information would?
 
 The benchmark is always the majority class, learned on the training data only
 and scored on exactly the observations the model predicts. Its share in the
@@ -381,6 +384,43 @@ def bootstrap_by_date(pred: pd.DataFrame, n_boot: int = N_PERM) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def rival_tests(panel: pd.DataFrame) -> pd.DataFrame:
+    """Tests of the clientele explanation (H5).
+
+    1. Each weekend, the mean over the tokens is taken out of the token returns
+       and of the gaps. The token-specific part of the token return is compared
+       with the share-specific part of the gap, and the common part (the mean
+       over the tokens) with the gap, both by permutation across dates. If the
+       effect were only the common mood of the weekend, the specific part would
+       carry nothing.
+    2. Reversal: the share of reopening days on which the return from the open
+       to the close goes against the gap, and the slope of that return on the
+       gap without intercept. A move without information should reverse.
+    """
+    rows = []
+    for col in ["X_we", "X_ext"]:
+        d = panel.dropna(subset=[col, "gap"]).copy()
+        d["specific"] = d[col] - d.groupby("friday")[col].transform("mean")
+        d["gap_specific"] = d["gap"] - d.groupby("friday")["gap"].transform("mean")
+        d["common"] = d.groupby("friday")[col].transform("mean")
+        for part, xcol, ycol in (("token-specific part vs share-specific gap", "specific", "gap_specific"),
+                                 ("common part (mean over tokens) vs gap", "common", "gap")):
+            obs, p, null = permutation_by_date(d, xcol, ycol)
+            rows.append({"test": f"{col}: {part}", "value_%": round(100 * obs, 1),
+                         "mean_under_h0_%": round(100 * float(null.mean()), 1), "p": round(p, 4),
+                         "n": int(d[[xcol, ycol]].notna().all(axis=1).sum())})
+    d = panel.dropna(subset=["X_we", "gap", "intraday"])
+    agree = np.sign(d["X_we"]) == np.sign(d["gap"])
+    for label, sub in (("all reopening days", d), ("X_we and gap of the same sign", d[agree]),
+                       ("X_we and gap of opposite signs", d[~agree])):
+        rows.append({"test": f"reversal, {label}",
+                     "value_%": round(100 * float((np.sign(sub["intraday"]) == -np.sign(sub["gap"])).mean()), 1),
+                     "slope_intraday_on_gap": round(float((sub["gap"] * sub["intraday"]).sum()
+                                                          / (sub["gap"] ** 2).sum()), 3),
+                     "n": len(sub)})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     path = f"{RESULTS}/panel.csv"
     if not os.path.exists(path):
@@ -464,8 +504,15 @@ def main() -> None:
             print(f"    {r['difference']:30s} {r['points']:+5.1f}  [{r['ci95_low']:+5.1f} ; {r['ci95_high']:+5.1f}]")
     pd.concat(tables).to_csv(f"{RESULTS}/intervals.csv", index=False)
 
+    print("\n" + "-" * 74)
+    print("7. RIVAL EXPLANATION (clientele): token-specific information and reversal")
+    print("-" * 74)
+    rival = rival_tests(clean)
+    print(rival.to_string(index=False))
+    rival.to_csv(f"{RESULTS}/rival_tests.csv", index=False)
+
     print(f"\nWritten to {RESULTS}/: identification.csv, per_token.csv, walk_forward.csv, intervals.csv,"
-          " permutation.csv")
+          " permutation.csv, rival_tests.csv")
     print("\nNOTE: the test part of the 80/20 split is not a sealed holdout: the")
     print("specification was chosen with knowledge of all the weekends.")
 

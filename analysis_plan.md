@@ -151,8 +151,8 @@ Two measures are used, and they are not interchangeable:
 |---|---|
 | H2: accuracy and beta increase with the token's trading depth | Not tested. The hourly candles carry no trade count. |
 | H3: accuracy increases with realised volatility, decreases with noise | Not tested. |
-| H4: beta is below 1, and part of the jump reverses after the open | Partly: the slope of the gap on `X_we` without intercept is reported. The reversal is not tested. |
-| H5: the effect is a clientele effect and disappears once the market move is controlled for | Planned through the PCA (common component of the ten tokens). |
+| H4: beta is below 1, and part of the jump reverses after the open | Partly: the slope of the gap on `X_we` without intercept is reported. The reversal is measured with H5: none (49.9% of days, slope −0.04). |
+| H5: the effect is a clientele effect and disappears once the market move is controlled for | Tested (`resultats/rival_tests.csv`). Each weekend, the mean over the ten tokens is taken out. The token-specific part of `X_we` agrees with the share-specific gap in 57.1% of cases (p = 0.0006), the common part is not significant (p = 0.13), and the gap does not reverse during the reopening day (49.9% of days). The clientele explanation is not supported. |
 
 ## 6. What is not done, and why
 
