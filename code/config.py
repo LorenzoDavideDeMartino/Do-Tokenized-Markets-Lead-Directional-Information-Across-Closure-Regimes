@@ -1,66 +1,55 @@
-"""Shared settings for every stage of the project.
-
-Anything used by more than one script lives here rather than being copied
-(Requirement 4.9). Paths are relative to the repository root, from which
-every script is run.
-
-Parts of this file were written with the help of Claude (Anthropic), at the
-author's request, then reviewed and run by the author. See the declaration of
-tools in the appendix of the paper.
-"""
+# Settings shared by every stage of the project.
+#
+# Every script is run from the root of the repository, so the folders below are
+# relative to it. Written with the help of Claude (Anthropic), at the author's
+# request, then reviewed and run by the author (see the appendix of the paper).
 
 # Folders
-RAW = "data/brut"            # downloaded files, never edited by hand
-PROCESSED = "data/traite"    # minute bars rebuilt from tick data
-RESULTS = "resultats"        # tables written by the analysis
+RAW = "data/brut"        # downloaded files, never edited by hand
+RESULTS = "resultats"    # tables written by the analysis
 
-NY = "America/New_York"
+# All times in the project are New York times.
+NEW_YORK = "America/New_York"
+
+# One seed for every random draw (permutations, bootstrap, models).
 SEED = 20261220
 
-# The ten tokenized equities traded on Bybit, and the share each one tracks.
-UNDERLYING = {
+# The ten tokens traded on Bybit, and the share each one follows.
+SHARE_OF_TOKEN = {
     "AAPLXUSDT": "AAPL", "AMZNXUSDT": "AMZN", "COINXUSDT": "COIN",
     "CRCLXUSDT": "CRCL", "GOOGLXUSDT": "GOOGL", "HOODXUSDT": "HOOD",
     "MCDXUSDT": "MCD", "METAXUSDT": "META", "NVDAXUSDT": "NVDA",
     "TSLAXUSDT": "TSLA",
 }
-TOKENS = list(UNDERLYING)
+TOKENS = list(SHARE_OF_TOKEN)
+SHARES = list(SHARE_OF_TOKEN.values())
 
-# Firms whose value moves with crypto prices. For them, weekend crypto news is
-# genuine news, which has to be kept apart from the tokenization channel.
-CRYPTO_LINKED = {"COINXUSDT", "CRCLXUSDT", "HOODXUSDT"}
+# Hourly series used as public information: Yahoo Finance ticker -> file name.
+# ES and NQ are the E-mini S&P 500 and Nasdaq-100 futures.
+PUBLIC_SERIES = {"BTC-USD": "BTC-USD", "USDT-USD": "USDT-USD", "ES=F": "ESF", "NQ=F": "NQF"}
 
-# Second venue. Its API returns at most 720 candles, hence a short history.
-KRAKEN_XSTOCKS = ["TSLAx", "QQQx", "SPYx", "NVDAx", "CRCLx",
-                  "AAPLx", "HOODx", "MSTRx", "GLDx", "GOOGLx"]
-KRAKEN_OTHER = ["PAXGUSD", "XAUTUSD", "USDTZUSD"]
+# Hours that cut the closure into windows (New York time).
+FRIDAY_CLOSE = 16           # regular session ends
+EXTENDED_SESSION_END = 20   # after-hours trading of the share ends
+FUTURES_REOPEN = 18         # index futures trade again on Sunday at 18:00
+SUNDAY_EVENING_END = 20     # end of the two hours after the futures reopen
+PREMARKET_OPEN = 4          # the share trades again from 04:00 on the reopening day
+LAST_HOUR_BEFORE_OPEN = 9   # the last full hourly candle before the 09:30 open ends at 09:00
 
-# Yahoo Finance series: underlying shares (daily) and controls (hourly).
-REFS_DAILY = sorted(set(UNDERLYING.values())) + ["SPY", "QQQ", "GLD"]
-REFS_HOURLY = ["ES=F", "NQ=F", "BTC-USD", "GC=F", "USDT-USD"]
-
-# Closure window boundaries, New York time.
-FRI_CLOSE_RTH = 16    # regular session close
-FRI_CLOSE_EXT = 20    # end of the extended session
-SUN_CME_OPEN = 18     # CME index futures reopen on Sunday evening
-PREMARKET_OPEN = 4    # US pre-market opens on the reopening day
-LAST_BAR_BEFORE_OPEN = 9   # last full hourly candle ends at 09:00, before the 09:30 open
-
-# A reopening gap smaller than this in absolute value is treated as zero: the
-# share reopened at Friday's close, and the residue (around 1e-8) comes from
-# Yahoo's dividend adjustment. A zero gap has no sign and is left out.
+# Rules that decide which token-weekends enter the analysis.
+# A gap smaller than this is a zero gap: the share reopened at Friday's close
+# (the tiny residue comes from Yahoo's dividend adjustment). It has no sign.
 ZERO_GAP = 1e-6
-
-# Fridays on which NYSE closed at 13:00 (day after Thanksgiving). The extended
-# session then starts at 13:00, not 16:00, so X_ext is mismeasured and these
-# weekends are left out. Extend the list if the sample grows.
+# On these Fridays the exchange closed at 13:00, so the extended-session window
+# does not exist.
 HALF_DAY_FRIDAYS = ["2025-11-28", "2026-11-27"]
-
-# A pure-weekend window needs at least this many hourly candles with trades to
-# give a usable price. Bybit candles carry no trade count, so activity is
-# measured in active candles rather than in trades.
-MIN_ACTIVE_BARS = 3
-
-# Weekends whose Friday comes before a token's 10th US trading session since
-# its first trade on Bybit are left out: the market was still being set up.
+# A pure-weekend window needs at least this many hourly candles with trades.
+MIN_ACTIVE_HOURS = 3
+# The first sessions after a token was listed are left out: its market was
+# still being set up.
 MIN_SESSIONS_LISTED = 10
+
+# Out-of-sample evaluation: the first 80% of weekends train the model and the
+# last 20% test it, and the walk-forward starts at the middle of the sample.
+TRAIN_SHARE = 0.8
+N_DRAWS = 10000             # permutations and bootstrap draws

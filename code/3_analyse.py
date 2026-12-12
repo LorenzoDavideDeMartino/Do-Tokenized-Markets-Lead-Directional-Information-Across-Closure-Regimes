@@ -1,445 +1,228 @@
-"""Stage 3: identification test and inference.
-
-Reads resultats/panel.csv and reports, in order:
-
-1. Identification. Nested logistic regressions of the sign of the reopening gap
-   on X_ext alone, X_we alone, both, then both with controls. If X_we loses its
-   predictive power once X_ext is included, the signal came from Friday's
-   extended session rather than from the weekend.
-2. Significance by permutation across dates. The ten tokens share the same
-   weekends and move together, so the observations are not independent. Gaps
-   are shuffled between dates as whole blocks, which preserves the
-   cross-sectional dependence without modelling it.
-3. Per-token sign agreement, with p-values corrected for multiple testing
-   (maximum statistic over the ten tokens).
-4. Magnitude: the share of the gap already contained in the token's move.
-5. Walk-forward validation: train on past weekends, predict the next one.
-6. Intervals: a bootstrap over dates of each model's edge over the majority
-   class, and of the gain from adding X_we to X_ext (C - A) and the controls
-   to both windows (D - C), for the 80/20 split and the walk-forward.
-7. Rival explanation (clientele): is the information specific to each token,
-   or only the common mood of the weekend? And does the gap reverse during the
-   reopening day, as a move without information would?
-
-The benchmark is always the majority class, learned on the training data only
-and scored on exactly the observations the model predicts. Its share in the
-training data is also reported, but it is not the benchmark: when the test
-period has fewer rises than the training period, it overstates the benchmark.
-
-Two measures are reported, and they answer different questions:
-- sign agreement (sections 2 and 3): the token's sign is used as the forecast
-  of the gap's sign, with no model and nothing estimated. Does the direction of
-  the token carry information?
-- model accuracy (sections 1 and 5): a logistic regression learned on past
-  weekends, which also learns that gaps are positive slightly more often than
-  not. Does a model fitted on the past beat the majority class?
-The two differ whenever the token moves only slightly downwards.
-
-The logistic regression is fitted by Newton's method (iteratively reweighted
-least squares, Lecture 4) rather than through scikit-learn, so that every step
-can be inspected and the code depends on numpy and pandas only.
-
-Parts of this file were written with the help of Claude (Anthropic), at the
-author's request, then reviewed and run by the author. See the declaration of
-tools in the appendix of the paper.
-"""
-
-from __future__ import annotations
-
-import os
+# Stage 3: the tests of the paper.
+#
+# 1. Sign agreement of each window with the gap, with a permutation test that
+#    shuffles whole weekends, and a Holm adjustment over the three main windows.
+# 2. The same for each token alone, adjusted for testing ten tokens.
+# 3. Nested logistic regressions (specifications A to I), evaluated out of
+#    sample on an 80/20 split and in a walk-forward, against the majority class.
+# 4. 95% intervals of the accuracy differences, from a bootstrap over dates.
+# 5. Rival explanations: the common mood of the weekend, and a reversal of the
+#    gap during the reopening day.
+#
+# Reads resultats/panel.csv. Writes permutation.csv, per_token.csv,
+# identification.csv, walk_forward.csv, intervals.csv and rival_tests.csv in
+# resultats/. Written with the help of Claude (Anthropic), at the author's
+# request, then reviewed and run by the author.
 
 import numpy as np
 import pandas as pd
 
-from config import RESULTS, SEED
-from common import (N_PERM, TRAIN_FRACTION, Logistic, sign_agreement, permutation_p,
-                    permutation_by_date, bootstrap_by_date, clean_sample)
+from config import RESULTS, SEED, N_DRAWS
+from common import (load_clean_sample, make_logistic, train_test_splits, majority_class,
+                    sign_agreement, p_value, permutation_test_by_date,
+                    bootstrap_accuracy_differences)
 
-os.makedirs(RESULTS, exist_ok=True)
+# The windows and benchmarks of the permutation test, and their role.
+# Only the three main windows are adjusted for multiple testing.
+PERMUTATION_ROLES = {
+    "X_ext": "main", "X_we": "main", "X_total": "main",
+    "X_sun": "robustness",
+    "X_late": "descriptive", "X_pre": "descriptive",     # after the closure: they only show how information builds up
+    "btc_we": "public information", "es_sun": "public information",
+    "nq_sun": "public information", "stock_ext": "public information",
+}
 
-
-
-
-# ====================================================================== models
-def linear_r2(x: np.ndarray, y: np.ndarray) -> float:
-    """R-squared of a simple least-squares regression of y on x."""
-    x = np.asarray(x, dtype=float)
-    y = np.asarray(y, dtype=float)
-    A = np.column_stack([np.ones(len(x)), x])
-    beta, *_ = np.linalg.lstsq(A, y, rcond=None)
-    resid = y - A @ beta
-    sst = ((y - y.mean()) ** 2).sum()
-    return float(1 - (resid ** 2).sum() / sst) if sst > 0 else np.nan
-
-
-# ====================================================================== tools
-def permutation_max_stat(panel: pd.DataFrame, xcol: str, ycol: str = "gap",
-                         n_perm: int = N_PERM) -> pd.DataFrame:
-    """Sign agreement per token, with a p-value corrected for multiple testing.
-
-    Each token is compared with the permutation distribution of the maximum
-    sign agreement across all tokens (Westfall and Young). The raw agreement is
-    used rather than a studentised one because every token has 65 to 71
-    weekends, so their sampling variances are almost equal.
-    """
-    d = panel[[xcol, ycol, "friday", "series"]].dropna()
-    wide_x = d.pivot_table(index="friday", columns="series", values=xcol)
-    wide_y = d.pivot_table(index="friday", columns="series", values=ycol)
-    common = wide_x.index.intersection(wide_y.index)
-    X, Y = wide_x.loc[common], wide_y.loc[common]
-    tokens = list(X.columns)
-
-    observed = np.array([sign_agreement(X[t].to_numpy(), Y[t].to_numpy())
-                         for t in tokens])
-    rng = np.random.default_rng(SEED)     # own generator: results do not depend on test order
-    max_null = np.empty(n_perm)
-    for i in range(n_perm):
-        perm = rng.permutation(len(common))
-        Yp = Y.to_numpy()[perm]
-        accs = [sign_agreement(X[t].to_numpy(), Yp[:, j]) for j, t in enumerate(tokens)]
-        max_null[i] = np.nanmax(accs)
-
-    return pd.DataFrame({
-        "token": tokens,
-        "sign_agreement_%": np.round(100 * observed, 1),
-        "p_max": [round(permutation_p(max_null, o), 4) for o in observed],
-    }).sort_values("sign_agreement_%", ascending=False)
-
-
-def capture_aggregate(panel: pd.DataFrame, xcol: str) -> dict:
-    """Share of the gap contained in the token's move.
-
-    An aggregate ratio and a slope without intercept, rather than a median of
-    per-weekend ratios, which explodes whenever a gap is close to zero.
-    """
-    d = panel[[xcol, "gap"]].dropna()
-    if d.empty:
-        return {}
-    aggregate = float(np.abs(d[xcol]).sum() / np.abs(d["gap"]).sum())
-    slope = float((d[xcol] * d["gap"]).sum() / (d[xcol] ** 2).sum())
-    return {"aggregate_capture": round(aggregate, 3), "slope_no_intercept": round(slope, 3)}
-
-
-def reliability_ratio(panel_bybit: pd.DataFrame, panel_kraken: pd.DataFrame | None) -> float:
-    """Bound on the attenuation caused by measurement error in the token price.
-
-    Instrumenting Bybit with Kraken would require independent measurement
-    errors across the two venues. They share the issuer and the market makers,
-    so that assumption is not credible, and only a bound is reported.
-    """
-    if panel_kraken is None or panel_kraken.empty:
-        return np.nan
-    m = panel_bybit.merge(panel_kraken, on=["friday", "underlying"],
-                          suffixes=("_by", "_kr")).dropna(subset=["X_we_by", "X_we_kr"])
-    if len(m) < 20:
-        return np.nan
-    return linear_r2(m["X_we_by"].to_numpy(), m["X_we_kr"].to_numpy())
-
-
-# ====================================================================== tests
-# The nested specifications, shared by the 80/20 split and the walk-forward.
-SPECS = {
+# The nested specifications: the predictors of each logistic regression.
+# A to D answer the question of the paper. E to I are robustness checks.
+# H and I were added after the other results had been read.
+SPECIFICATIONS = {
     "A. X_ext only (extended session)": ["X_ext"],
     "B. X_we only (pure weekend)": ["X_we"],
     "C. both": ["X_ext", "X_we"],
     "D. both + controls": ["X_ext", "X_we", "btc_we", "usdt_we"],
-    # Robustness: once CME index futures trade again on Sunday evening, does the
-    # token still add anything? Not part of the main identification (A to D).
-    "E. D + Sunday evening (robustness)": ["X_ext", "X_we", "btc_we", "usdt_we",
-                                           "X_sun", "es_sun", "nq_sun"],
-    # Robustness: the share's own after-hours move. Does the token add anything
-    # to the share's extended-session price (decision D4)?
+    "E. D + Sunday evening (robustness)": ["X_ext", "X_we", "btc_we", "usdt_we", "X_sun", "es_sun", "nq_sun"],
     "F. stock_ext only (share after hours, robustness)": ["stock_ext"],
     "G. C + stock_ext (robustness)": ["X_ext", "X_we", "stock_ext"],
-    # Robustness: the public information available before the reopening (Bitcoin,
-    # USDT, the futures on Sunday evening, the share after hours), then the same
-    # with the three token windows. I - H is what the tokens add to it. Added after
-    # the other results had been read (analysis plan, section 3).
     "H. public information (robustness)": ["btc_we", "usdt_we", "es_sun", "nq_sun", "stock_ext"],
-    "I. H + tokens (robustness)": ["btc_we", "usdt_we", "es_sun", "nq_sun", "stock_ext",
-                                   "X_ext", "X_we", "X_sun"],
+    "I. H + tokens (robustness)": ["btc_we", "usdt_we", "es_sun", "nq_sun", "stock_ext", "X_ext", "X_we", "X_sun"],
 }
 
+# The accuracy differences that get a bootstrap interval: (label, model a, model b).
+COMPARISONS = [
+    ("A - majority", "A", "majority"), ("B - majority", "B", "majority"),
+    ("C - majority", "C", "majority"), ("D - majority", "D", "majority"),
+    ("C - A (X_we added to X_ext)", "C", "A"),
+    ("D - C (controls added)", "D", "C"),
+    ("E - majority", "E", "majority"),
+    ("E - D (Sunday evening added)", "E", "D"),
+    ("F - majority", "F", "majority"),
+    ("G - majority", "G", "majority"),
+    ("G - F (token added to the share after hours)", "G", "F"),
+    ("H - majority", "H", "majority"),
+    ("I - majority", "I", "majority"),
+    ("I - H (tokens added to public information)", "I", "H"),
+]
 
-def nested_identification(panel: pd.DataFrame) -> pd.DataFrame:
-    d = panel.dropna(subset=["X_we", "X_ext", "gap"]).copy()
-    if len(d) < 50:
-        return pd.DataFrame([{"note": "not enough observations with X_ext"}])
-    d["y"] = (d["gap"] > 0).astype(int)
 
-    dates = sorted(d["friday"].unique())
-    cut = dates[int(len(dates) * TRAIN_FRACTION)]
-    train, test = d[d["friday"] < cut], d[d["friday"] >= cut]
-    majority = int(train["y"].mean() >= 0.5)                 # learned on training data
+def holm(p_values):
+    # Holm's adjustment for testing several windows at once: the smallest of m
+    # p-values is multiplied by m, the next one by m - 1, and so on, and an
+    # adjusted p-value is never smaller than the one before it.
+    order = p_values.sort_values().index
+    m = len(p_values)
+    adjusted = pd.Series([min(1.0, (m - k) * p_values[i]) for k, i in enumerate(order)], index=order)
+    return adjusted.cummax().reindex(p_values.index)
 
+
+def permutation_table(sample):
     rows = []
-    for label, cols in SPECS.items():
-        # A specification that cannot be estimated stays in the table, with the reason.
-        empty = [c for c in cols if c not in d.columns or d[c].isna().all()]
-        if empty:
-            rows.append({"specification": label, "note": f"SKIPPED: empty column(s) {empty}"})
-            continue
-        tr = train.dropna(subset=cols)
-        te = test.dropna(subset=cols)
-        if len(tr) < 40 or len(te) < 10:
-            coverage = {c: f"{int(d[c].notna().sum())}/{len(d)}" for c in cols}
-            rows.append({"specification": label, "n_train": len(tr), "n_test": len(te),
-                         "note": f"SKIPPED: too few complete rows (min 40/10). "
-                                 f"Coverage: {coverage}"})
-            continue
-        model = Logistic().fit(tr[cols].to_numpy(), tr["y"].to_numpy())
-        acc = model.score(te[cols].to_numpy(), te["y"].to_numpy())
-        base = float((te["y"] == majority).mean())         # same test rows as the model
-        rows.append({
-            "specification": label,
-            "n_train": len(tr), "n_test": len(te),
-            "model_accuracy_test_%": round(100 * acc, 1),
-            "majority_accuracy_test_%": round(100 * base, 1),
-            "edge_pts": round(100 * (acc - base), 1),
-            "train_majority_share_%": round(100 * max(tr["y"].mean(), 1 - tr["y"].mean()), 1),
-            "coefficients": str(dict(zip(cols, np.round(model.coef_, 3).tolist()))),
-            "note": "",
-        })
+    for window, role in PERMUTATION_ROLES.items():
+        observed, mean_under_null, p = permutation_test_by_date(sample, window)
+        rows.append({"window": window, "role": role, "sign_agreement_%": round(100 * observed, 1),
+                     "mean_under_h0_%": round(100 * mean_under_null, 1), "p": round(p, 4)})
     table = pd.DataFrame(rows)
-    for c in ("n_train", "n_test"):
-        if c in table.columns:
-            table[c] = table[c].astype("Int64")
+    main = table["role"] == "main"
+    table.loc[main, "p_holm_main"] = holm(table.loc[main, "p"]).round(4)
     return table
 
 
-def walk_forward(panel: pd.DataFrame, cols: list[str]) -> dict:
-    """Train on all past weekends, predict the next one, move forward."""
-    d = panel.dropna(subset=cols + ["gap"]).copy()
-    d["y"] = (d["gap"] > 0).astype(int)
-    dates = sorted(d["friday"].unique())
-    if len(dates) < 25:
-        return {"note": "too few dates"}
+def per_token_table(sample):
+    # Sign agreement of X_we with the gap for each token. Testing ten tokens, the
+    # best one would look good by luck, so each token is compared with the best
+    # agreement among the ten tokens in each shuffle (the maximum statistic).
+    rng = np.random.default_rng(SEED)
+    data = sample[["X_we", "gap", "friday", "token"]].dropna()
+    x_table = data.pivot_table(index="friday", columns="token", values="X_we")
+    y_table = data.pivot_table(index="friday", columns="token", values="gap")
+    tokens = list(x_table.columns)
 
-    start = max(20, len(dates) // 2)
-    preds, truth, naive, shares = [], [], [], []
-    skipped = 0
-    for i in range(start, len(dates)):
-        tr = d[d["friday"].isin(dates[:i])]
-        te = d[d["friday"] == dates[i]]
-        if len(tr) < 40 or te.empty:
-            skipped += 1
-            continue
-        model = Logistic().fit(tr[cols].to_numpy(), tr["y"].to_numpy())
-        preds.extend(model.predict(te[cols].to_numpy()))
-        truth.extend(te["y"].tolist())
-        majority = int(tr["y"].mean() >= 0.5)
-        naive.extend([majority] * len(te))
-        shares.append(max(tr["y"].mean(), 1 - tr["y"].mean()))
-
-    if not preds:
-        return {"note": "walk-forward not possible"}
-    acc = float(np.mean(np.array(preds) == np.array(truth)))
-    base = float(np.mean(np.array(naive) == np.array(truth)))   # same weekends
-    return {
-        "n_predictions": len(preds),
-        "model_accuracy_%": round(100 * acc, 1),
-        "majority_accuracy_%": round(100 * base, 1),
-        "edge_pts": round(100 * (acc - base), 1),
-        "train_majority_share_%": round(100 * float(np.mean(shares)), 1),
-        "dates_skipped": skipped,
-    }
+    observed = np.array([sign_agreement(x_table[t].to_numpy(), y_table[t].to_numpy()) for t in tokens])
+    best_of_ten = np.empty(N_DRAWS)
+    for i in range(N_DRAWS):
+        shuffled = y_table.to_numpy()[rng.permutation(len(y_table))]
+        best_of_ten[i] = np.nanmax([sign_agreement(x_table[t].to_numpy(), shuffled[:, j])
+                                    for j, t in enumerate(tokens)])
+    table = pd.DataFrame({"token": tokens, "sign_agreement_%": np.round(100 * observed, 1),
+                          "p_max": [round(p_value(best_of_ten, o), 4) for o in observed]})
+    return table.sort_values("sign_agreement_%", ascending=False)
 
 
-def predictions(panel: pd.DataFrame, walk: bool) -> pd.DataFrame:
-    """One row per predicted observation: the outcome, the majority-class
-    forecast and the forecast of each specification.
-
-    walk=False reproduces the 80/20 split, walk=True the walk-forward. The
-    models are the same as in nested_identification and walk_forward.
-    """
-    cols_all = sorted({c for cols in SPECS.values() for c in cols})
-    d = panel.dropna(subset=cols_all + ["gap"]).copy()
-    d["y"] = (d["gap"] > 0).astype(int)
-    dates = sorted(d["friday"].unique())
-    if walk:
-        folds = [(dates[:i], [dates[i]]) for i in range(max(20, len(dates) // 2), len(dates))]
-    else:
-        cut = int(len(dates) * TRAIN_FRACTION)
-        folds = [(dates[:cut], dates[cut:])]
-    parts = []
-    for train_dates, test_dates in folds:
-        tr = d[d["friday"].isin(train_dates)]
-        te = d[d["friday"].isin(test_dates)]
-        out = te[["friday", "y"]].copy()
-        out["majority"] = int(tr["y"].mean() >= 0.5)
-        for label, cols in SPECS.items():
-            model = Logistic().fit(tr[cols].to_numpy(), tr["y"].to_numpy())
-            out[label[0]] = model.predict(te[cols].to_numpy())
+def forecasts(sample, evaluation):
+    # One row per predicted token-weekend: its date, the outcome y, the
+    # majority-class forecast and the forecast of each specification (A to I).
+    # Also returns the models fitted on the 80/20 training part, for their coefficients.
+    parts, fitted = [], {}
+    for train_dates, test_dates in train_test_splits(sample["friday"].unique(), evaluation):
+        train = sample[sample["friday"].isin(train_dates)]
+        test = sample[sample["friday"].isin(test_dates)]
+        out = test[["friday", "y"]].copy()
+        out["majority"] = majority_class(train)
+        for name, predictors in SPECIFICATIONS.items():
+            model = make_logistic().fit(train[predictors], train["y"])
+            out[name[0]] = model.predict(test[predictors])
+            fitted[name] = model
         parts.append(out)
-    return pd.concat(parts)
+    return pd.concat(parts), fitted, len(train)
 
 
-# The differences reported for the nested specifications.
-PAIRS = [("A - majority", "A", "majority"), ("B - majority", "B", "majority"),
-         ("C - majority", "C", "majority"), ("D - majority", "D", "majority"),
-         ("C - A (X_we added to X_ext)", "C", "A"),
-         ("D - C (controls added)", "D", "C"),
-         ("E - majority", "E", "majority"),
-         ("E - D (Sunday evening added)", "E", "D"),
-         ("F - majority", "F", "majority"),
-         ("G - majority", "G", "majority"),
-         ("G - F (token added to the share after hours)", "G", "F"),
-         ("H - majority", "H", "majority"),
-         ("I - majority", "I", "majority"),
-         ("I - H (tokens added to public information)", "I", "H")]
+def accuracy(forecast_table, model):
+    return float((forecast_table[model] == forecast_table["y"]).mean())
 
 
-# The windows of the permutation test and their role. The p-values of the main
-# windows are adjusted for multiple testing (Holm). The public-information
-# variables are reported next to the token windows as benchmarks.
-PERMUTATION_ROLES = {"X_ext": "main", "X_we": "main", "X_total": "main",
-                     "X_sun": "robustness", "X_late": "descriptive", "X_pre": "descriptive",
-                     "btc_we": "public information", "es_sun": "public information",
-                     "nq_sun": "public information", "stock_ext": "public information"}
-
-
-def holm(p: pd.Series) -> pd.Series:
-    """Holm's sequential adjustment, which controls the family-wise error rate.
-
-    The smallest of m p-values is multiplied by m, the next by m - 1, and so on,
-    and an adjusted p-value is never smaller than the one before it.
-    """
-    order = p.sort_values().index
-    m = len(p)
-    adj = pd.Series(np.minimum(1.0, [(m - k) * p[i] for k, i in enumerate(order)]), index=order)
-    return adj.cummax().reindex(p.index)
-
-
-def rival_tests(panel: pd.DataFrame) -> pd.DataFrame:
-    """Tests of the clientele explanation (H5).
-
-    1. Each weekend, the mean over the tokens is taken out of the token returns
-       and of the gaps. The token-specific part of the token return is compared
-       with the share-specific part of the gap, and the common part (the mean
-       over the tokens) with the gap, both by permutation across dates. If the
-       effect were only the common mood of the weekend, the specific part would
-       carry nothing.
-    2. Reversal: the share of reopening days on which the return from the open
-       to the close goes against the gap, and the slope of that return on the
-       gap without intercept. A move without information should reverse.
-    """
+def identification_table(test_forecasts, fitted, n_train):
+    # 80/20 split: accuracy of each specification and of the majority class on the
+    # same 135 test rows, and the standardised coefficients of the fitted model.
     rows = []
-    for col in ["X_we", "X_ext"]:
-        d = panel.dropna(subset=[col, "gap"]).copy()
-        d["specific"] = d[col] - d.groupby("friday")[col].transform("mean")
-        d["gap_specific"] = d["gap"] - d.groupby("friday")["gap"].transform("mean")
-        d["common"] = d.groupby("friday")[col].transform("mean")
-        for part, xcol, ycol in (("token-specific part vs share-specific gap", "specific", "gap_specific"),
-                                 ("common part (mean over tokens) vs gap", "common", "gap")):
-            obs, p, null = permutation_by_date(d, xcol, ycol)
-            rows.append({"test": f"{col}: {part}", "value_%": round(100 * obs, 1),
-                         "mean_under_h0_%": round(100 * float(null.mean()), 1), "p": round(p, 4),
-                         "n": int(d[[xcol, ycol]].notna().all(axis=1).sum())})
-    d = panel.dropna(subset=["X_we", "gap", "intraday"])
-    agree = np.sign(d["X_we"]) == np.sign(d["gap"])
-    for label, sub in (("all reopening days", d), ("X_we and gap of the same sign", d[agree]),
-                       ("X_we and gap of opposite signs", d[~agree])):
-        rows.append({"test": f"reversal, {label}",
-                     "value_%": round(100 * float((np.sign(sub["intraday"]) == -np.sign(sub["gap"])).mean()), 1),
-                     "slope_intraday_on_gap": round(float((sub["gap"] * sub["intraday"]).sum()
-                                                          / (sub["gap"] ** 2).sum()), 3),
-                     "n": len(sub)})
+    for name, predictors in SPECIFICATIONS.items():
+        model_acc, majority_acc = accuracy(test_forecasts, name[0]), accuracy(test_forecasts, "majority")
+        coefficients = fitted[name][-1].coef_[0]
+        rows.append({"specification": name, "n_train": n_train, "n_test": len(test_forecasts),
+                     "model_accuracy_test_%": round(100 * model_acc, 1),
+                     "majority_accuracy_test_%": round(100 * majority_acc, 1),
+                     "edge_pts": round(100 * (model_acc - majority_acc), 1),
+                     "coefficients": str(dict(zip(predictors, np.round(coefficients, 3).tolist())))})
     return pd.DataFrame(rows)
 
 
-def main() -> None:
-    path = f"{RESULTS}/panel.csv"
-    if not os.path.exists(path):
-        print(f"{path} not found. Run code/2_panel.py first.")
-        return
-    panel = pd.read_csv(path)
-    print("=" * 74)
-    print(f"3_analyse: {len(panel)} observations, {panel['friday'].nunique()} weekends, "
-          f"{panel['series'].nunique()} tokens, seed {SEED}")
-    print("=" * 74)
+def walk_forward_table(walk_forecasts):
+    rows = []
+    for name in SPECIFICATIONS:
+        model_acc, majority_acc = accuracy(walk_forecasts, name[0]), accuracy(walk_forecasts, "majority")
+        rows.append({"specification": name, "n_predictions": len(walk_forecasts),
+                     "model_accuracy_%": round(100 * model_acc, 1),
+                     "majority_accuracy_%": round(100 * majority_acc, 1),
+                     "edge_pts": round(100 * (model_acc - majority_acc), 1)})
+    return pd.DataFrame(rows)
 
-    clean = clean_sample(panel)
 
-    print("\n" + "-" * 74)
-    print("1. IDENTIFICATION: does the signal come from the weekend or the extended session?")
-    print("-" * 74)
-    ident = nested_identification(clean)
-    print(ident.to_string(index=False))
-    ident.to_csv(f"{RESULTS}/identification.csv", index=False)
-    print("\nIf the edge of B disappears in C, the predictive power came from Friday")
-    print("evening rather than from the weekend.")
+def rival_tests(sample):
+    rows = []
+    # Common mood of the weekend: each weekend, subtract the mean over the tokens
+    # from the token returns and from the gaps. If the tokens only carried the
+    # common mood, the token-specific part would not agree with the
+    # share-specific part of the gap.
+    for window in ["X_we", "X_ext"]:
+        data = sample.copy()
+        data["common"] = data.groupby("friday")[window].transform("mean")
+        data["specific"] = data[window] - data["common"]
+        data["gap_specific"] = data["gap"] - data.groupby("friday")["gap"].transform("mean")
+        for label, x_col, y_col in (("token-specific part vs share-specific gap", "specific", "gap_specific"),
+                                    ("common part (mean over tokens) vs gap", "common", "gap")):
+            observed, mean_under_null, p = permutation_test_by_date(data, x_col, y_col)
+            rows.append({"test": f"{window}: {label}", "value_%": round(100 * observed, 1),
+                         "mean_under_h0_%": round(100 * mean_under_null, 1), "p": round(p, 4),
+                         "n": len(data)})
 
-    print("\n" + "-" * 74)
-    print("2. SIGNIFICANCE: permutation across dates")
-    print("-" * 74)
-    # X_late and X_pre come after the closure and are descriptive only: they show
-    # how the information builds up until the open, they are not predictors.
-    perm_rows = []
-    for col in PERMUTATION_ROLES:
-        if col not in clean.columns or clean[col].isna().all():
-            print(f"  {col:8s} SKIPPED: column missing or empty")
-            continue
-        obs, p, null = permutation_by_date(clean, col)
-        print(f"  {col:8s} sign agreement {100*obs:.1f} %  |  mean under H0 {100*null.mean():.1f} %"
-              f"  |  p = {p:.4f}")
-        perm_rows.append({"window": col, "role": PERMUTATION_ROLES[col],
-                          "sign_agreement_%": round(100 * obs, 1),
-                          "mean_under_h0_%": round(100 * float(null.mean()), 1), "p": round(p, 4)})
-    perm = pd.DataFrame(perm_rows)
-    main_rows = perm["role"] == "main"
-    perm.loc[main_rows, "p_holm_main"] = holm(perm.loc[main_rows, "p"]).round(4)
-    print("  Holm-adjusted p-values of the three main windows:",
-          dict(zip(perm.loc[main_rows, "window"], perm.loc[main_rows, "p_holm_main"])))
-    perm.to_csv(f"{RESULTS}/permutation.csv", index=False)
+    # Reversal: a move without information should be undone during the day, so the
+    # open-to-close return would often go against the gap.
+    same_sign = np.sign(sample["X_we"]) == np.sign(sample["gap"])
+    for label, rows_used in (("all reopening days", sample), ("X_we and gap of the same sign", sample[same_sign]),
+                             ("X_we and gap of opposite signs", sample[~same_sign])):
+        against = np.sign(rows_used["open_to_close"]) == -np.sign(rows_used["gap"])
+        slope = (rows_used["gap"] * rows_used["open_to_close"]).sum() / (rows_used["gap"] ** 2).sum()
+        rows.append({"test": f"reversal, {label}", "value_%": round(100 * float(against.mean()), 1),
+                     "n": len(rows_used), "slope_intraday_on_gap": round(float(slope), 3)})
+    return pd.DataFrame(rows)
 
-    print("\n" + "-" * 74)
-    print("3. PER TOKEN: p-values corrected for multiple testing (maximum statistic)")
-    print("-" * 74)
-    per_token = permutation_max_stat(clean, "X_we")
+
+def main():
+    sample = load_clean_sample()
+    print(f"{len(sample)} token-weekends on {sample['friday'].nunique()} weekends\n")
+
+    print("1. Sign agreement with the gap, permutation over weekends")
+    permutation = permutation_table(sample)
+    print(permutation.to_string(index=False))
+    permutation.to_csv(f"{RESULTS}/permutation.csv", index=False)
+
+    print("\n2. Each token alone (p-values adjusted for ten tokens)")
+    per_token = per_token_table(sample)
     print(per_token.to_string(index=False))
     per_token.to_csv(f"{RESULTS}/per_token.csv", index=False)
 
-    print("\n" + "-" * 74)
-    print("4. MAGNITUDE: share of the gap already in the token's move")
-    print("-" * 74)
-    for k, v in capture_aggregate(clean, "X_we").items():
-        print(f"  {k:22s} {v}")
-    print("  (the median of per-weekend capture ratios is not used: a median of ratios)")
+    print("\n3. Logistic regressions, 80/20 split and walk-forward")
+    test_forecasts, fitted, n_train = forecasts(sample, "80/20 test part")
+    walk_forecasts, _, _ = forecasts(sample, "walk-forward")
+    identification = identification_table(test_forecasts, fitted, n_train)
+    walk_forward = walk_forward_table(walk_forecasts)
+    print(identification.to_string(index=False))
+    print(walk_forward.to_string(index=False))
+    identification.to_csv(f"{RESULTS}/identification.csv", index=False)
+    walk_forward.to_csv(f"{RESULTS}/walk_forward.csv", index=False)
 
-    print("\n" + "-" * 74)
-    print("5. WALK-FORWARD: train on the past, predict the next weekend")
-    print("-" * 74)
-    wf = []
-    for label, cols in SPECS.items():
-        res = walk_forward(clean, cols)
-        print(f"  {label:34s} {res}")
-        wf.append({"specification": label, **res})
-    pd.DataFrame(wf).to_csv(f"{RESULTS}/walk_forward.csv", index=False)
+    print("\n4. Accuracy differences in points, 95% intervals from a bootstrap over dates")
+    intervals = []
+    for evaluation, table in (("80/20 test part", test_forecasts), ("walk-forward", walk_forecasts)):
+        result = bootstrap_accuracy_differences(table, COMPARISONS)
+        result.insert(0, "evaluation", evaluation)
+        intervals.append(result)
+    intervals = pd.concat(intervals)
+    print(intervals.to_string(index=False))
+    intervals.to_csv(f"{RESULTS}/intervals.csv", index=False)
 
-    print("\n" + "-" * 74)
-    print("6. INTERVALS: bootstrap over dates, 95%, accuracy differences in points")
-    print("-" * 74)
-    tables = []
-    for name, walk in (("80/20 test part", False), ("walk-forward", True)):
-        t = bootstrap_by_date(predictions(clean, walk), PAIRS)
-        t.insert(0, "evaluation", name)
-        tables.append(t)
-        print(f"  {name}")
-        for _, r in t.iterrows():
-            print(f"    {r['difference']:46s} {r['points']:+5.1f}  [{r['ci95_low']:+5.1f} ; {r['ci95_high']:+5.1f}]")
-    pd.concat(tables).to_csv(f"{RESULTS}/intervals.csv", index=False)
-
-    print("\n" + "-" * 74)
-    print("7. RIVAL EXPLANATION (clientele): token-specific information and reversal")
-    print("-" * 74)
-    rival = rival_tests(clean)
+    print("\n5. Rival explanations")
+    rival = rival_tests(sample)
     print(rival.to_string(index=False))
     rival.to_csv(f"{RESULTS}/rival_tests.csv", index=False)
-
-    print(f"\nWritten to {RESULTS}/: identification.csv, per_token.csv, walk_forward.csv, intervals.csv,"
-          " permutation.csv, rival_tests.csv")
-    print("\nNOTE: the test part of the 80/20 split is not a sealed holdout: the")
-    print("specification was chosen with knowledge of all the weekends.")
 
 
 if __name__ == "__main__":

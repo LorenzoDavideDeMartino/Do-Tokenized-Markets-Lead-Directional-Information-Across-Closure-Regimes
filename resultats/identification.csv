@@ -1,10 +1,10 @@
-specification,n_train,n_test,model_accuracy_test_%,majority_accuracy_test_%,edge_pts,train_majority_share_%,coefficients,note
-A. X_ext only (extended session),522,135,57.0,50.4,6.7,53.3,{'X_ext': 0.167},
-B. X_we only (pure weekend),522,135,48.1,50.4,-2.2,53.3,{'X_we': 0.422},
-C. both,522,135,49.6,50.4,-0.7,53.3,"{'X_ext': 0.215, 'X_we': 0.444}",
-D. both + controls,522,135,55.6,50.4,5.2,53.3,"{'X_ext': 0.24, 'X_we': 0.246, 'btc_we': 0.401, 'usdt_we': -0.132}",
-E. D + Sunday evening (robustness),522,135,64.4,50.4,14.1,53.3,"{'X_ext': 0.26, 'X_we': 0.19, 'btc_we': 0.085, 'usdt_we': -0.1, 'X_sun': 0.299, 'es_sun': -0.437, 'nq_sun': 1.043}",
-"F. stock_ext only (share after hours, robustness)",522,135,61.5,50.4,11.1,53.3,{'stock_ext': 0.302},
-G. C + stock_ext (robustness),522,135,54.1,50.4,3.7,53.3,"{'X_ext': -0.028, 'X_we': 0.417, 'stock_ext': 0.319}",
-H. public information (robustness),522,135,63.0,50.4,12.6,53.3,"{'btc_we': 0.129, 'usdt_we': -0.116, 'es_sun': -0.499, 'nq_sun': 1.215, 'stock_ext': 0.333}",
-I. H + tokens (robustness),522,135,66.7,50.4,16.3,53.3,"{'btc_we': 0.083, 'usdt_we': -0.117, 'es_sun': -0.409, 'nq_sun': 1.022, 'stock_ext': 0.312, 'X_ext': 0.029, 'X_we': 0.163, 'X_sun': 0.289}",
+specification,n_train,n_test,model_accuracy_test_%,majority_accuracy_test_%,edge_pts,coefficients
+A. X_ext only (extended session),522,135,57.0,50.4,6.7,{'X_ext': 0.167}
+B. X_we only (pure weekend),522,135,48.1,50.4,-2.2,{'X_we': 0.422}
+C. both,522,135,49.6,50.4,-0.7,"{'X_ext': 0.215, 'X_we': 0.444}"
+D. both + controls,522,135,55.6,50.4,5.2,"{'X_ext': 0.24, 'X_we': 0.246, 'btc_we': 0.401, 'usdt_we': -0.132}"
+E. D + Sunday evening (robustness),522,135,64.4,50.4,14.1,"{'X_ext': 0.26, 'X_we': 0.19, 'btc_we': 0.085, 'usdt_we': -0.1, 'X_sun': 0.299, 'es_sun': -0.437, 'nq_sun': 1.043}"
+"F. stock_ext only (share after hours, robustness)",522,135,61.5,50.4,11.1,{'stock_ext': 0.302}
+G. C + stock_ext (robustness),522,135,54.1,50.4,3.7,"{'X_ext': -0.028, 'X_we': 0.417, 'stock_ext': 0.319}"
+H. public information (robustness),522,135,63.0,50.4,12.6,"{'btc_we': 0.129, 'usdt_we': -0.116, 'es_sun': -0.499, 'nq_sun': 1.215, 'stock_ext': 0.333}"
+I. H + tokens (robustness),522,135,66.7,50.4,16.3,"{'btc_we': 0.083, 'usdt_we': -0.117, 'es_sun': -0.409, 'nq_sun': 1.022, 'stock_ext': 0.312, 'X_ext': 0.029, 'X_we': 0.163, 'X_sun': 0.289}"
