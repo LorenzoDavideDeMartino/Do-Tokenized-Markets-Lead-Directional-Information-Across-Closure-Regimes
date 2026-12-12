@@ -39,6 +39,7 @@ def read_hourly(path):
     # and give the price columns the same lower-case names in every file.
     candles = pd.read_csv(path).rename(columns={"Close": "close", "Volume": "volume"})
     candles["start"] = pd.to_datetime(candles["time"], unit="s", utc=True).dt.tz_convert(NEW_YORK)
+    candles["end"] = candles["start"] + ONE_HOUR
     return candles.sort_values("start")
 
 
@@ -56,7 +57,7 @@ def at(day, hour):
 def price_at(candles, moment, traded_only):
     # Close of the last candle that has ended by `moment`. For the tokens we only
     # look at candles with trades, so that a price is a real trade.
-    ended = candles[candles["start"] + ONE_HOUR <= moment]
+    ended = candles[candles["end"] <= moment]
     if traded_only:
         ended = ended[ended["volume"] > 0]
     return ended["close"].iloc[-1]
@@ -73,7 +74,7 @@ def public_return(candles, start, end):
 
 def active_hours(candles, start, end):
     # Number of hourly candles with trades that lie entirely inside the window.
-    inside = candles[(candles["start"] >= start) & (candles["start"] + ONE_HOUR <= end)]
+    inside = candles[(candles["start"] >= start) & (candles["end"] <= end)]
     return int((inside["volume"] > 0).sum())
 
 
@@ -85,7 +86,7 @@ def share_after_hours_return(share_hourly, friday):
     day = share_hourly[share_hourly["start"].dt.date == friday]
     regular = day[day["start"] < at(friday, FRIDAY_CLOSE)]
     after_hours = day[(day["start"] >= at(friday, FRIDAY_CLOSE))
-                      & (day["start"] + ONE_HOUR <= at(friday, EXTENDED_SESSION_END))]
+                      & (day["end"] <= at(friday, EXTENDED_SESSION_END))]
     return after_hours["close"].iloc[-1] / regular["close"].iloc[-1] - 1
 
 
