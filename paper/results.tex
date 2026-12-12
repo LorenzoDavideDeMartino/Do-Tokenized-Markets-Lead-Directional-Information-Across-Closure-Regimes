@@ -7,8 +7,8 @@
 
 \subsection{Sign agreement by window}
 
-Table~\ref{tab:permutation} and Figure~\ref{fig:permutation} report the sign
-agreement of each window with the gap. The pure-weekend return agrees with the
+Figure~\ref{fig:permutation} reports the sign agreement of each window with
+the gap, from a permutation across dates with 10{,}000 draws. The pure-weekend return agrees with the
 gap in 56.3\% of the 657 token-weekends, against 50.9\% on average under the
 null, with a permutation $p$-value of 0.032. The extended-session return agrees
 in 54.1\% ($p = 0.056$). Once the three main windows are adjusted for multiple
@@ -22,24 +22,13 @@ again. The evidence for the pure weekend on its own is therefore weak.
 The public information does at least as well as the tokens. The weekend return
 of Bitcoin agrees with the gap in 61.8\%, and the first two hours of the index
 futures on Sunday evening in 63.7\% (ES) and 63.8\% (NQ), all with $p \le
-0.002$. No single token is significant once the ten tokens are tested
+0.002$ (\texttt{permutation.csv}). No single token is significant once the ten tokens are tested
 together. The best, NVDAx, agrees in 63.6\% with an adjusted $p$-value of 0.195
 (\texttt{per\_token.csv}).
 
-\begin{table}[htbp]
-\footnotesize
-\caption{Sign agreement with the gap, permutation across dates (10{,}000 draws,
-657 observations, 68 weekends). Agr.\ is the sign agreement, $H_0$ its mean
-under the null, and Holm the $p$-value adjusted over the three main windows.}
-\label{tab:permutation}
-\begin{center}
-\input{tables/tab_permutation}
-\end{center}
-\end{table}
-
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{fig_permutation}
+\includegraphics[width=0.8\linewidth]{fig_permutation}
 \caption{Sign agreement of each token window and public benchmark. The line
 starts at the mean agreement under the null and ends at the observed one.
 Windows are in time order from top to bottom.}
@@ -87,8 +76,7 @@ this comparison is reported as a check, not as a test fixed in advance.
 
 \subsection{Common mood or token-specific information}
 
-Table~\ref{tab:rival} asks whether the information is the common mood of the
-weekend. When the mean over the ten tokens is taken out of the token returns
+Two tests ask whether the information is the common mood of the weekend. When the mean over the ten tokens is taken out of the token returns
 and of the gaps, the token-specific part still agrees with the share-specific
 gap in 57.1\% of the cases ($p = 0.0006$), while the common part alone is not
 significant ($p = 0.13$). This result is not robust to the way the common part
@@ -101,15 +89,6 @@ token-specific agreement therefore reflects tokens that move more or less than
 the market rather than news about the firm. The gaps do not reverse during the
 reopening day. The open-to-close return goes against the gap on 49.9\% of the
 days, which does not suggest a move without information.
-
-\begin{table}[htbp]
-\footnotesize
-\caption{Tests of the rival explanations, permutation across dates.}
-\label{tab:rival}
-\begin{center}
-\input{tables/tab_rival}
-\end{center}
-\end{table}
 
 \subsection{Methods of the course}
 
@@ -146,7 +125,7 @@ Accuracy in percent and walk-forward probability scores (lower is better).}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{fig_edges}
+\includegraphics[width=0.75\linewidth]{fig_edges}
 \caption{Walk-forward edge over the majority class, in points, with 95\%
 intervals from a bootstrap over the 34 dates. Every interval that crosses the
 dotted line is compatible with no edge.}
@@ -155,7 +134,7 @@ dotted line is compatible with no edge.}
 
 \subsection{An exploratory pattern: the size of the move}
 
-Figure~\ref{fig:size} splits the token-weekends into fifths by the size of the
+Finally, \texttt{by\_size.csv} splits the token-weekends into fifths by the size of the
 token's move. For the pure weekend, the agreement is 52.7, 50.8 and 49.2\% in
 the three smallest fifths, then 61.5 and 67.2\% in the two largest. The largest
 fifth spreads over 50 weekends, and without its five busiest weekends the
@@ -164,11 +143,3 @@ and only the largest fifth is significant ($p = 0.033$), so it is a description
 rather than evidence. It suggests that small weekend moves are noise and that
 only large ones carry direction, which a sign rule applied to all moves
 dilutes.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{fig_size}
-\caption{Sign agreement by fifth of the absolute size of the token's move
-(exploratory). The dotted line is the 50\% of a coin flip.}
-\label{fig:size}
-\end{figure}

@@ -5,33 +5,18 @@
 
 The code is written in Python 3.11 with pandas 3.0, numpy 2.4 and scipy 1.17,
 scikit-learn 1.9 for the methods of Section~\ref{sec:methods-course} and
-matplotlib for the figures. It is organised in stages that each read what the
-previous stage saved, as Table~\ref{tab:stages} shows. One command,
+matplotlib for the figures. It is organised in five stages that each read what the
+previous stage saved. \texttt{1\_collecte.py} downloads the data,
+\texttt{2\_panel.py} builds one row per token and weekend,
+\texttt{3\_analyse.py} runs the permutation tests, the logistic regressions and
+the rival tests, \texttt{4\_methods.py} the methods of the course, and
+\texttt{5\_figures.py} writes the figures and tables of this paper. One command,
 \texttt{python run\_all.py --analyse}, rebuilds the panel and every result,
 figure and table of this paper from the raw files in about six minutes on a
 laptop, and writes a log of each run. The settings shared by all stages
 (paths, tokens, window boundaries, exclusion thresholds and the random seed)
 are in \texttt{code/config.py}, and the functions used by more than one stage
 are in \texttt{code/common.py}.
-
-\begin{table}[htbp]
-\footnotesize
-\caption{The stages of the code.}
-\label{tab:stages}
-\begin{center}
-\begin{tabular}{p{0.2\linewidth}p{0.68\linewidth}}
-\toprule
-Script & What it does \\
-\midrule
-\texttt{1\_collecte.py} & Downloads the candles, the reference prices and the event dates. Every mode merges with the files already on disk \\
-\texttt{2\_panel.py} & Builds one row per token and weekend, with the windows of Table~\ref{tab:variables} \\
-\texttt{3\_analyse.py} & Permutation tests, nested logistic regressions, walk-forward, intervals and the tests of the rival explanation \\
-\texttt{4\_methods.py} & The methods of the course: LASSO, ridge, tree, AdaBoost, Gaussian process classification and PCA \\
-\texttt{5\_figures.py} & The figures and the \LaTeX{} tables of this paper, read from the result files \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
 
 The logistic regressions of Section~\ref{sec:method} are fitted by Newton's
 method, written out in about forty lines, so that every step can be

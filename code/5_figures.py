@@ -3,8 +3,8 @@
 Reads the result files written by stages 3 and 4 and writes
     figures/fig_permutation.pdf   sign agreement of each window and benchmark
     figures/fig_edges.pdf         walk-forward edge of each model over the majority class
-    figures/fig_size.pdf          sign agreement by fifth of the size of the move
-    figures/fig_lasso.pdf         share of walk-forward windows in which LASSO keeps a variable
+    figures/fig_size.pdf          sign agreement by fifth of the size of the move (shown in
+                                  the recording, described in the text of the paper)
     paper/tables/*.tex            the tables of the results section
 
 Nothing is computed here that changes a result: every number is read from
@@ -117,36 +117,10 @@ def fig_size() -> None:
     plt.close(fig)
 
 
-def fig_lasso() -> None:
-    t = pd.read_csv(f"{RESULTS}/lasso_selection.csv").sort_values("share_of_windows_kept_by_lasso")
-    fig, ax = plt.subplots(figsize=(5.1, 2.4))
-    ax.barh([NAMES[v] for v in t["variable"]], 100 * t["share_of_windows_kept_by_lasso"],
-            color=TOKEN, height=0.6)
-    ax.set_xlabel("Walk-forward windows in which LASSO keeps the variable (%)")
-    ax.set_xlim(0, 100)
-    ax.grid(axis="y", visible=False)
-    fig.savefig(f"{FIGURES}/fig_lasso.pdf", metadata={"CreationDate": None})
-    plt.close(fig)
-
-
-# ---------------------------------------------------------------- tables
 def write(name: str, lines: list[str]) -> None:
     with open(f"{TABLES}/{name}.tex", "w", encoding="utf-8") as f:
         f.write("% Written by code/5_figures.py from resultats/. Do not edit by hand.\n")
         f.write("\n".join(lines) + "\n")
-
-
-def table_permutation() -> None:
-    t = pd.read_csv(f"{RESULTS}/permutation.csv")
-    lines = [r"\begin{tabular}{llrrrr}", r"\toprule",
-             r"Variable & Role & Agr. (\%) & $H_0$ (\%) & $p$ & Holm \\", r"\midrule"]
-    short = {"main": "main", "robustness": "robust.", "descriptive": "descr.", "public information": "public"}
-    for _, r in t.iterrows():
-        holm = f"{r['p_holm_main']:.4f}" if pd.notna(r.get("p_holm_main")) else ""
-        lines.append(f"{NAMES[r['window']].split(' (')[0]} & {short[r['role']]} & {pct(r['sign_agreement_%'])} & "
-                     f"{pct(r['mean_under_h0_%'])} & {r['p']:.4f} & {holm} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    write("tab_permutation", lines)
 
 
 def table_specs() -> None:
@@ -187,32 +161,14 @@ def table_methods() -> None:
     write("tab_methods", lines)
 
 
-def table_rival() -> None:
-    rv = pd.read_csv(f"{RESULTS}/rival_tests.csv")
-    pc = pd.read_csv(f"{RESULTS}/pca_tests.csv")
-    lines = [r"\begin{tabular}{p{0.62\linewidth}rr}", r"\toprule", r"Test & Value & $p$ \\", r"\midrule"]
-    for _, r in rv[rv["test"].str.contains("part")].iterrows():
-        lines.append(f"{r['test'].replace('_', ' ')}, agreement (\\%) & {pct(r['value_%'])} & {r['p']:.4f} \\\\")
-    for _, r in pc[pc["test"].str.startswith("sign agreement")].iterrows():
-        lines.append(f"PCA: {r['test'].replace('sign agreement, ', '').replace(' (%)', '')}, agreement (\\%) & "
-                     f"{pct(r['value'])} & {r['p']:.4f} \\\\")
-    r = rv[rv["test"] == "reversal, all reopening days"].iloc[0]
-    lines.append(f"Reversal: days on which the open-to-close return goes against the gap (\\%) & {pct(r['value_%'])} & \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    write("tab_rival", lines)
-
-
 def main() -> None:
     fig_permutation()
     fig_edges()
     fig_size()
-    fig_lasso()
-    table_permutation()
     table_specs()
     table_methods()
-    table_rival()
-    print(f"Written: {FIGURES}/fig_permutation.pdf, fig_edges.pdf, fig_size.pdf, fig_lasso.pdf")
-    print(f"Written: {TABLES}/tab_permutation.tex, tab_specs.tex, tab_methods.tex, tab_rival.tex")
+    print(f"Written: {FIGURES}/fig_permutation.pdf, fig_edges.pdf, fig_size.pdf")
+    print(f"Written: {TABLES}/tab_specs.tex, tab_methods.tex")
 
 
 if __name__ == "__main__":

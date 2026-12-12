@@ -32,7 +32,7 @@ trading day. The main hypothesis is that $X^{\mathrm{we}}$ predicts $y$ better
 than the base rate, \emph{and keeps that power once $X^{\mathrm{ext}}$ is
 controlled for}.
 
-Two rival explanations are examined. The first is that the token relays the
+Three rival explanations are examined. The first is that the token relays the
 extended session. If the edge of the weekend return vanishes when the
 extended-session return is added, the token added no information beyond the
 extended session. This reading has a limit. The gap is measured from the 16:00 close, so it
@@ -72,11 +72,8 @@ external feeds with reference to the venue's own and peer contracts, so that
 agreement between venues cannot by itself show price discovery, and they use the
 reopening of the cash market to break the ambiguity. Li and
 Yuan~\cite{liyuan2026} find that a 1\% weekend change in the local price maps into
-a 0.7 to 0.9\% change in the reference price once the external price returns. In
-their winter example, the oracle for Apple stock uses its own price only over the
-weekend, from Saturday 01:00 to Monday 01:00 UTC, which is Friday 20:00 to Sunday
-20:00 in New York, a window close to the pure weekend used here. Their outcome is a
-venue's reference price. Mine is the sign of the share's opening gap, with
+a 0.7 to 0.9\% change in the reference price once the external price returns.
+Their outcome is a venue's reference price. Mine is the sign of the share's opening gap, with
 tokenized equities as the predictor.
 
 \subsection{Bitcoin as a rival explanation}
@@ -138,13 +135,10 @@ Pesaran and Timmermann propose a distribution-free test of whether the share of
 correctly predicted signs exceeds the share expected when forecasts and outcomes
 are independent~\cite{pesaran1992}. It does not address ten tokens observed on the
 same dates, so the effective sample is closer to the number of weekends than to
-the number of token-weekend observations. Permutation tests take the correlation structure of the data into account without
-modelling it~\cite{harvey2016}, so I shuffle whole dates. In each
-shuffle I keep the highest sign agreement among the ten tokens, and the adjusted
-$p$-value of a token is the share of shuffles in which that highest agreement is at
-least as large as the token's own agreement. With few weekends, searching over
+the number of token-weekend observations. Permutation tests take the correlation
+structure of the data into account without modelling it~\cite{harvey2016}, so I
+shuffle whole dates (Section~\ref{sec:inference}). With few weekends, searching over
 specifications and reporting the best is a real risk~\cite{white2000}. I
 therefore report every specification and method that was run, adjust the
 $p$-values of the main windows for multiple testing, and run no reality check.
 
-Section~\ref{sec:method} sets out the method used to answer the question.
