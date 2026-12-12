@@ -1,0 +1,55 @@
+% main.tex -- the paper (Requirement 4.4: SIAM article style).
+%
+% With the SIAM class (siamart220329.cls, from the Overleaf template "Template
+% for SIAM Journals"), the paper is typeset in the SIAM style. Without it, a
+% fallback with the SIAM text block (article class, 10pt) is used, so that the
+% draft compiles anywhere and the page count stays close to the final one.
+% The final PDF must be compiled with the SIAM class.
+\IfFileExists{siamart220329.cls}{%
+  \documentclass{siamart220329}
+  \newcommand{\siamclass}{1}
+}{%
+  \documentclass[10pt]{article}
+  \usepackage[paperwidth=8.5in,paperheight=11in,textwidth=5.125in,textheight=8.3in,
+              top=1.2in,headsep=0.3in]{geometry}
+  \usepackage{amsthm}
+  \newcommand{\headers}[2]{}
+  \newenvironment{keywords}{\par\smallskip\noindent\textbf{Key words.}~}{\par}
+  \newenvironment{MSCcodes}{\par\noindent\textbf{MSC codes.}~}{\par}
+}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+
+\newcommand{\Xext}{X^{\mathrm{ext}}}
+\newcommand{\Xwe}{X^{\mathrm{we}}}
+\newcommand{\Xsun}{X^{\mathrm{sun}}}
+
+\title{Do Tokenized Markets Lead? Directional Information Across Closure Regimes}
+\author{Lorenzo Davide De Martino\thanks{HEC Lausanne, University of Lausanne.
+  Semester project, Advanced Data Analytics, autumn 2026.}}
+\headers{Do Tokenized Markets Lead?}{L. D. De Martino}
+
+\begin{document}
+\maketitle
+
+\input{abstract}
+\input{introduction}
+\input{literature}
+\input{methodology}
+\input{data}
+\input{implementation}
+\input{results}
+\input{conclusion}
+
+\IfFileExists{siamplain.bst}{\bibliographystyle{siamplain}}{\bibliographystyle{plain}}
+\bibliography{references}
+
+\appendix
+\input{appendix}
+
+\end{document}

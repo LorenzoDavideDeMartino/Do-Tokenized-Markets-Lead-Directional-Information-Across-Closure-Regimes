@@ -20,8 +20,18 @@ The closure is split into windows, in New York time:
 | `X_sun` | Sunday 18:00 | Sunday 20:00 | CME index futures have reopened |
 
 The sample covers 10 tokens and 71 weekends (710 observations), from July 2025
-to December 2026. The analysis plan, and how the analysis departs from it, is in
+to December 2026, and 657 observations over 68 weekends after the exclusions.
+The analysis plan, and how the analysis departs from it, is in
 [`analysis_plan.md`](analysis_plan.md).
+
+**Main finding.** During Friday's extended session the token relays the share.
+The pure-weekend return agrees with the sign of the gap in 56.3% of the cases
+(permutation p = 0.032, 0.064 after a Holm adjustment over three windows), and
+out of sample the tokens add at most about two points of accuracy to public
+information (Bitcoin, index futures on Sunday evening, the share after hours).
+
+**Deliverables.** The paper is [`paper/paper.pdf`](paper/paper.pdf) (source
+`paper/main.tex`). The recording is linked here: RECORDING_LINK_TO_ADD.
 
 ## Installation
 
@@ -53,7 +63,8 @@ Each stage can also be run on its own, in this order:
 | 1. Collection | `python code/1_collecte.py all` | internet | `data/brut/` |
 | 2. Panel | `python code/2_panel.py` | `data/brut/` | `resultats/panel.csv` |
 | 3. Analysis | `python code/3_analyse.py` | `resultats/panel.csv` | `resultats/identification.csv`, `resultats/per_token.csv`, `resultats/walk_forward.csv`, `resultats/intervals.csv`, `resultats/permutation.csv`, `resultats/rival_tests.csv` |
-| 4. Methods | `python code/4_methods.py` | `resultats/panel.csv` | `resultats/methods.csv`, `resultats/lasso_selection.csv`, `resultats/tree_adaboost.csv`, `resultats/tree_rules.txt`, `resultats/by_size.csv` |
+| 4. Methods | `python code/4_methods.py` | `resultats/panel.csv` | `resultats/methods.csv`, `resultats/lasso_selection.csv`, `resultats/tree_adaboost.csv`, `resultats/tree_rules.txt`, `resultats/by_size.csv`, `resultats/probabilities.csv`, `resultats/pca.csv`, `resultats/pca_loadings.csv`, `resultats/pca_tests.csv` |
+| 5. Figures and tables | `python code/5_figures.py` | `resultats/` | `figures/*.pdf`, `paper/tables/*.tex` |
 
 Stage 1 also has the modes `discover`, `klines`, `refs`, `ticks` and `daily`
 (see the docstring of `code/1_collecte.py`).
@@ -88,18 +99,21 @@ the numbers will then differ.
 ```
 code/
   config.py          shared settings: paths, tokens, window boundaries, seed
+  common.py          functions shared by stages 3 and 4 (sample, logistic, permutation, bootstrap)
   1_collecte.py      stage 1: download from Bybit, Kraken and Yahoo Finance
   2_panel.py         stage 2: one row per token and weekend
   3_analyse.py       stage 3: identification test and inference
-  4_methods.py       stage 4: methods of the course (LASSO, ridge, tree, AdaBoost)
+  4_methods.py       stage 4: methods of the course (LASSO, ridge, tree, AdaBoost, GPC, PCA)
+  5_figures.py       stage 5: the figures and tables of the paper
 notebooks/
   data_overview.ipynb
 data/
   brut/              raw downloaded files, never edited by hand
   traite/            minute bars rebuilt from tick data (filled by --full)
 resultats/           tables written by stages 2 to 4
-figures/             figures for the paper, produced by code
-paper/               the paper
+figures/             figures for the paper, written by stage 5
+paper/               the paper: main.tex and one file per section, tables/ (written by
+                     stage 5), references.bib and paper.pdf
 analysis_plan.md     analysis plan: what was planned, what is done, and why
 run_all.py, run.bat  run every stage in order
 ```
@@ -111,6 +125,7 @@ run_all.py, run.bat  run every stage in order
 | `bybit_*` | Bybit public API and public data archive | hourly candles of the 10 tokenized equities |
 | `kraken_*` | Kraken public API | the same tokens on a second venue, plus PAXG, XAUT and USDT. The API returns at most 720 candles, so these series are short. |
 | `ref_*` | Yahoo Finance, through `yfinance` | daily prices of the underlying shares, SPY, QQQ and GLD |
+| `ext_*` | Yahoo Finance, through `yfinance` | hourly prices of the underlying shares with the extended session (`prepost=True`), for `stock_ext` |
 | `ctrl_*` | Yahoo Finance, through `yfinance` | hourly ES and NQ futures, Bitcoin, gold futures and USDT |
 | `events.csv` | Yahoo Finance, through `yfinance` | earnings and ex-dividend dates |
 
@@ -125,8 +140,18 @@ to their terms of use: [Bybit](https://www.bybit.com/en/terms-service/),
 not be redistributed for commercial use. `yfinance` is an unofficial tool that
 is not affiliated with Yahoo.
 
+## Building the paper
+
+The paper uses the SIAM article class. Open the Overleaf template "Template for
+SIAM Journals" (Open as Template), upload the content of `paper/` and the
+`figures/` folder, and compile `main.tex`. Without the SIAM class files,
+`main.tex` falls back to the article class with the same text block, so that a
+draft compiles with any LaTeX installation (`pdflatex main.tex`, `bibtex main`,
+then `pdflatex` twice, from `paper/`).
+
 ## Use of AI tools
 
-Parts of the code were drafted with the help of Claude (Anthropic) and were then
-reviewed, tested and modified by the author. This use is declared in the
-appendix of the paper.
+Parts of the code and of the text were drafted with the help of Claude
+(Anthropic), at the author's request, and were then reviewed, tested and
+modified by the author. Each script says so in its header, and the use is
+declared in the appendix of the paper.

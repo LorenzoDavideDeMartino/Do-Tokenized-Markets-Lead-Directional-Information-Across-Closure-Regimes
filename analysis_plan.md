@@ -120,14 +120,23 @@ token windows.
   the token's move, in `resultats/by_size.csv`. This table is exploratory,
   since five groups are looked at.
 
-**Planned additions (not yet coded)**:
+**Added after the independent review of 12 December 2026** (coded in
+`code/4_methods.py`, results read after they were run):
 
-- **Methods taught in the course**, each answering one question, all under the
-  same protocol (walk-forward, majority-class benchmark, permutation by date):
-  - PCA (Lecture 11): how much of the token's move is common to all ten tokens
-    and how much is specific to the token;
-  - Gaussian process classification (Lecture 10): a comparison with the
-    logistic regression.
+- Gaussian process classification (Lecture 10), RBF kernel set by the marginal
+  likelihood, on the eight predictors of specification I. Its purpose is
+  calibrated probabilities, so every model is also scored on the Brier score and
+  the log-loss (`resultats/probabilities.csv`), with 95% intervals of the
+  differences from a bootstrap over dates. Result: walk-forward accuracy 61.2%,
+  Brier 0.241, worse than the logistic regression (0.226).
+- PCA (Lecture 11) of the standardised pure-weekend returns, one row per date
+  (`resultats/pca.csv`, `pca_loadings.csv`, `pca_tests.csv`). The first
+  component explains 48.5% of the variance and has a correlation of 0.74 with
+  `btc_we`. The part of each token's move that it leaves out agrees with the
+  share-specific gap in only 52.7% of the cases (p = 0.13).
+
+After these two additions the analysis is frozen: no new specification or
+method is added.
 
 ## 4. Inference
 
@@ -186,7 +195,7 @@ Two measures are used, and they are not interchangeable:
 | H2: accuracy and beta increase with the token's trading depth | Not tested. The hourly candles carry no trade count. |
 | H3: accuracy increases with realised volatility, decreases with noise | Not tested. |
 | H4: beta is below 1, and part of the jump reverses after the open | Partly: the slope of the gap on `X_we` without intercept is reported. The reversal is measured with H5: none (49.9% of days, slope −0.04). |
-| H5: the effect is a clientele effect and disappears once the market move is controlled for | Tested (`resultats/rival_tests.csv`). Each weekend, the mean over the ten tokens is taken out. The token-specific part of `X_we` agrees with the share-specific gap in 57.1% of cases (p = 0.0006), the common part is not significant (p = 0.13), and the gap does not reverse during the reopening day (49.9% of days). The clientele explanation is not supported. |
+| H5: the effect is a clientele effect and disappears once the market move is controlled for | Tested (`resultats/rival_tests.csv`). Each weekend, the mean over the ten tokens is taken out. The token-specific part of `X_we` agrees with the share-specific gap in 57.1% of cases (p = 0.0006), the common part is not significant (p = 0.13), and the gap does not reverse during the reopening day (49.9% of days). When the common part is removed with each token's own loading on the first principal component instead, the token-specific agreement falls to 52.7% (p = 0.13, `resultats/pca_tests.csv`). The clientele explanation is therefore not ruled out. |
 
 ## 6. What is not done, and why
 

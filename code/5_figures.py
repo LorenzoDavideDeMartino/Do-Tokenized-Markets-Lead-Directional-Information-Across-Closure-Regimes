@@ -75,7 +75,7 @@ def fig_permutation() -> None:
     ax.plot([], [], "o-", color=TOKEN, label="Token windows")
     ax.plot([], [], "o-", color=PUBLIC, label="Public information")
     ax.legend(loc="upper right", fontsize=7)
-    fig.savefig(f"{FIGURES}/fig_permutation.pdf")
+    fig.savefig(f"{FIGURES}/fig_permutation.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -96,7 +96,7 @@ def fig_edges() -> None:
     ax.axvline(0, color=INK2, lw=0.8, ls=":")
     ax.set_yticks(y, [r[0] for r in rows])
     ax.set_xlabel("Walk-forward edge over the majority class (points)")
-    fig.savefig(f"{FIGURES}/fig_edges.pdf")
+    fig.savefig(f"{FIGURES}/fig_edges.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -113,7 +113,7 @@ def fig_size() -> None:
     ax.set_ylabel("Sign agreement (%)")
     ax.set_xlim(0.7, 5.3)
     ax.legend(loc="upper left", fontsize=7)
-    fig.savefig(f"{FIGURES}/fig_size.pdf")
+    fig.savefig(f"{FIGURES}/fig_size.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -125,7 +125,7 @@ def fig_lasso() -> None:
     ax.set_xlabel("Walk-forward windows in which LASSO keeps the variable (%)")
     ax.set_xlim(0, 100)
     ax.grid(axis="y", visible=False)
-    fig.savefig(f"{FIGURES}/fig_lasso.pdf")
+    fig.savefig(f"{FIGURES}/fig_lasso.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -139,10 +139,11 @@ def write(name: str, lines: list[str]) -> None:
 def table_permutation() -> None:
     t = pd.read_csv(f"{RESULTS}/permutation.csv")
     lines = [r"\begin{tabular}{llrrrr}", r"\toprule",
-             r"Variable & Role & Agreement (\%) & Mean under $H_0$ (\%) & $p$ & $p$ (Holm) \\", r"\midrule"]
+             r"Variable & Role & Agr. (\%) & $H_0$ (\%) & $p$ & Holm \\", r"\midrule"]
+    short = {"main": "main", "robustness": "robust.", "descriptive": "descr.", "public information": "public"}
     for _, r in t.iterrows():
         holm = f"{r['p_holm_main']:.4f}" if pd.notna(r.get("p_holm_main")) else ""
-        lines.append(f"{NAMES[r['window']].split(' (')[0]} & {r['role']} & {pct(r['sign_agreement_%'])} & "
+        lines.append(f"{NAMES[r['window']].split(' (')[0]} & {short[r['role']]} & {pct(r['sign_agreement_%'])} & "
                      f"{pct(r['mean_under_h0_%'])} & {r['p']:.4f} & {holm} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("tab_permutation", lines)

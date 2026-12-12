@@ -1,85 +1,90 @@
-% introduction.tex -- Section 2 of the paper (Requirement 4.5).
-% Include in main.tex with \input{introduction}.
-% Lines starting with "% TODO" are placeholders to fill after the final analysis.
+% introduction.tex -- the introduction (Requirement 4.5, item 2).
+% Every number is read from resultats/ (see the results section).
 
 \section{Introduction}
 \label{sec:intro}
 
 The New York Stock Exchange and Nasdaq close every evening and every weekend.
-Between the Friday close at 16:00 and the Monday open at 09:30, New York time,
-65.5 hours pass without a regular trading session. Since mid-2025, this is no
-longer true for the companies themselves. Tokenized equities such as the
-xStocks issued by Backed Finance are backed one-for-one by the underlying share
-and trade around the clock on cryptocurrency exchanges~\cite{cong2026,imf2026}.
-During the weekend, the token is one of the few places, alongside equity
-perpetual futures~\cite{seo2026}, where a price for Apple, Tesla or Nvidia is
-still formed.
+After an ordinary weekend, 65.5 hours separate the Friday close at 16:00 from the
+Monday open at 09:30, New York time. Since July 2025, tokenized equities such as
+the xStocks issued by Backed Finance have given these companies a price in that
+interval. They are backed one-for-one by shares held in custody~\cite{cong2026} and trade around
+the clock~\cite{imf2026}.
 
-Whether that price carries information is an open question. Classic evidence
-suggests that little information is incorporated while markets are closed,
-because prices are formed mainly through trading~\cite{frenchroll1986}, and
-that periodic closures leave their own mark on returns~\cite{hongwang2000}.
-Recent work on tokenized stocks reaches conflicting conclusions. The
-International Monetary Fund estimates that 87 to 99\% of the token's overnight
-move passes through to the underlying stock within five minutes of the
-open~\cite{imf2026}. Cong et al.~\cite{cong2026} find that a 1\% off-hours token
-return predicts a 0.28\% close-to-open return. Dombrowski and
-Arshadi~\cite{dombrowski2026,dombrowski2026b} find almost no relation over
-closed periods in general, but significant weekend predictability for 9 of 21
-tokens. Using daily prices that exclude weekends, Lin~\cite{lin2026} finds that
-the token leads price discovery in none of the 51 pairs he tests.
+Whether the weekend price of a token carries information is an open question.
+French and Roll find that return variance per hour is much lower while
+exchanges are closed, which they attribute mainly to private information that
+affects prices only when informed investors trade~\cite{frenchroll1986}. Recent
+studies of tokenized stocks reach different conclusions, and they measure
+different things. The International Monetary Fund estimates, for five liquid
+tokens, that 87 to 99\% of the token's overnight return shows up in the stock's
+return over the first five minutes after the open~\cite{imf2026}. Cong et
+al.\ find that a 1\% off-hours token return predicts a 0.90\% close-to-open
+return of the stock~\cite{cong2026}. Dombrowski and Arshadi find no pooled
+predictability over closures for 57 xStocks with daily prices, but
+significant weekend predictability for 9 of 21 individual
+tokens~\cite{dombrowski2026,dombrowski2026b}. Lin finds, with daily prices, that the information-share bounds
+never put the token ahead of the stock in any of 51 cointegrated
+pairs~\cite{lin2026}. For perpetual futures, Li and Yuan find that a 1\% weekend
+change in the local price maps into a 0.7 to 0.9\% change in the reference price
+once the external price returns~\cite{liyuan2026}. Their outcome is not the sign
+of a share's opening gap.
 
-None of these studies splits the closure into its parts: they either pool it
-into one block or leave the weekend out. Yet the closure is not homogeneous. Until 20:00 on Friday, the stock itself still
-trades in the extended session, where trades are thin but
-informative~\cite{barclay2003}. From 18:00 on Sunday, CME index futures trade
-again. A token that predicts Monday's gap may therefore relay information that
-a conventional venue has already priced, rather than produce information of its
-own. Measured over the whole closure, the two cannot be told apart.
+These studies cannot say where the information in a token's weekend price comes
+from, because the closure is not homogeneous. Until 20:00 on Friday, the share
+itself still trades in an extended session~\cite{imf2026}. In Nasdaq data from
+2000, trading in that session was thin and prices were
+noisy~\cite{barclay2003}. The reopening gap is measured from the 16:00 close, so
+it already contains the share's own move in that session, and a token return that
+predicts the gap may simply relay it. None of the studies of tokenized equities
+reviewed in Section~\ref{sec:question} tests whether the return in each part of
+the closure predicts the gap.
 
 This paper asks: \emph{does the return of a tokenized equity while the US
 exchange is closed predict the sign of the reopening gap, and does that
 information come from the weekend itself or from Friday's extended session?}
-I split each closure into three windows: the Friday extended session
-(16:00--20:00), the pure weekend (Friday 20:00 to Sunday 18:00), during which no
-conventional venue quotes the share, and the Sunday evening after the futures
-reopen. The data are hourly prices of ten xStocks traded on Bybit over 66
-weekends from July 2025, matched to the daily prices of the underlying shares.
-Mondays with an earnings release or an ex-dividend date are excluded, because
-their gap is mechanical.
+I split the closure into the extended session (Friday 16:00 to 20:00) and the
+pure weekend (Friday 20:00 to Sunday 18:00, when E-mini S\&P 500 futures
+reopen~\cite{boyarchenko2023}). The data are hourly candles of ten xStocks
+traded on Bybit over 68 weekends from July 2025 to December 2026, matched to
+daily and hourly prices of the underlying shares, which gives 657
+token-weekends after exclusions. I drop a token's weekend when its reopening day
+has an earnings release or an ex-dividend date, because the gap is then
+mechanical. The target is the sign of the gap and
+not its size, since sign dynamics do not require predictable mean
+returns~\cite{christoffersen2006}.
 
-The design rests on three choices. First, nested logistic regressions identify
-the source of the signal: the weekend return is tested alone, then alongside the
-extended-session return, then with Bitcoin and USDT controls. If the weekend
-signal disappears once Friday evening is included, the token only relayed it.
-Second, the target is the sign of the gap, evaluated against the majority class
-learned on the training data. Third, inference accounts for the fact that the
-ten tokens share the same weekends: significance comes from a permutation test
-that shuffles whole dates, per-token results are corrected for multiple testing
-with a max-$T$ procedure~\cite{westfall1993}, and out-of-sample accuracy comes
-from a walk-forward evaluation. The specification is fixed in a pre-registration
-committed to the repository, as a guard against data
-snooping~\cite{white2000,harvey2016}.
-% OPTIONAL, only if adopted after the analysis review:
-% a control for the underlying stock's own Friday after-hours return;
-% Romano--Wolf stepdown \cite{romano2005}; Clark--West comparison of the nested
-% walk-forward models \cite{clark2007}.
+Nested logistic regressions compare the weekend return alone, the
+extended-session return alone, both together, and both with Bitcoin and USDT
+returns as controls. If the weekend return loses its edge once the
+extended-session return enters, the token added nothing beyond the extended
+session. Two further comparisons ask whether the token adds anything to the
+share's own after-hours price and to the public information available before
+the reopening, Bitcoin and the index futures on Sunday evening. Because the ten
+tokens share the same weekends, significance comes from a permutation test that
+shuffles whole dates, and out-of-sample accuracy comes from a walk-forward
+evaluation against the majority class learned on the past. The methods of the
+course, penalised regressions, trees, a Gaussian process classifier and
+principal components, each answer one part of the question.
 
-The paper contributes in three ways. It separates, for the first time to my
-knowledge, the information in a token's weekend price from the information
-inherited from the extended session. It evaluates the direction of the gap with
-inference that respects the cross-sectional dependence within a weekend. And it
-uses hourly trade prices from a centralized exchange rather than aggregated or
-daily quotes.
+What differs from earlier work is the question and the design. The closest
+studies pool the closure into one window, use daily prices, or concern perpetual
+futures. I know of no study of tokenized equities that tests whether the pure
+weekend return predicts the sign of the gap beyond Friday's extended-session
+return, with inference by date.
 
-% TODO (after the final analysis): one paragraph with the main results.
-% State the identification result first (does the weekend edge survive
-% specification C?), then the permutation p-value, then the walk-forward edge
-% over the base rate. Report a null result as such.
+The answer is mostly negative. During the extended session the token relays
+the share, and its return adds nothing once the share's own after-hours return
+is known. The pure-weekend return agrees with the sign of the gap in 56.3\% of
+the token-weekends, with a permutation $p$-value of 0.032 that rises to 0.064
+after an adjustment for the three main windows. Out of sample, no specification
+based on the tokens alone beats the majority class, and the tokens add at most
+two points of accuracy to the public information available before the
+reopening. The methods of the course do not change this conclusion. A large
+weekend move agrees with the gap more often than a small one, but this pattern
+was found after the fact and is only a description.
 
-Section~\ref{sec:question} states the research question and reviews the
-literature. Section~\ref{sec:method} presents the methodology,
-Section~\ref{sec:data} the data and how they were cleaned, and
-Section~\ref{sec:implementation} the implementation.
-Section~\ref{sec:results} reports the results and Section~\ref{sec:conclusion}
-concludes.
+Section~\ref{sec:question} reviews the literature, Section~\ref{sec:method}
+presents the method, Section~\ref{sec:data} the data,
+Section~\ref{sec:implementation} the implementation and
+Section~\ref{sec:results} the results. Section~\ref{sec:conclusion} concludes.

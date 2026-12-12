@@ -1,6 +1,6 @@
-% literature.tex -- Section 3 of the paper (Requirement 4.5:
-% "The research question and the relevant literature").
-% Include in main.tex with \input{literature}.
+% literature.tex -- the research question and the relevant literature
+% (Requirement 4.5, item 3). Every citation is logged with its page in the
+% citation log of the literature review.
 
 \section{The research question and the relevant literature}
 \label{sec:question}
@@ -11,161 +11,140 @@
 For token $i$ and the weekend that starts on Friday $t$, let $P^{\mathrm{tok}}_{i}(\tau)$
 be the last traded price of the token at time $\tau$ and define its return over
 a window $[a,b]$ as $R_{i,t}[a,b] = P^{\mathrm{tok}}_{i}(b)/P^{\mathrm{tok}}_{i}(a) - 1$.
-With times in New York, the closure is split into
+With times in New York, the analysis uses two windows,
 \begin{align}
 X^{\mathrm{ext}}_{i,t} &= R_{i,t}[\text{Fri } 16{:}00,\ \text{Fri } 20{:}00], \\
-X^{\mathrm{we}}_{i,t}  &= R_{i,t}[\text{Fri } 20{:}00,\ \text{Sun } 18{:}00], \\
-X^{\mathrm{sun}}_{i,t} &= R_{i,t}[\text{Sun } 18{:}00,\ \text{Sun } 20{:}00].
+X^{\mathrm{we}}_{i,t}  &= R_{i,t}[\text{Fri } 20{:}00,\ \text{Sun } 18{:}00],
 \end{align}
-The first window is the US extended session, during which the underlying stock
-still trades. The second ends when CME index futures reopen, so that no
-conventional venue quotes the share or the market during it. The target is the
-sign of the reopening gap of the underlying stock,
+and the return $X^{\mathrm{tot}}_{i,t}$ over the window from Friday 16:00
+to Sunday 20:00, as a pooled comparison. Section~\ref{sec:data} defines the
+other windows and controls. The first window is the US extended
+session, during which the share still trades, with the limits of the after-hours
+session in the IMF data~\cite{imf2026}. The second ends when E-mini S\&P 500 futures
+reopen on Sunday at 18:00. They trade from Sunday 18:00 to Friday
+17:00~\cite{boyarchenko2023}, so they overlap the first hour of the extended
+session. The target is the sign of the reopening gap of the underlying share,
 \begin{equation}
 y_{i,t} = \mathbf{1}\!\left\{ \frac{\mathrm{Open}_{i,t+1}}{\mathrm{Close}_{i,t}} - 1 > 0 \right\},
 \end{equation}
-where $t+1$ is the next trading day. The main hypothesis is that
-$X^{\mathrm{we}}$ predicts $y$ better than the base rate, \emph{and keeps that
-power once $X^{\mathrm{ext}}$ is controlled for}. If the edge of the weekend
-return vanishes when the extended-session return is added, the token did not
-produce information over the weekend: it relayed what the extended session had
-already priced.
+where $\mathrm{Close}_{i,t}$ is the Friday close at 16:00 and $t+1$ is the next
+trading day. The main hypothesis is that $X^{\mathrm{we}}$ predicts $y$ better
+than the base rate, \emph{and keeps that power once $X^{\mathrm{ext}}$ is
+controlled for}.
 
-Three rival explanations must be ruled out. The token may relay the extended
-session, as just described. It may follow Bitcoin, which also trades on
-weekends and has become correlated with equities. Or the gap may reflect a
-clientele effect rather than information. The literature below is organised
-around these explanations.
+Two rival explanations are examined. The first is that the token relays the
+extended session. If the edge of the weekend return vanishes when the
+extended-session return is added, the token added no information beyond the
+extended session. This reading has a limit. The gap is measured from the 16:00 close, so it
+contains the share's own move in the extended session, and a token return and a
+gap that share a price move fit each other mechanically~\cite{cha2026}. The share's
+own after-hours return, measured from hourly bars of the extended session,
+separates the two. If the token adds nothing once that return is known, it
+relayed the share. The second explanation is that the token follows
+Bitcoin, which also trades on weekends. The third is that the token only
+reflects the public information that other markets already show before the
+reopening, Bitcoin and the index futures once they trade again on Sunday evening.
 
-\subsection{Information when the market is closed}
+\subsection{Closed markets, the extended session and the reopening}
 
-The weekend has been studied as a special period for more than four decades.
-French~\cite{french1980} documented that returns from Friday close to Monday
-close were negative on average for the S\&P~500 between 1953 and 1977.
-French and Roll~\cite{frenchroll1986} showed that return variance per hour is
-far higher when the exchange is open than when it is closed, and attributed the
-difference mainly to private information revealed through trading. This is the
-starting point of the present question: if prices are formed by trading, a venue
-that trades during the weekend could form a price that the closed exchange
-cannot. It is also the prior against it: if little news arrives while the exchange
-is closed, there may be little for the token to price. Hong and Wang~\cite{hongwang2000} model how periodic closures shape
-returns and volatility around the open, which gives the reopening gap a
-theoretical role.
+French and Roll estimate that return variance per hour was about 70 times larger
+during a trading hour than during a weekend hour for NYSE and AMEX stocks, and
+attribute the difference mainly to private information that affects prices only
+when informed investors trade~\cite{frenchroll1986}. This motivates the question,
+since a venue that trades during the weekend could form a price that the closed
+exchange cannot. It is also the prior against it, since on that account little private
+information reaches prices while informed investors cannot trade on the exchange. Barardehi, Bogousslavsky and Muravyev link the
+weaker predictive power of past overnight returns to the fact that most trading
+occurs intraday~\cite{barardehi2026}.
 
-Overnight returns are not only information. Lou, Polk and Skouras~\cite{lou2019}
-show that overnight and intraday returns have different determinants, which they
-link to different investor clienteles. Berkman et al.~\cite{berkman2012} find
-that attention-grabbing stocks earn high overnight returns that reverse during
-the day, consistent with retail buying at the open. Both papers motivate the
-clientele explanation and a check of whether the gap reverses after the open,
-which is most relevant here for retail-heavy names such as Tesla, Coinbase and
-Robinhood. Finally, DellaVigna and Pollet~\cite{dellavigna2009} show that
-information released on Fridays is incorporated more slowly, which means
-Friday evening can contain news that is still being priced on Monday.
+The extended session needs separate treatment. Barclay and
+Hendershott~\cite{barclay2003} find that after-hours trading in Nasdaq stocks is
+thin and prices are noisy, although individual trades carry more information than
+trades during the day. For tokenized stocks and funds traded on FTX in 2021 and
+2022, Scharnowski~\cite{scharnowski2026} finds price differences to the
+underlying roughly 57\% wider in the after-hours session than in the regular
+session. A token traded between 16:00 and 20:00 on Friday competes with a live,
+if thin, market for the same share, hence the window $X^{\mathrm{ext}}$.
 
-\subsection{Price discovery outside regular hours and across venues}
+Two recent papers study perpetual futures while the cash market is closed. Seo et
+al.~\cite{seo2026} show that the marks of equity perpetuals combine anchoring to
+external feeds with reference to the venue's own and peer contracts, so that
+agreement between venues cannot by itself show price discovery, and they use the
+reopening of the cash market to break the ambiguity. Li and
+Yuan~\cite{liyuan2026} find that a 1\% weekend change in the local price maps into
+a 0.7 to 0.9\% change in the reference price once the external price returns. In
+their winter example, the oracle for Apple stock uses its own price only over the
+weekend, from Saturday 01:00 to Monday 01:00 UTC, which is Friday 20:00 to Sunday
+20:00 in New York, a window close to the pure weekend used here. Their outcome is a
+venue's reference price. Mine is the sign of the share's opening gap, with
+tokenized equities as the predictor.
 
-A second literature asks where prices are formed when a security trades in
-several places or at several times. Hasbrouck~\cite{hasbrouck1995} introduced
-information shares to measure each venue's contribution when venues trade
-simultaneously. That tool does not apply to the weekend, when only one venue
-trades, which is why this paper uses a predictive design instead.
-Cao, Ghysels and Hatheway~\cite{cao2000} show that even non-binding quotes before
-the Nasdaq open contain information about the opening price. Barclay and
-Hendershott~\cite{barclay2003} find that trading in the extended session is thin
-but that each trade is more informative than during the day, and Jiang,
-Likitapiwat and McInish~\cite{jiang2012} show that much of the reaction to
-earnings released outside regular hours happens in that session. Together these
-results are the reason for isolating $X^{\mathrm{ext}}$: a token traded between
-16:00 and 20:00 on Friday competes with a live market for the same share.
+\subsection{Bitcoin as a rival explanation}
 
-Other instruments already trade while the home market is closed. US-listed
-country ETFs follow the S\&P~500 when their home market is shut and overreact
-relative to their net asset value~\cite{levy2013}, a warning that an instrument
-trading during a closure may mostly load on the market factor. Cross-listed
-stocks also reflect exchange-rate moves~\cite{grammig2005}, the analogue of
-quoting a token in USDT rather than dollars. E-mini futures have their own
-overnight dynamics~\cite{boyarchenko2023}, and an overnight equity session
-opening on Sunday at 20:00 now competes before the Monday open~\cite{eaton2025}.
-Finally, Seo et al.~\cite{seo2026} show that the closed-period prices of equity
-perpetual futures mix anchoring to other venues with self-reference, so that
-agreement between venues does not prove price discovery; the reopening of the
-cash market is the cleaner test. This paper uses that test.
-
-\subsection{Weekend trading in crypto markets}
-
-Cryptocurrencies trade on weekends and offer the closest existing evidence on
-weekend signals. Their returns were initially driven by crypto-specific factors
-rather than by equity risk~\cite{liu2021}, but their correlation with equities
-rose sharply after 2020~\cite{iyer2022}. Mourey, Shahrour and
-\c{S}oiman~\cite{mourey2025} find that negative weekend cryptocurrency returns
-predict Monday equity declines, while positive returns do not, and that the
-effect strengthened after May 2022. Ebadollahyvahed and
-Umeorah~\cite{ebadollahyvahed2026} find that weekend crypto volatility predicts
-Monday variance in several markets, but only after a break in late 2023. For the
-present question, this literature defines the competing channel: a token may
-predict the gap simply because it moves with Bitcoin. The Bitcoin weekend return
-therefore enters the model as a control, and the three crypto-linked firms in
-the sample (Coinbase, Circle, Robinhood) are flagged in the data.
+A token may predict the gap simply because it moves with Bitcoin. Iyer~\cite{iyer2022}
+reports that crypto and equity markets became much more correlated from 2020, in
+daily data through November 2021 that exclude weekends. Mourey, Shahrour and
+\c{S}oiman~\cite{mourey2025} find that negative weekend returns of 16 of 20
+cryptocurrencies predict a lower Monday S\&P~500 return while positive returns do
+not. Ebadollahyvahed and Umeorah~\cite{ebadollahyvahed2026} build a weekend factor
+and a separate Friday factor for crypto volatility, and the Friday factor does
+not reproduce the weekend result. This is the logic of separating $X^{\mathrm{ext}}$ from
+$X^{\mathrm{we}}$. Specification D therefore adds the weekend returns of Bitcoin
+and of USDT, in which each token is quoted. For Coinbase, Circle and Robinhood,
+whose value moves with crypto prices, the Bitcoin return is also news about the
+firm.
 
 \subsection{Tokenized equities}
 
-Tokenized stocks are recent, and the evidence is from 2025 and 2026.
-Regulators describe the market as small and stress that some tokens give holders
-no shareholder rights~\cite{iosco2025}. An earlier generation, the FTX stock
-tokens of 2021--2022, already saw 27\% of their trades take place while the
-primary market was closed, with price gaps to the stock about 57\% wider outside regular
-hours~\cite{scharnowski2026}. Table~\ref{tab:tokens} summarises the studies
-closest to this paper.
+Table~\ref{tab:tokens} summarises the studies of tokenized equities closest to
+this paper, all from 2025 and 2026.
 
 \begin{table}[htbp]
 \footnotesize
 \caption{Studies of tokenized stocks during market closures.}
 \label{tab:tokens}
 \begin{center}
-\begin{tabular}{p{0.17\linewidth}p{0.24\linewidth}p{0.17\linewidth}p{0.28\linewidth}}
+\begin{tabular}{p{0.16\linewidth}p{0.22\linewidth}p{0.20\linewidth}p{0.26\linewidth}}
 \hline
 Study & Data & Closure window & Main finding \\
 \hline
-Cong et al.~\cite{cong2026} & 100 tokens (xStocks, Ondo), hourly on-chain and aggregator prices & Fri 16:00 to Mon 09:30, as one block & 1\% token return predicts $+0.28\%$ close-to-open; overnight reversal, weekend anticipation \\
-Dombrowski and Arshadi~\cite{dombrowski2026} & 21 Backed tokens, daily & Weekday and weekend & Weekday effect vanishes with a Coinbase control; weekend effect significant for 9 of 21 tokens \\
-Cha et al.~\cite{cha2026} & MSTRx and other xStocks, composite prices & Friday to Monday, as one block & Most of the fit is shared with Bitcoin and stale marks; the token explains 15.7\% of the remaining gap variation for MSTRx \\
-IMF~\cite{imf2026} & 5 liquid tokens, two issuers & Overnight & Estimated pass-through of the token's overnight move to the stock in the first five minutes: 87--99\% \\
-Lin~\cite{lin2026} & 61 xStocks pairs, daily & Weekends excluded & Token leads price discovery in none of the pairs tested \\
+Cong et al.~\cite{cong2026} (December 2025 version) & Top 100 tokens (xStocks, Ondo), hourly, September 2025 & Weekday nights (16:00 to 09:30) and weekends (Fri 16:00 to Mon 09:30), pooled & 1\% off-hours token return predicts $+0.90\%$ close-to-open. Weekend quintile spread not significant \\
+Dombrowski and Arshadi~\cite{dombrowski2026,dombrowski2026b} & 21 Backed tokens and 57 xStocks, daily & Weekends and holidays, Friday close to a daily snapshot & Weekend predictability significant for 9 of 21 tokens, not in the pooled regression. Pooled null for 57 xStocks \\
+Cha et al.~\cite{cha2026} & MSTRx, composite price updated about hourly & Previous 16:00 close to 09:25, weekdays and weekends pooled & Token explains 15.7\% of the gap variation left by Bitcoin, mark age and MSTR's premarket price \\
+IMF~\cite{imf2026} & 5 most liquid tokens (2 index, 3 stock), 5-minute & Overnight (8:00 PM to 3:59 AM in the chapter's volume figure) & Pass-through of the token's overnight return to the stock's first five minutes: 87 to 99\% \\
+Lin~\cite{lin2026} & 61 pairs (51 cointegrated), daily & Trading days only, weekend enters through the Friday-to-Monday return & Information shares: token leads in none of the 51 pairs, stock clearly in 11. Gonzalo-Granger: token leads in 4, stock in 21 \\
 \hline
 \end{tabular}
 \end{center}
 \end{table}
 
-The estimates range from almost no information to almost full transmission.
-Part of the disagreement is likely due to measurement: daily versus intraday
-prices, aggregated versus exchange prices, and closures of different lengths
-pooled together. None of these studies separates Friday's extended session from
-the weekend, and none ends the weekend window when futures trading resumes.
+The estimates range from almost no relation to almost full pass-through, but the
+studies do not measure the same thing. They differ in price frequency, in the
+closure window and in the outcome, and the Cong et al.\ coefficient pools weekday
+nights and weekends. The daily measure of Dombrowski and Arshadi misses the final
+13 hours before the open, including Sunday evening and Monday
+morning~\cite{dombrowski2026b}. Lin notes that his daily design cannot
+distinguish the relay of public news from off-hours discovery~\cite{lin2026}. To my knowledge, none of the studies in
+Table~\ref{tab:tokens} splits the closure into the extended session and the pure
+weekend and tests each part on the gap.
 
 \subsection{Evaluating directional predictions}
 
-Predicting a sign raises its own statistical issues. Pesaran and
-Timmermann~\cite{pesaran1992} give the standard test of whether directional
-forecasts beat chance given the frequencies of ups and downs, and Christoffersen
-and Diebold~\cite{christoffersen2006} show that signs can be predictable through
-volatility even when means are not. Because the ten tokens share the same
-weekends, observations within a date are dependent, and the effective sample is
-closer to the number of weekends than to the number of observations. Testing
-each token separately raises the multiple-testing problem, addressed here with a
-max-$T$ correction under permutation~\cite{westfall1993}; stepdown procedures are
-more powerful~\cite{romano2005}. With 66 weekends, trying many specifications
-and reporting the best is a real risk~\cite{white2000}, and multiple testing
-calls for stricter thresholds than conventional ones~\cite{harvey2016}. This
-motivates the pre-registered specification.
+Christoffersen and Diebold show that when volatility is predictable and the
+expected return is nonzero, the sign of the return is predictable even if the
+conditional mean is constant~\cite{christoffersen2006}. A sign edge is therefore
+evidence about direction, not about expected returns.
+Pesaran and Timmermann propose a distribution-free test of whether the share of
+correctly predicted signs exceeds the share expected when forecasts and outcomes
+are independent~\cite{pesaran1992}. It does not address ten tokens observed on the
+same dates, so the effective sample is closer to the number of weekends than to
+the number of token-weekend observations. Permutation tests take the correlation structure of the data into account without
+modelling it~\cite{harvey2016}, so I shuffle whole dates. In each
+shuffle I keep the highest sign agreement among the ten tokens, and the adjusted
+$p$-value of a token is the share of shuffles in which that highest agreement is at
+least as large as the token's own agreement. With few weekends, searching over
+specifications and reporting the best is a real risk~\cite{white2000}. I
+therefore report every specification and method that was run, adjust the
+$p$-values of the main windows for multiple testing, and run no reality check.
 
-\subsection{Contribution}
-
-Recent work shows that off-hours token prices carry information about the open,
-with estimates that range from almost none to almost all
-\cite{cong2026,dombrowski2026,cha2026,imf2026}. This paper asks where that
-information comes from. It separates the Friday extended session from the pure
-weekend, ends the weekend when futures trading resumes, and tests the direction
-of the gap with inference that respects the dependence between tokens within a
-weekend. It uses hourly trade prices from a centralized exchange, whereas the studies
-in Table~\ref{tab:tokens} rely mostly on on-chain, aggregated or daily prices.
+Section~\ref{sec:method} sets out the method used to answer the question.

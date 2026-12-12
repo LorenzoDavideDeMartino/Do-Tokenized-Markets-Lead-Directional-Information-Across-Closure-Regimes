@@ -1,0 +1,174 @@
+% results.tex -- Section 7 of the paper (Requirement 4.5). Tables are written by
+% code/5_figures.py into paper/tables/, figures into figures/. Numbers in the
+% text are read from resultats/ (file names in the comments).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Sign agreement by window}
+
+Table~\ref{tab:permutation} and Figure~\ref{fig:permutation} report the sign
+agreement of each window with the gap. The pure-weekend return agrees with the
+gap in 56.3\% of the 657 token-weekends, against 50.9\% on average under the
+null, with a permutation $p$-value of 0.032. The extended-session return agrees
+in 54.1\% ($p = 0.056$). Once the three main windows are adjusted for multiple
+testing, neither is significant at 5\% ($p = 0.064$ for both). Only the pooled
+window, Friday 16:00 to Sunday 20:00, is (63.7\%, adjusted $p = 0.0003$). Its
+edge comes mostly from the two hours after the futures reopen, since the
+Sunday-evening return alone agrees in 60.0\%. The agreement keeps rising until
+the open, to 65.8\% for the pre-market hours, when the share itself trades
+again. The evidence for the pure weekend on its own is therefore weak.
+
+The public information does at least as well as the tokens. The weekend return
+of Bitcoin agrees with the gap in 61.8\%, and the first two hours of the index
+futures on Sunday evening in 63.7\% (ES) and 63.8\% (NQ), all with $p \le
+0.002$. No single token is significant once the ten tokens are tested
+together. The best, NVDAx, agrees in 63.6\% with an adjusted $p$-value of 0.195
+(\texttt{per\_token.csv}).
+
+\begin{table}[htbp]
+\footnotesize
+\caption{Sign agreement with the gap, permutation across dates (10{,}000 draws,
+657 observations, 68 weekends). Agr.\ is the sign agreement, $H_0$ its mean
+under the null, and Holm the $p$-value adjusted over the three main windows.}
+\label{tab:permutation}
+\begin{center}
+\input{tables/tab_permutation}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_permutation}
+\caption{Sign agreement of each token window and public benchmark. The line
+starts at the mean agreement under the null and ends at the observed one.
+Windows are in time order from top to bottom.}
+\label{fig:permutation}
+\end{figure}
+
+\subsection{Extended session or pure weekend}
+
+Table~\ref{tab:specs} reports the nested specifications. None of A to D beats
+the majority class out of sample. In the walk-forward, adding the weekend return
+to the extended-session return changes the accuracy by $-0.3$ points, with a
+95\% interval from $-9.7$ to $+9.7$. The question of the paper, whether the
+weekend adds to the extended session, gets no answer that the data can
+distinguish from zero.
+
+Specification G answers a narrower question clearly. Alone, the
+extended-session return of the token has a standardised coefficient of 0.17.
+With the share's own after-hours return in the model, it falls to $-0.03$, while
+the coefficient of the pure-weekend return hardly moves, from 0.44 in C to 0.42
+(\texttt{identification.csv}). During the extended session, the token relays
+the price of the share. Only the weekend return carries something that the
+share's own price does not.
+
+\begin{table}[htbp]
+\footnotesize
+\caption{Model accuracy of the logistic specifications. The edge is over the
+majority class, scored on the same 330 walk-forward predictions (34 dates), with
+a 95\% interval from a bootstrap over dates. The 80/20 test part has 135
+observations on 14 dates and is descriptive.}
+\label{tab:specs}
+\begin{center}
+\input{tables/tab_specs}
+\end{center}
+\end{table}
+
+\subsection{Tokens and public information}
+
+Specification H uses only public information, Bitcoin and USDT over the
+weekend, the futures on Sunday evening and the share after hours. Its
+walk-forward accuracy is 59.4\%. Adding the three token windows (I) raises it to
+61.5\%, a gain of 2.1 points with an interval from 0.0 to 4.8. The tokens add at
+most a few points to what other markets already show before the reopening.
+These two specifications were added after the other results had been read, so
+this comparison is reported as a check, not as a test fixed in advance.
+
+\subsection{Common mood or token-specific information}
+
+Table~\ref{tab:rival} asks whether the information is the common mood of the
+weekend. When the mean over the ten tokens is taken out of the token returns
+and of the gaps, the token-specific part still agrees with the share-specific
+gap in 57.1\% of the cases ($p = 0.0006$), while the common part alone is not
+significant ($p = 0.13$). This result is not robust to the way the common part
+is removed. The first principal component of the weekend returns explains
+48.5\% of their variance and has a correlation of 0.74 with Bitcoin
+(\texttt{pca.csv}, \texttt{pca\_tests.csv}). When each token's own exposure to
+this component is removed, instead of the equal-weighted mean, the remaining
+part agrees with the share-specific gap in only 52.7\% ($p = 0.13$). Part of the
+token-specific agreement therefore reflects tokens that move more or less than
+the market rather than news about the firm. The gaps do not reverse during the
+reopening day. The open-to-close return goes against the gap on 49.9\% of the
+days, which does not suggest a move without information.
+
+\begin{table}[htbp]
+\footnotesize
+\caption{Tests of the rival explanations, permutation across dates.}
+\label{tab:rival}
+\begin{center}
+\input{tables/tab_rival}
+\end{center}
+\end{table}
+
+\subsection{Methods of the course}
+
+Table~\ref{tab:methods} and Figure~\ref{fig:edges} compare the methods on the
+eight predictors of specification I. The penalties do not change the picture.
+In the walk-forward, ridge reaches 63.0\% and LASSO 62.4\%, against 61.5\% for
+the unpenalised regression, and every interval of the difference contains zero
+(\texttt{methods.csv}). LASSO is more informative about the predictors. It keeps
+the share's after-hours return, the NQ futures, the Sunday-evening token return
+and Bitcoin in all 34 windows, the pure-weekend return in 74\% of them and the
+extended-session return in none (\texttt{lasso\_selection.csv}). This confirms
+specification G. The token's extended-session return carries nothing that the
+share's own price does not.
+
+The non-linear models do worse. The tree chosen by cross-validation has a single
+split, on Bitcoin, and does no better than the majority class. AdaBoost reaches
+56.7\%. The Gaussian process classifier reaches 61.2\%, as the logistic
+regression, but its probabilities are worse. Its Brier score is 0.241 against
+0.226 for the logistic regression and 0.251 for the majority class
+(\texttt{probabilities.csv}). With 68 weekends, flexibility mostly fits noise.
+Even the Brier score of the logistic regression is not significantly below that
+of the majority class, with a difference of $-0.026$ and an interval from
+$-0.061$ to $+0.015$.
+
+\begin{table}[htbp]
+\footnotesize
+\caption{Methods of the course on the eight predictors of specification I.
+Accuracy in percent and walk-forward probability scores (lower is better).}
+\label{tab:methods}
+\begin{center}
+\input{tables/tab_methods}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_edges}
+\caption{Walk-forward edge over the majority class, in points, with 95\%
+intervals from a bootstrap over the 34 dates. Every interval that crosses the
+dotted line is compatible with no edge.}
+\label{fig:edges}
+\end{figure}
+
+\subsection{An exploratory pattern: the size of the move}
+
+Figure~\ref{fig:size} splits the token-weekends into fifths by the size of the
+token's move. For the pure weekend, the agreement is 52.7, 50.8 and 49.2\% in
+the three smallest fifths, then 61.5 and 67.2\% in the two largest. The largest
+fifth spreads over 50 weekends, and without its five busiest weekends the
+agreement is still 65.3\%. This table was made after the trees had been read
+and only the largest fifth is significant ($p = 0.033$), so it is a description
+rather than evidence. It suggests that small weekend moves are noise and that
+only large ones carry direction, which a sign rule applied to all moves
+dilutes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_size}
+\caption{Sign agreement by fifth of the absolute size of the token's move
+(exploratory). The dotted line is the 50\% of a coin flip.}
+\label{fig:size}
+\end{figure}

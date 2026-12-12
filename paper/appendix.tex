@@ -1,0 +1,38 @@
+% appendix.tex -- Section 9 of the paper (Requirement 4.5 and section 5:
+% declaration of tools). TO BE CHECKED BY THE AUTHOR before submission: this
+% declaration must describe exactly how the tools were used.
+
+\section{Declaration of tools}
+\label{sec:tools}
+
+\paragraph{Generative AI}
+Claude (Anthropic), used through Claude Code, was used for the following tasks.
+\begin{itemize}
+\item \emph{Code.} It drafted the scripts of the repository
+(\texttt{code/*.py}, \texttt{run\_all.py}) and the notebook, at the author's
+request and under the author's decisions on the question, the data, the
+windows, the exclusions, the specifications and the methods. Each script
+states this in its header. The author reviewed, ran and checked every stage.
+\item \emph{Review.} It reviewed the analysis step by step and reported errors,
+which the author decided how to correct. The main one, missing cells counted as
+errors in the permutation test, was confirmed on synthetic data before it was
+corrected.
+\item \emph{Literature.} It helped locate passages in the source articles and
+checked every citation against the PDF of the article. Each cited passage is
+logged with its page in the repository's citation log.
+\item \emph{Writing.} It drafted parts of the text of this paper from the
+author's notes and results, and the author revised them.
+\end{itemize}
+All statistical results come from the code of the repository and can be
+regenerated with \texttt{python run\_all.py --analyse}.
+
+\paragraph{Other code}
+No code was copied from repositories, forums, textbooks or other students. The
+packages pandas, numpy, scipy, scikit-learn, matplotlib, requests and yfinance
+are used as published.
+
+\paragraph{Data}
+The data come from the public APIs of Bybit and Kraken and from Yahoo Finance
+through the unofficial \texttt{yfinance} package. They are included only to make
+the results reproducible for academic assessment and remain subject to the
+terms of use of their providers.

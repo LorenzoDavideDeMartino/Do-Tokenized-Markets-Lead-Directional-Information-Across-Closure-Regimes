@@ -35,3 +35,6 @@ feuille_de_route.md
 
 # Generated at each run
 run_log.txt
+
+# LaTeX output (the submitted copy is paper/paper.pdf)
+paper/main.pdf
