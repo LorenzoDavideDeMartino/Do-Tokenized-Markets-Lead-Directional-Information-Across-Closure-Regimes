@@ -14,6 +14,21 @@ nuvolos_upload.zip
 # Copyrighted source papers (PDF and extracted text)
 papers/
 
+# Trace of the literature review: verbatim extracts of copyrighted papers and
+# working notes. Kept locally, not published (review of 12 December 2026).
+paper/review/
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
 # Working notes for the author and Claude (not deliverables)
 CLAUDE.md
 feuille_de_route.md
