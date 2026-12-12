@@ -22,7 +22,7 @@ this file is in the git log (it was renamed from `preregistration.md`).
 - Ten tokenized equities traded on Bybit, hourly candles, 71 weekends from
   July 2025 to the weekend of 4 December 2026 (710 token-weekend observations).
 - **Split**: the logistic specifications are estimated on the oldest 80% of
-  weekends and evaluated on the most recent 20% (147 observations). This test
+  weekends and evaluated on the most recent 20% (135 observations on 14 dates). This test
   part is **not** a sealed holdout (see the status above). The main evidence is
   therefore the permutation test across all dates and the walk-forward
   evaluation (section 4).
@@ -96,6 +96,16 @@ Friday's extended session (Yahoo hourly bars with extended hours), and (G) is
 after-hours price. Yahoo reports no volume outside regular hours, and the last
 after-hours bar is often missing, so the window sometimes ends at 19:00.
 
+**Robustness, coded, added after the other results had been read**: (H) is the
+public information available before the reopening, `btc_we`, `usdt_we`,
+`es_sun`, `nq_sun` and `stock_ext`, and (I) is (H) plus the three token windows
+`X_ext`, `X_we` and `X_sun`. I − H measures what the tokens add to public
+information. It follows from the question (do tokens lead, or relay what other
+markets already show?), but it was added after an independent review of the
+results (12 December 2026), so it is reported as such. The permutation test is
+also run on `btc_we`, `es_sun`, `nq_sun` and `stock_ext`, as benchmarks for the
+token windows.
+
 **Methods of the course, coded** (`code/4_methods.py`, same protocol):
 
 - LASSO and ridge (Lecture 4): penalised logistic regressions on the eight
@@ -146,13 +156,19 @@ Two measures are used, and they are not interchangeable:
   observed value as one of the draws, so it is never exactly zero. With 10,000
   draws the smallest possible p-value is about 0.0001.
 - Walk-forward: train on all past weekends, predict the next one, move forward,
-  starting from the middle of the sample. It is run for the four specifications
-  (A) to (D) and written to `resultats/walk_forward.csv`.
+  starting from the middle of the sample (34 dates, 330 predictions). It is run
+  for every specification (A) to (I) and written to `resultats/walk_forward.csv`.
+- Multiple testing across windows: the p-values of the three main windows
+  (`X_ext`, `X_we`, `X_total`) are adjusted with Holm's sequential method, which
+  controls the family-wise error rate (column `p_holm_main` of
+  `resultats/permutation.csv`). The other windows are robustness or
+  descriptive and are not adjusted.
 - Directional accuracy leaves out missing cells and exact zeros (corrected on
   11 December 2026, commit `4c9e7eb`: missing cells were counted as errors,
   which made the permutation p-values too small).
 - Intervals: the edge of each specification over the majority class, and the
-  gains C − A (`X_we` added to `X_ext`) and D − C (controls added), get a 95%
+  gains C − A (`X_we` added to `X_ext`), D − C (controls added), E − D, G − F
+  and I − H (tokens added to public information), get a 95%
   interval from a bootstrap over dates (10,000 draws, whole dates resampled,
   forecasts kept fixed), for the 80/20 split and the walk-forward. Written to
   `resultats/intervals.csv`.
@@ -198,6 +214,8 @@ Two measures are used, and they are not interchangeable:
 | Controls `es_sun`, `nq_sun` in the main specification | Moved to a robustness specification (planned) | The main result stays on the two windows of the question. |
 | Windows as defined in section 2 | Corrected on 11 December 2026 | Every boundary was read one hour late (the candle stamped 20:00 closes at 21:00), so the pure weekend included the first hour of CME futures trading. The Sunday boundaries also moved by one hour on the three daylight-saving weekends. After the correction, specification (C) falls from 59.9% to 49.7% on the test part, below the majority class. |
 | Reliability ratio between Bybit and Kraken | Function written, not used | Kraken's hourly history is too short. |
+| Benchmark: the majority class only | Also a public-information benchmark (H) and the gain I − H | Added after the results had been read (review of 12 December 2026). The majority class is too weak a benchmark for the question of whether tokens lead. |
+| No correction across windows | Holm adjustment over the three main windows | Three main windows are tested. `X_we` goes from p = 0.032 to 0.064. |
 | Tokenized ETFs SPYx, QQQx, GLDx (Kraken) | Downloaded, not used | Role still to be decided. Kraken keeps a short history. |
 | Methods of the approved proposal | See section 3 (planned) and section 6 (ruled out) | Each method kept answers a question of the paper. |
 | Weekend against weekday overnight | Extended session against pure weekend | The comparison inside the closure is where the question is new. |

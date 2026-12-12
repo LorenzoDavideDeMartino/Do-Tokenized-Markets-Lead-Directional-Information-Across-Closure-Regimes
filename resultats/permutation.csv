@@ -1,7 +1,11 @@
-window,sign_agreement_%,mean_under_h0_%,p
-X_ext,54.1,50.1,0.0563
-X_we,56.3,50.9,0.0322
-X_sun,60.0,50.3,0.0002
-X_total,63.7,51.1,0.0001
-X_late,63.8,50.1,0.0001
-X_pre,65.8,50.2,0.0001
+window,role,sign_agreement_%,mean_under_h0_%,p,p_holm_main
+X_ext,main,54.1,50.1,0.0563,0.0644
+X_we,main,56.3,50.9,0.0322,0.0644
+X_total,main,63.7,51.1,0.0001,0.0003
+X_sun,robustness,60.0,50.3,0.0002,
+X_late,descriptive,63.8,50.1,0.0001,
+X_pre,descriptive,65.8,50.2,0.0001,
+btc_we,public information,61.8,50.7,0.002,
+es_sun,public information,63.7,50.7,0.0006,
+nq_sun,public information,63.8,50.8,0.0005,
+stock_ext,public information,57.2,49.8,0.0054,

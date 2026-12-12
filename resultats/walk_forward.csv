@@ -6,3 +6,5 @@ D. both + controls,330,54.2,51.5,2.7,52.3,0
 E. D + Sunday evening (robustness),330,61.5,51.5,10.0,52.3,0
 "F. stock_ext only (share after hours, robustness)",330,54.2,51.5,2.7,52.3,0
 G. C + stock_ext (robustness),330,56.1,51.5,4.5,52.3,0
+H. public information (robustness),330,59.4,51.5,7.9,52.3,0
+I. H + tokens (robustness),330,61.5,51.5,10.0,52.3,0

@@ -147,6 +147,13 @@ SPECS = {
     # to the share's extended-session price (decision D4)?
     "F. stock_ext only (share after hours, robustness)": ["stock_ext"],
     "G. C + stock_ext (robustness)": ["X_ext", "X_we", "stock_ext"],
+    # Robustness: the public information available before the reopening (Bitcoin,
+    # USDT, the futures on Sunday evening, the share after hours), then the same
+    # with the three token windows. I - H is what the tokens add to it. Added after
+    # the other results had been read (analysis plan, section 3).
+    "H. public information (robustness)": ["btc_we", "usdt_we", "es_sun", "nq_sun", "stock_ext"],
+    "I. H + tokens (robustness)": ["btc_we", "usdt_we", "es_sun", "nq_sun", "stock_ext",
+                                   "X_ext", "X_we", "X_sun"],
 }
 
 
@@ -271,7 +278,31 @@ PAIRS = [("A - majority", "A", "majority"), ("B - majority", "B", "majority"),
          ("E - majority", "E", "majority"),
          ("E - D (Sunday evening added)", "E", "D"),
          ("F - majority", "F", "majority"),
-         ("G - F (token added to the share after hours)", "G", "F")]
+         ("G - F (token added to the share after hours)", "G", "F"),
+         ("H - majority", "H", "majority"),
+         ("I - majority", "I", "majority"),
+         ("I - H (tokens added to public information)", "I", "H")]
+
+
+# The windows of the permutation test and their role. The p-values of the main
+# windows are adjusted for multiple testing (Holm). The public-information
+# variables are reported next to the token windows as benchmarks.
+PERMUTATION_ROLES = {"X_ext": "main", "X_we": "main", "X_total": "main",
+                     "X_sun": "robustness", "X_late": "descriptive", "X_pre": "descriptive",
+                     "btc_we": "public information", "es_sun": "public information",
+                     "nq_sun": "public information", "stock_ext": "public information"}
+
+
+def holm(p: pd.Series) -> pd.Series:
+    """Holm's sequential adjustment, which controls the family-wise error rate.
+
+    The smallest of m p-values is multiplied by m, the next by m - 1, and so on,
+    and an adjusted p-value is never smaller than the one before it.
+    """
+    order = p.sort_values().index
+    m = len(p)
+    adj = pd.Series(np.minimum(1.0, [(m - k) * p[i] for k, i in enumerate(order)]), index=order)
+    return adj.cummax().reindex(p.index)
 
 
 def rival_tests(panel: pd.DataFrame) -> pd.DataFrame:
@@ -339,16 +370,22 @@ def main() -> None:
     # X_late and X_pre come after the closure and are descriptive only: they show
     # how the information builds up until the open, they are not predictors.
     perm_rows = []
-    for col in ["X_ext", "X_we", "X_sun", "X_total", "X_late", "X_pre"]:
+    for col in PERMUTATION_ROLES:
         if col not in clean.columns or clean[col].isna().all():
             print(f"  {col:8s} SKIPPED: column missing or empty")
             continue
         obs, p, null = permutation_by_date(clean, col)
         print(f"  {col:8s} sign agreement {100*obs:.1f} %  |  mean under H0 {100*null.mean():.1f} %"
               f"  |  p = {p:.4f}")
-        perm_rows.append({"window": col, "sign_agreement_%": round(100 * obs, 1),
+        perm_rows.append({"window": col, "role": PERMUTATION_ROLES[col],
+                          "sign_agreement_%": round(100 * obs, 1),
                           "mean_under_h0_%": round(100 * float(null.mean()), 1), "p": round(p, 4)})
-    pd.DataFrame(perm_rows).to_csv(f"{RESULTS}/permutation.csv", index=False)
+    perm = pd.DataFrame(perm_rows)
+    main_rows = perm["role"] == "main"
+    perm.loc[main_rows, "p_holm_main"] = holm(perm.loc[main_rows, "p"]).round(4)
+    print("  Holm-adjusted p-values of the three main windows:",
+          dict(zip(perm.loc[main_rows, "window"], perm.loc[main_rows, "p_holm_main"])))
+    perm.to_csv(f"{RESULTS}/permutation.csv", index=False)
 
     print("\n" + "-" * 74)
     print("3. PER TOKEN: p-values corrected for multiple testing (maximum statistic)")
