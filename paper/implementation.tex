@@ -15,11 +15,10 @@ figure and table of this paper from the raw files in about six minutes on a
 laptop. Shared settings are in \texttt{code/config.py} and shared functions in
 \texttt{code/common.py}.
 
-The logistic regressions of Section~\ref{sec:method} are fitted by Newton's
-method, so that every step can be inspected. The predictors are standardised with the mean and the standard
-deviation of the training data only, and a very small ridge penalty
-($10^{-3}$) keeps the Newton steps stable. The penalised regressions, the trees,
-the Gaussian process and the principal components use scikit-learn. All their
+Every model uses scikit-learn, as in the course. The predictors are
+standardised with the mean and the standard deviation of the training data
+only. The logistic regressions of Section~\ref{sec:method} have an almost
+negligible penalty ($C = 1000$), which only keeps the fit stable. All the other
 settings are chosen by five-fold cross-validation on the training weekends only,
 with folds made of whole dates (\texttt{GroupKFold}), so that the ten tokens of a
 weekend never sit on both sides of a split. The penalised regressions are tuned

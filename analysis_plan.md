@@ -207,9 +207,6 @@ Two measures are used, and they are not interchangeable:
 - **No Gaussian mixture model (Lecture 12).** Splitting about seventy weekends
   into regimes leaves around 25 weekends per group, so the accuracy within a
   group is known only to within about 10 points, more than the effect studied.
-- **No median capture ratio.** A median of ratios is unstable when the
-  denominator approaches zero. An aggregate ratio and a slope without intercept
-  are reported instead.
 
 ## 7. Planned versus done
 
@@ -218,13 +215,12 @@ Two measures are used, and they are not interchangeable:
 | 65 weekends | 71 weekends, data to 11 December 2026 | Data updated during the project. |
 | Sealed holdout, run once | No sealed holdout, every weekend analysed | Decision of the author. The 20% test part had already been seen. |
 | A success criterion based on the edge of (B) | Dropped | (B) alone does not beat the majority class, so a criterion expressed as a share of its edge has no meaning. |
-| Exclusion of windows with fewer than 20 trades | Removed | The hourly candles carry no trade count, so the rule could never apply. Windows with fewer than 3 active candles (`MIN_ACTIVE_BARS`) are dropped instead. None is, since the least active window has 7. |
+| Exclusion of windows with fewer than 20 trades | Removed | The hourly candles carry no trade count, so the rule could never apply. Windows with fewer than 3 active candles (`MIN_ACTIVE_HOURS`) are dropped instead. None is, since the least active window has 7. |
 | Exclusion of the first 10 sessions after a token's listing | Coded on 11 December 2026 (`MIN_SESSIONS_LISTED`) | Applied as planned. 12 observations. The permutation p-value of `X_we` moves from 0.0285 to 0.0322. |
 | Controls `es_sun`, `nq_sun` in the main specification | Moved to a robustness specification (planned) | The main result stays on the two windows of the question. |
 | Windows as defined in section 2 | Corrected on 11 December 2026 | Every boundary was read one hour late (the candle stamped 20:00 closes at 21:00), so the pure weekend included the first hour of CME futures trading. The Sunday boundaries also moved by one hour on the three daylight-saving weekends. After the correction, specification (C) falls from 59.9% to 49.7% on the test part, below the majority class. |
-| Reliability ratio between Bybit and Kraken | Function written, not used | Kraken's hourly history is too short. |
 | Benchmark: the majority class only | Also a public-information benchmark (H) and the gain I − H | Added after the results had been read (review of 12 December 2026). The majority class is too weak a benchmark for the question of whether tokens lead. |
 | No correction across windows | Holm adjustment over the three main windows | Three main windows are tested. `X_we` goes from p = 0.032 to 0.064. |
-| Tokenized ETFs SPYx, QQQx, GLDx (Kraken) | Downloaded, not used | Role still to be decided. Kraken keeps a short history. |
+| Second venue (Kraken) and tokenized ETFs SPYx, QQQx, GLDx | Left out, no longer downloaded (12 December 2026) | The Kraken API keeps at most 720 hourly candles, too few weekends for inference. |
 | Methods of the approved proposal | See section 3 (planned) and section 6 (ruled out) | Each method kept answers a question of the paper. |
 | Weekend against weekday overnight | Extended session against pure weekend | The comparison inside the closure is where the question is new. |

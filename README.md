@@ -35,7 +35,7 @@ information (Bitcoin, index futures on Sunday evening, the share after hours).
 
 ## Installation
 
-Python 3.10 or later.
+Python 3.10 or later (the results were produced with Python 3.11 and scikit-learn 1.9).
 
 ```
 pip install -r requirements.txt
@@ -49,84 +49,66 @@ the analysis runs without internet access.
 From the repository root:
 
 ```
-python run_all.py --analyse    # rebuild the panel and the analysis from the stored data
-python run_all.py              # download fresh data first, then run the analysis
-python run_all.py --full       # also download Bybit tick data
+python run_all.py --analyse    # rebuild the panel, the results, the figures and the tables (about six minutes)
+python run_all.py              # download the data again first (adds the weeks after 11 December 2026)
 ```
 
-On Windows, `run.bat` does the same with a double-click.
-
-Each stage can also be run on its own, in this order:
+Each stage is a separate script that reads what the previous one wrote, and can
+be run on its own, in this order:
 
 | Stage | Command | Reads | Writes |
 |---|---|---|---|
-| 1. Collection | `python code/1_collecte.py all` | internet | `data/brut/` |
+| 1. Download | `python code/1_collecte.py` | internet | `data/brut/` |
 | 2. Panel | `python code/2_panel.py` | `data/brut/` | `resultats/panel.csv` |
-| 3. Analysis | `python code/3_analyse.py` | `resultats/panel.csv` | `resultats/identification.csv`, `resultats/per_token.csv`, `resultats/walk_forward.csv`, `resultats/intervals.csv`, `resultats/permutation.csv`, `resultats/rival_tests.csv` |
-| 4. Methods | `python code/4_methods.py` | `resultats/panel.csv` | `resultats/methods.csv`, `resultats/lasso_selection.csv`, `resultats/tree_adaboost.csv`, `resultats/tree_rules.txt`, `resultats/by_size.csv`, `resultats/probabilities.csv`, `resultats/pca.csv`, `resultats/pca_loadings.csv`, `resultats/pca_tests.csv` |
+| 3. Tests of the paper | `python code/3_analyse.py` | `resultats/panel.csv` | `permutation.csv`, `per_token.csv`, `identification.csv`, `walk_forward.csv`, `intervals.csv`, `rival_tests.csv` |
+| 4. Methods of the course | `python code/4_methods.py` | `resultats/panel.csv` | `methods.csv`, `probabilities.csv`, `lasso_selection.csv`, `tree_adaboost.csv`, `tree_rules.txt`, `by_size.csv`, `pca.csv`, `pca_loadings.csv`, `pca_tests.csv` |
 | 5. Figures and tables | `python code/5_figures.py` | `resultats/` | `figures/*.pdf`, `paper/tables/*.tex` |
 
-Stage 1 also has the modes `discover`, `klines`, `refs`, `ticks` and `daily`
-(see the docstring of `code/1_collecte.py`).
+**Every transformation of the data, from the raw files to each result, is
+described step by step in [`PIPELINE.md`](PIPELINE.md).**
 
 The notebook [`notebooks/data_overview.ipynb`](notebooks/data_overview.ipynb)
-presents the data: what each file contains, where it comes from, and whether the
-tokens actually trade while the exchange is closed.
+shows the raw data: what each file contains, where it comes from, and whether
+the tokens actually trade while the exchange is closed.
 
-### Run time
-
-The first line was measured. The other two are estimates, since they depend
-mostly on download speed.
-
-| Mode | Time |
-|---|---|
-| `--analyse` | about five minutes |
-| standard | about 20 minutes, mostly downloads |
-| `--full` | 1 to 3 hours the first time, because of the tick archive |
-
-Every run appends its full output to `run_log.txt`. If a stage fails, the
-following stages are not run and the log says which stage failed.
-
-### Reproducibility
-
-The permutation tests use a fixed seed (`SEED` in `code/config.py`). Running
-`python run_all.py --analyse` on the stored data reproduces the tables in
-`resultats/` exactly. Downloading fresh data adds the most recent weekends, so
-the numbers will then differ.
+Every run writes its output to `run_log.txt`. If a stage fails, the run stops
+there. All random draws use the seed in `code/config.py`, so
+`python run_all.py --analyse` reproduces `resultats/`, `figures/` and
+`paper/tables/` exactly. Downloading the data again adds the most recent
+weekends, so the numbers then change.
 
 ## Repository structure
 
 ```
 code/
-  config.py          shared settings: paths, tokens, window boundaries, seed
-  common.py          functions shared by stages 3 and 4 (sample, logistic, permutation, bootstrap)
-  1_collecte.py      stage 1: download from Bybit, Kraken and Yahoo Finance
+  config.py          settings shared by every stage: folders, tokens, window hours, exclusion rules, seed
+  common.py          functions shared by stages 3 and 4: the sample, the logistic regression,
+                     the out-of-sample splits, the permutation test and the bootstrap
+  1_collecte.py      stage 1: download from Bybit and Yahoo Finance
   2_panel.py         stage 2: one row per token and weekend
-  3_analyse.py       stage 3: identification test and inference
+  3_analyse.py       stage 3: the tests of the paper
   4_methods.py       stage 4: methods of the course (LASSO, ridge, tree, AdaBoost, GPC, PCA)
   5_figures.py       stage 5: the figures and tables of the paper
 notebooks/
   data_overview.ipynb
-data/
-  brut/              raw downloaded files, never edited by hand
-  traite/            minute bars rebuilt from tick data (filled by --full)
+data/brut/           raw downloaded files, never edited by hand
 resultats/           tables written by stages 2 to 4
-figures/             figures for the paper, written by stage 5
-paper/               the paper: main.tex and one file per section, tables/ (written by
-                     stage 5), references.bib and paper.pdf
-analysis_plan.md     analysis plan: what was planned, what is done, and why
-run_all.py, run.bat  run every stage in order
+figures/             figures written by stage 5
+paper/               the paper: main.tex, one file per section, tables/ (written by stage 5),
+                     references.bib and paper.pdf
+PIPELINE.md          every transformation of the data, step by step
+analysis_plan.md     what was planned, what was done, and why
+run_all.py           runs every stage in order
 ```
 
 ## Data sources
 
 | Files | Source | Content |
 |---|---|---|
-| `bybit_*` | Bybit public API and public data archive | hourly candles of the 10 tokenized equities |
-| `kraken_*` | Kraken public API | the same tokens on a second venue, plus PAXG, XAUT and USDT. The API returns at most 720 candles, so these series are short. |
-| `ref_*` | Yahoo Finance, through `yfinance` | daily prices of the underlying shares, SPY, QQQ and GLD |
+| `bybit_*` | Bybit public API | hourly candles of the 10 tokenized equities |
+| `ref_*` | Yahoo Finance, through `yfinance` | daily prices of the underlying shares |
 | `ext_*` | Yahoo Finance, through `yfinance` | hourly prices of the underlying shares with the extended session (`prepost=True`), for `stock_ext` |
-| `ctrl_*` | Yahoo Finance, through `yfinance` | hourly ES and NQ futures, Bitcoin, gold futures and USDT |
+| `ctrl_*` | Yahoo Finance, through `yfinance` | hourly ES and NQ futures, Bitcoin and USDT |
 | `events.csv` | Yahoo Finance, through `yfinance` | earnings and ex-dividend dates |
 
 ### Data licence and terms of use
@@ -134,8 +116,7 @@ run_all.py, run.bat  run every stage in order
 All data come from free, public endpoints that require no account. They are
 included in this repository only so that the results can be reproduced for
 academic assessment. They remain the property of their providers and are subject
-to their terms of use: [Bybit](https://www.bybit.com/en/terms-service/),
-[Kraken](https://www.kraken.com/legal) and
+to their terms of use: [Bybit](https://www.bybit.com/en/terms-service/) and
 [Yahoo](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html). They must
 not be redistributed for commercial use. `yfinance` is an unofficial tool that
 is not affiliated with Yahoo.
