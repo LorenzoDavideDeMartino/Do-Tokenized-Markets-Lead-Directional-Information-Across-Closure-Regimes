@@ -27,7 +27,6 @@ resultats/tree_rules.txt and resultats/by_size.csv.
 
 from __future__ import annotations
 
-import importlib.util
 import os
 import warnings
 
@@ -41,13 +40,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, export_text
 
+import common
 from config import RESULTS, SEED
 
-# 3_analyse.py starts with a digit, so it is loaded by path.
-_spec = importlib.util.spec_from_file_location(
-    "analyse", os.path.join(os.path.dirname(os.path.abspath(__file__)), "3_analyse.py"))
-analyse = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(analyse)
 
 # Every variable of specification E, plus the share's own after-hours move.
 CANDIDATES = ["X_ext", "X_we", "btc_we", "usdt_we", "X_sun", "es_sun", "nq_sun", "stock_ext"]
@@ -85,7 +80,7 @@ class Unpenalised:
     """The logistic regression of 3_analyse.py, wrapped like a scikit-learn model."""
 
     def fit(self, X, y):
-        self.model = analyse.Logistic().fit(np.asarray(X, float), np.asarray(y))
+        self.model = common.Logistic().fit(np.asarray(X, float), np.asarray(y))
         return self
 
     def predict(self, X):
@@ -113,7 +108,7 @@ def by_size(panel: pd.DataFrame) -> pd.DataFrame:
         d = panel[(panel[col] != 0) & panel[col].notna()].copy()
         d["fifth"] = pd.qcut(d[col].abs(), 5, labels=[1, 2, 3, 4, 5])
         for q, g in d.groupby("fifth", observed=True):
-            obs, p, _ = analyse.permutation_by_date(g, col)
+            obs, p, _ = common.permutation_by_date(g, col)
             rows.append({"window": col, "fifth_of_size": int(q), "n": len(g),
                          "median_abs_move_%": round(100 * float(g[col].abs().median()), 2),
                          "sign_agreement_%": round(100 * obs, 1), "p": round(p, 4)})
@@ -128,7 +123,7 @@ def run(panel: pd.DataFrame, walk: bool) -> tuple[pd.DataFrame, list]:
     if walk:
         folds = [(dates[:i], [dates[i]]) for i in range(max(20, len(dates) // 2), len(dates))]
     else:
-        cut = int(len(dates) * analyse.TRAIN_FRACTION)
+        cut = int(len(dates) * common.TRAIN_FRACTION)
         folds = [(dates[:cut], dates[cut:])]
     parts, lasso_fits = [], []
     for train_dates, test_dates in folds:
@@ -150,7 +145,7 @@ def main() -> None:
     if not os.path.exists(path):
         print(f"{path} not found. Run code/2_panel.py first.")
         return
-    clean = analyse.clean_sample(pd.read_csv(path), verbose=False)
+    clean = common.clean_sample(pd.read_csv(path), verbose=False)
     print("=" * 74)
     print(f"4_methods: {len(clean)} observations, {clean['friday'].nunique()} weekends, "
           f"{len(CANDIDATES)} candidate variables")
@@ -168,7 +163,7 @@ def main() -> None:
                 rows.append({"evaluation": name, "comparison": f"{m} accuracy",
                              "points": round(100 * float((pred[m] == pred["y"]).mean()), 1),
                              "n_predictions": len(pred), "n_dates": pred["friday"].nunique()})
-            t = analyse.bootstrap_by_date(pred, pairs)
+            t = common.bootstrap_by_date(pred, pairs)
             rows += [{"evaluation": name, "comparison": r["difference"], **r.drop("difference").to_dict()}
                      for _, r in t.iterrows()]
             if walk:
@@ -180,7 +175,7 @@ def main() -> None:
     # Ridge coefficients on the 80/20 training part, for comparison with LASSO.
     d = clean.dropna(subset=CANDIDATES + ["gap"])
     dates = sorted(d["friday"].unique())
-    tr = d[d["friday"] < dates[int(len(dates) * analyse.TRAIN_FRACTION)]]
+    tr = d[d["friday"] < dates[int(len(dates) * common.TRAIN_FRACTION)]]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", ConvergenceWarning)
         warnings.simplefilter("ignore", FutureWarning)     # scikit-learn 1.10 attribute change
