@@ -136,7 +136,9 @@ token windows.
   share-specific gap in only 52.7% of the cases (p = 0.13).
 
 After these two additions the analysis is frozen: no new specification or
-method is added.
+method is added. The data are frozen too, as downloaded on 11 December 2026
+(last weekend used: Friday 4 December). Downloading again on 12 December added
+no usable weekend and left every result of stage 3 unchanged.
 
 ## 4. Inference
 
