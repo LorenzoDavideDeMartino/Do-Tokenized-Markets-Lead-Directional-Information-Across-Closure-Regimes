@@ -47,24 +47,18 @@ mechanical. The target is the sign of the gap and
 not its size, since sign dynamics do not require predictable mean
 returns~\cite{christoffersen2006}.
 
-Nested logistic regressions compare the weekend return alone, the
-extended-session return alone, both together, and both with Bitcoin and USDT
-returns as controls. If the weekend return loses its edge once the
-extended-session return enters, the token added nothing beyond the extended
-session. Two further comparisons ask whether the token adds anything to the
+Nested logistic regressions ask whether the weekend return keeps an edge once
+the extended-session return enters, and whether the token adds anything to the
 share's own after-hours price and to the public information available before
-the reopening, Bitcoin and the index futures on Sunday evening. Because the ten
+the reopening. Because the ten
 tokens share the same weekends, significance comes from a permutation test that
 shuffles whole dates, and out-of-sample accuracy comes from a walk-forward
-evaluation against the majority class learned on the past. The methods of the
-course, penalised regressions, trees, a Gaussian process classifier and
-principal components, each answer one part of the question.
+evaluation against the majority class learned on the past.
 
-What differs from earlier work is the question and the design. The closest
-studies pool the closure into one window, use daily prices, or concern perpetual
-futures. I know of no study of tokenized equities that tests whether the pure
-weekend return predicts the sign of the gap beyond Friday's extended-session
-return, with inference by date.
+The closest studies pool the closure into one window or use daily prices. I
+know of no study of tokenized equities that tests whether the pure weekend
+return predicts the sign of the gap beyond Friday's extended-session return,
+with inference by date.
 
 The answer is mostly negative. During the extended session the token relays
 the share, and its return adds nothing once the share's own after-hours return
@@ -73,11 +67,5 @@ the token-weekends, with a permutation $p$-value of 0.032 that rises to 0.064
 after an adjustment for the three main windows. Out of sample, no specification
 based on the tokens alone beats the majority class, and the tokens add at most
 two points of accuracy to the public information available before the
-reopening. The methods of the course do not change this conclusion. A large
-weekend move agrees with the gap more often than a small one, but this pattern
-was found after the fact and is only a description.
-
-Section~\ref{sec:question} reviews the literature, Section~\ref{sec:method}
-presents the method, Section~\ref{sec:data} the data,
-Section~\ref{sec:implementation} the implementation and
-Section~\ref{sec:results} the results. Section~\ref{sec:conclusion} concludes.
+reopening. Penalised regressions, trees, a Gaussian process classifier and
+principal components do not change this conclusion.

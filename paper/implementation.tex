@@ -3,9 +3,8 @@
 \section{Implementation}
 \label{sec:implementation}
 
-The code is written in Python 3.11 with pandas 3.0, numpy 2.4 and scipy 1.17,
-scikit-learn 1.9 for the methods of Section~\ref{sec:methods-course} and
-matplotlib for the figures. It is organised in five stages that each read what the
+The code is written in Python 3.11 with pandas, numpy, scikit-learn 1.9 and
+matplotlib. It is organised in five stages that each read what the
 previous stage saved. \texttt{1\_collecte.py} downloads the data,
 \texttt{2\_panel.py} builds one row per token and weekend,
 \texttt{3\_analyse.py} runs the permutation tests, the logistic regressions and
@@ -13,14 +12,11 @@ the rival tests, \texttt{4\_methods.py} the methods of the course, and
 \texttt{5\_figures.py} writes the figures and tables of this paper. One command,
 \texttt{python run\_all.py --analyse}, rebuilds the panel and every result,
 figure and table of this paper from the raw files in about six minutes on a
-laptop, and writes a log of each run. The settings shared by all stages
-(paths, tokens, window boundaries, exclusion thresholds and the random seed)
-are in \texttt{code/config.py}, and the functions used by more than one stage
-are in \texttt{code/common.py}.
+laptop. Shared settings are in \texttt{code/config.py} and shared functions in
+\texttt{code/common.py}.
 
 The logistic regressions of Section~\ref{sec:method} are fitted by Newton's
-method, written out in about forty lines, so that every step can be
-inspected. The predictors are standardised with the mean and the standard
+method, so that every step can be inspected. The predictors are standardised with the mean and the standard
 deviation of the training data only, and a very small ridge penalty
 ($10^{-3}$) keeps the Newton steps stable. The penalised regressions, the trees,
 the Gaussian process and the principal components use scikit-learn. All their
@@ -28,19 +24,11 @@ settings are chosen by five-fold cross-validation on the training weekends only,
 with folds made of whole dates (\texttt{GroupKFold}), so that the ten tokens of a
 weekend never sit on both sides of a split. The penalised regressions are tuned
 on the log-loss and the trees on the Brier score, because a pure leaf gives a
-probability of zero or one and an infinite log-loss. The AdaBoost grid has four
-settings rather than twelve to keep the run short. With the full grid of
-twelve, the walk-forward accuracy is 56.4\% instead of 56.7\%.
+probability of zero or one and an infinite log-loss.
 
-Every random draw uses the seed 20261220, and each test creates its own
-generator from it, so a result does not depend on the order in which the tests
-run. The permutation and bootstrap procedures use 10{,}000 draws. The
+Every random draw uses the seed 20261220. The permutation and bootstrap procedures use 10{,}000 draws. The
 permutation test was checked on 40 synthetic panels of 66 dates and ten tokens
 with no signal. It rejected at the 5\% level in 3 of the 40 panels, close to
 the 2 expected. An earlier version that counted missing
 cells as errors rejected in 36 of 40, which is how the error was found and
-corrected.
-
-The data and the code are in a public GitHub repository, with a README that
-gives the order of the stages, their running time and the terms of use of the
-data. Every figure and table of this paper is produced by \texttt{5\_figures.py}.
+corrected. The data and the code are in a public GitHub repository.

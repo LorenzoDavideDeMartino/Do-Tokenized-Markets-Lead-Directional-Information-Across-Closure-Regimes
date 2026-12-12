@@ -11,10 +11,7 @@ return over that window has the same sign as the gap. Nothing is estimated, so
 the measure cannot overfit, and it asks whether the direction of the token
 carries information. The \emph{model accuracy} is the share of correctly
 predicted signs of a logistic regression learned on past weekends. It asks
-whether a model fitted on the past forecasts better than a simple rule. The two
-can disagree. A logistic regression also learns that gaps are positive slightly
-more often than not, and with a weak predictor it predicts a rise unless the
-token falls clearly.
+whether a model fitted on the past forecasts better than a simple rule.
 
 \subsection{Inference by date}
 \label{sec:inference}
@@ -37,42 +34,17 @@ least that token's own agreement (the maximum statistic).
 
 \subsection{Nested specifications}
 
-The identification rests on nested logistic regressions of the sign of the gap,
-listed in Table~\ref{tab:specs}. If the weekend return keeps an edge once the
-extended-session return enters (C against A), the weekend adds information.
-Specification G adds the share's own after-hours return to both windows. It
-tests whether the token adds anything to the price of the share itself during
-the extended session. Specifications H and I compare the tokens with the public
-information available before the reopening: the weekend returns of Bitcoin and
-USDT, the first two hours of the index futures on Sunday evening and the share's
-after-hours return. Specification I adds the three token windows to H, so I
-minus H measures what the tokens add to public information. Specifications H
-and I were added after the other results had been read. They follow from the
-question, but they are reported as such.
-
-\begin{table}[htbp]
-\footnotesize
-\caption{Specifications of the logistic regression. A to D are the main
-identification, E to I are robustness checks.}
-\label{tab:specs}
-\begin{center}
-\begin{tabular}{lp{0.72\linewidth}}
-\toprule
-Spec. & Predictors \\
-\midrule
-A & $\Xext$ \\
-B & $\Xwe$ \\
-C & $\Xext$, $\Xwe$ \\
-D & C, \texttt{btc\_we}, \texttt{usdt\_we} \\
-E & D, $\Xsun$, \texttt{es\_sun}, \texttt{nq\_sun} \\
-F & \texttt{stock\_ext} \\
-G & C, \texttt{stock\_ext} \\
-H & \texttt{btc\_we}, \texttt{usdt\_we}, \texttt{es\_sun}, \texttt{nq\_sun}, \texttt{stock\_ext} (public information) \\
-I & H, $\Xext$, $\Xwe$, $\Xsun$ (public information and tokens) \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
+The identification rests on nested logistic regressions of the sign of the
+gap. A uses $\Xext$, B uses $\Xwe$ and C both. D adds the weekend returns of
+Bitcoin and USDT, and E adds the Sunday-evening returns of the token and of the
+ES and NQ futures. If the weekend return keeps an edge once the
+extended-session return enters (C against A), the weekend adds information. F
+uses the share's own after-hours return alone and G adds it to C, which asks
+whether the token adds anything to the share's own price. H uses only the public
+information available before the reopening (Bitcoin, USDT, the futures and the
+share after hours), and I adds the three token windows to H, so I minus H
+measures what the tokens add to it. H and I were added after the other results
+had been read and are reported as such.
 
 \subsection{Out-of-sample evaluation}
 
@@ -91,45 +63,30 @@ read as a description.
 The uncertainty of an accuracy difference between two forecasts is measured by
 a bootstrap that draws whole dates with replacement, 10{,}000 times, keeping
 the forecasts fixed. The interval describes the uncertainty of the evaluation,
-not of the fitted model. The test of Pesaran and Timmermann~\cite{pesaran1992}
-is not used, because it assumes independent observations.
+not of the fitted model.
 
 \subsection{Methods of the course}
 \label{sec:methods-course}
 
 Each method answers one question, under the protocol above, on the eight
-predictors of specification I.
-
-\begin{itemize}
-\item \emph{LASSO and ridge} (penalised logistic regression). Which predictors
-survive a penalty chosen by cross-validation, and does the penalty forecast
-better than the unpenalised regression? The share of walk-forward windows in
-which LASSO keeps each predictor measures its stability.
-\item \emph{A shallow decision tree and AdaBoost on stumps.} Is the relation
-non-linear, for instance present only for large moves? A table of sign
-agreement by fifth of the size of the token's move asks the same question
-directly. It was added after the trees had been read and is exploratory.
-\item \emph{Gaussian process classification} with a radial basis kernel. Does a
-flexible boundary with calibrated probabilities do better than the logistic
-regression? Since its purpose is the probabilities, it is judged on the Brier
-score and the log-loss as well as on accuracy.
-\item \emph{Principal component analysis} of the weekend returns of the ten
-tokens, one row per date. How much of the weekend move is common to all
-tokens, what does the first component follow, and does the part of each
-token's move that the first component leaves out still agree with the part of
-its share's gap that is not common to all shares?
-\end{itemize}
-
-The proposal also planned a Gaussian mixture model to group weekends into
-regimes. With 68 weekends, a regime of 25 weekends leaves an accuracy with a
-margin of about ten points, too wide to tell regimes apart, so it was dropped.
+predictors of specification I. LASSO and ridge ask which predictors survive a
+penalty chosen by cross-validation, and the share of walk-forward windows in
+which LASSO keeps a predictor measures its stability. A shallow tree and
+AdaBoost on stumps ask whether the relation is non-linear. A table of sign
+agreement by fifth of the size of the move asks it directly, but it was added
+after the trees had been read and is exploratory. Gaussian process
+classification with a radial basis kernel is judged on its probabilities, with
+the Brier score and the log-loss. A principal component analysis of the weekend
+returns of the ten tokens, one row per date, separates the common move from the
+part specific to each token. The Gaussian mixture model of the proposal was
+dropped, since a regime of about 25 weekends leaves an accuracy margin of about
+ten points.
 
 \subsection{Rival explanations}
 
-Two rival explanations are tested. In the first, the token only reflects the
-common mood of the weekend. Each weekend, the mean over the ten tokens is taken
-out of the token returns and of the gaps, and the token-specific part is
-compared with the share-specific part of the gap by permutation across dates.
-In the second, the gap is a move without information that reverses during the
-reopening day. The share of reopening days on which the return from the open to
-the close goes against the gap is then reported.
+If the token only reflects the common mood of the weekend, its specific part
+should not agree with the specific part of the gap. Each weekend, the mean over
+the ten tokens is taken out of the token returns and of the gaps, and the two
+specific parts are compared by permutation across dates. If the gap is a move
+without information, it should reverse during the reopening day, which the
+share of days with an open-to-close return against the gap measures.

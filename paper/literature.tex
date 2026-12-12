@@ -33,9 +33,7 @@ than the base rate, \emph{and keeps that power once $X^{\mathrm{ext}}$ is
 controlled for}.
 
 Three rival explanations are examined. The first is that the token relays the
-extended session. If the edge of the weekend return vanishes when the
-extended-session return is added, the token added no information beyond the
-extended session. This reading has a limit. The gap is measured from the 16:00 close, so it
+extended session. The gap is measured from the 16:00 close, so it
 contains the share's own move in the extended session, and a token return and a
 gap that share a price move fit each other mechanically~\cite{cha2026}. The share's
 own after-hours return, measured from hourly bars of the extended session,
@@ -53,40 +51,25 @@ attribute the difference mainly to private information that affects prices only
 when informed investors trade~\cite{frenchroll1986}. This motivates the question,
 since a venue that trades during the weekend could form a price that the closed
 exchange cannot. It is also the prior against it, since on that account little private
-information reaches prices while informed investors cannot trade on the exchange. Barardehi, Bogousslavsky and Muravyev link the
-weaker predictive power of past overnight returns to the fact that most trading
-occurs intraday~\cite{barardehi2026}.
+information reaches prices while informed investors cannot trade on the exchange.
 
 The extended session needs separate treatment. Barclay and
 Hendershott~\cite{barclay2003} find that after-hours trading in Nasdaq stocks is
 thin and prices are noisy, although individual trades carry more information than
-trades during the day. For tokenized stocks and funds traded on FTX in 2021 and
-2022, Scharnowski~\cite{scharnowski2026} finds price differences to the
-underlying roughly 57\% wider in the after-hours session than in the regular
-session. A token traded between 16:00 and 20:00 on Friday competes with a live,
+trades during the day. A token traded between 16:00 and 20:00 on Friday competes with a live,
 if thin, market for the same share, hence the window $X^{\mathrm{ext}}$.
 
-Two recent papers study perpetual futures while the cash market is closed. Seo et
-al.~\cite{seo2026} show that the marks of equity perpetuals combine anchoring to
-external feeds with reference to the venue's own and peer contracts, so that
-agreement between venues cannot by itself show price discovery, and they use the
-reopening of the cash market to break the ambiguity. Li and
-Yuan~\cite{liyuan2026} find that a 1\% weekend change in the local price maps into
+For perpetual futures on equities, Li and Yuan~\cite{liyuan2026} find that a 1\% weekend change in the local price maps into
 a 0.7 to 0.9\% change in the reference price once the external price returns.
 Their outcome is a venue's reference price. Mine is the sign of the share's opening gap, with
 tokenized equities as the predictor.
 
 \subsection{Bitcoin as a rival explanation}
 
-A token may predict the gap simply because it moves with Bitcoin. Iyer~\cite{iyer2022}
-reports that crypto and equity markets became much more correlated from 2020, in
-daily data through November 2021 that exclude weekends. Mourey, Shahrour and
+A token may predict the gap simply because it moves with Bitcoin. Mourey, Shahrour and
 \c{S}oiman~\cite{mourey2025} find that negative weekend returns of 16 of 20
 cryptocurrencies predict a lower Monday S\&P~500 return while positive returns do
-not. Ebadollahyvahed and Umeorah~\cite{ebadollahyvahed2026} build a weekend factor
-and a separate Friday factor for crypto volatility, and the Friday factor does
-not reproduce the weekend result. This is the logic of separating $X^{\mathrm{ext}}$ from
-$X^{\mathrm{we}}$. Specification D therefore adds the weekend returns of Bitcoin
+not. Specification D therefore adds the weekend returns of Bitcoin
 and of USDT, in which each token is quoted. For Coinbase, Circle and Robinhood,
 whose value moves with crypto prices, the Bitcoin return is also news about the
 firm.
@@ -96,7 +79,7 @@ firm.
 Table~\ref{tab:tokens} summarises the studies of tokenized equities closest to
 this paper, all from 2025 and 2026.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Studies of tokenized stocks during market closures.}
 \label{tab:tokens}
@@ -131,13 +114,9 @@ Christoffersen and Diebold show that when volatility is predictable and the
 expected return is nonzero, the sign of the return is predictable even if the
 conditional mean is constant~\cite{christoffersen2006}. A sign edge is therefore
 evidence about direction, not about expected returns.
-Pesaran and Timmermann propose a distribution-free test of whether the share of
-correctly predicted signs exceeds the share expected when forecasts and outcomes
-are independent~\cite{pesaran1992}. It does not address ten tokens observed on the
-same dates, so the effective sample is closer to the number of weekends than to
-the number of token-weekend observations. Permutation tests take the correlation
-structure of the data into account without modelling it~\cite{harvey2016}, so I
-shuffle whole dates (Section~\ref{sec:inference}). With few weekends, searching over
+The test of Pesaran and Timmermann~\cite{pesaran1992} assumes independent
+observations, which ten tokens observed on the same dates are not, so I shuffle
+whole dates instead (Section~\ref{sec:inference}). With few weekends, searching over
 specifications and reporting the best is a real risk~\cite{white2000}. I
 therefore report every specification and method that was run, adjust the
 $p$-values of the main windows for multiple testing, and run no reality check.

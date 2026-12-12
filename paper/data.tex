@@ -10,26 +10,20 @@
 The tokens are ten xStocks traded on the spot market of Bybit, quoted in USDT:
 AAPLx, AMZNx, COINx, CRCLx, GOOGLx, HOODx, MCDx, METAx, NVDAx and TSLAx. Their
 hourly candles come from the public Bybit API, with no account and no key. The
-candles are spot trades. In every series, a candle without volume never moves
-the price, and the turnover divided by volume times the close price has a
-median of 1.000. The underlying shares come from Yahoo Finance through the
+candles are spot trades. The underlying shares come from Yahoo Finance through the
 \texttt{yfinance} package, with daily prices for the gap and hourly bars with
 the extended session for the share's own after-hours return. Yahoo Finance also
 gives the hourly E-mini S\&P 500 and Nasdaq-100 futures (ES and NQ), Bitcoin and
-USDT, and the dates of earnings releases and ex-dividend dates. The raw files
-are kept in the repository under the terms of use of each provider, as the
-README states.
+USDT, and the dates of earnings releases and ex-dividend dates.
 
 \subsection{Windows and variables}
 
 All times are New York times. An hourly candle is stamped with the time at
 which it opens, so the price at time $t$ is the close of the last candle with
-trades that ends at or before $t$. The Sunday boundaries are built from the
-calendar date rather than by adding hours to Friday, so that the windows keep
-the same clock times across the changes to and from daylight saving time.
+trades that ends at or before $t$. The Sunday boundaries follow daylight saving time.
 Table~\ref{tab:variables} lists the variables.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Variables. Returns are simple returns over the window. Every window ends
 before the reopening, except the two descriptive ones.}
@@ -56,8 +50,8 @@ $X^{\mathrm{late}}$, $X^{\mathrm{pre}}$ & Token, Sunday 20:00 to 04:00 and 04:00
 \subsection{Cleaning}
 
 The panel has one row per token and weekend, 710 rows over the 71 weekends from
-11 July 2025 to 4 December 2026. Table~\ref{tab:sample} shows how the sample is
-reduced to the 657 observations of every analysis. A gap on a day with an
+11 July 2025 to 4 December 2026, reduced to 657 observations over 68 weekends
+for every analysis. A gap on a day with an
 earnings release or an ex-dividend date is mechanical rather than
 informational, so the token is dropped for that weekend (19 observations). A gap
 of exactly zero has no sign (4 observations). On the two Fridays after
@@ -67,31 +61,11 @@ are dropped while its market was being set up (12 observations). The five long
 weekends that reopen on a Tuesday are kept (49 observations), since the closure
 is then longer but of the same nature.
 
-\begin{table}[htbp]
-\footnotesize
-\caption{Sample construction.}
-\label{tab:sample}
-\begin{center}
-\begin{tabular}{lrr}
-\toprule
-Step & Observations & Weekends \\
-\midrule
-All token-weekends & 710 & 71 \\
-Without corporate events on the reopening day & 691 & 71 \\
-Without zero gaps & 687 & 71 \\
-Without half-day Fridays & 669 & 69 \\
-Without the first ten sessions after listing & 657 & 68 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
 A token window counts only if at least three of its candles have trades. Over
 the 46 hourly candles of the pure weekend, the median number with trades ranges
 from 25 for MCDx to 46 for CRCLx. Thin trading leaves stale prices, which push
-the sign agreement towards one half and so work against finding an effect. The
-after-hours bars of Yahoo Finance are also thin, and the bar of 19:00 is often
-missing, so \texttt{stock\_ext} ends at the last bar that exists.
+the sign agreement towards one half. The after-hours bars of Yahoo Finance are
+also thin, so \texttt{stock\_ext} ends at the last bar that exists.
 
 In the final sample, 52.7\% of the gaps are positive. The median absolute gap is
 0.94\%, against 0.44\% for the pure-weekend return of the token and 0.26\% for
