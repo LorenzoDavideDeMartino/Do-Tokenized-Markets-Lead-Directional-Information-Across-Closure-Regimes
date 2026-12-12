@@ -18,6 +18,10 @@ close. Mondays with earnings or an ex-dividend date are flagged: their gap is
 mechanical rather than informational.
 
 Output: resultats/panel.csv
+
+Parts of this file were written with the help of Claude (Anthropic), at the
+author's request, then reviewed and run by the author. See the declaration of
+tools in the appendix of the paper.
 """
 
 from __future__ import annotations

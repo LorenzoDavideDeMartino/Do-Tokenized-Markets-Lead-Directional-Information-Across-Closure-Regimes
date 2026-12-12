@@ -11,6 +11,10 @@ Modes
 
 Every mode merges with what is already on disk and drops duplicates, so it can
 be re-run safely. No API key is needed.
+
+Parts of this file were written with the help of Claude (Anthropic), at the
+author's request, then reviewed and run by the author. See the declaration of
+tools in the appendix of the paper.
 """
 
 from __future__ import annotations

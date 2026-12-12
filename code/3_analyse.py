@@ -38,6 +38,10 @@ The two differ whenever the token moves only slightly downwards.
 The logistic regression is fitted by Newton's method (iteratively reweighted
 least squares, Lecture 4) rather than through scikit-learn, so that every step
 can be inspected and the code depends on numpy and pandas only.
+
+Parts of this file were written with the help of Claude (Anthropic), at the
+author's request, then reviewed and run by the author. See the declaration of
+tools in the appendix of the paper.
 """
 
 from __future__ import annotations

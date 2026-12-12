@@ -3,6 +3,10 @@
 Anything used by more than one script lives here rather than being copied
 (Requirement 4.9). Paths are relative to the repository root, from which
 every script is run.
+
+Parts of this file were written with the help of Claude (Anthropic), at the
+author's request, then reviewed and run by the author. See the declaration of
+tools in the appendix of the paper.
 """
 
 # Folders
