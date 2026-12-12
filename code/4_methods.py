@@ -12,6 +12,13 @@ Methods so far
     A shallow decision tree and AdaBoost on stumps (Lecture 6): does a
     non-linear model forecast better? A table of sign agreement by size of
     the token's move asks the same question directly (exploratory).
+    Gaussian process classification (Lecture 10): does a flexible boundary with
+    calibrated probabilities do better than the logistic regression? Since its
+    purpose is the probabilities, every model is also scored on the Brier score
+    and the log-loss.
+    Principal component analysis (Lecture 11) of the weekend returns of the ten
+    tokens: how much of the move is common, what the first component follows,
+    and whether the part it leaves out still agrees with the share-specific gap.
 
 Every setting (penalty, tree depth, number of boosting rounds) is chosen by
 5-fold cross-validation on the training weekends only, with folds made of whole
@@ -22,7 +29,11 @@ an infinite log-loss.
 
 Reads resultats/panel.csv. Writes resultats/methods.csv,
 resultats/lasso_selection.csv, resultats/tree_adaboost.csv,
-resultats/tree_rules.txt and resultats/by_size.csv.
+resultats/tree_rules.txt, resultats/by_size.csv, resultats/probabilities.csv,
+resultats/pca.csv, resultats/pca_loadings.csv and resultats/pca_tests.csv.
+
+Drafted with Claude (Anthropic) at the author's request, then reviewed and
+run by the author (see the appendix of the paper).
 """
 
 from __future__ import annotations
@@ -32,7 +43,10 @@ import warnings
 
 import numpy as np
 import pandas as pd
+from sklearn.decomposition import PCA
 from sklearn.ensemble import AdaBoostClassifier
+from sklearn.gaussian_process import GaussianProcessClassifier
+from sklearn.gaussian_process.kernels import RBF, ConstantKernel
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegressionCV
 from sklearn.model_selection import GridSearchCV, GroupKFold
@@ -86,6 +100,10 @@ class Unpenalised:
     def predict(self, X):
         return self.model.predict(np.asarray(X, float))
 
+    def predict_proba(self, X):
+        p = self.model.predict_proba(np.asarray(X, float))
+        return np.column_stack([1 - p, p])
+
 
 MODELS = {
     "logistic": lambda train: Unpenalised(),
@@ -94,7 +112,89 @@ MODELS = {
     "tree": tuned(DecisionTreeClassifier(random_state=SEED), TREE_GRID),
     "adaboost": tuned(AdaBoostClassifier(DecisionTreeClassifier(max_depth=1), random_state=SEED),
                       ADABOOST_GRID),
+    # The kernel's scale and length are set by maximising the marginal likelihood
+    # of the training data, so no cross-validation is needed.
+    "gpc": lambda train: make_pipeline(
+        StandardScaler(), GaussianProcessClassifier(ConstantKernel(1.0) * RBF(1.0), random_state=SEED)),
 }
+
+PROB_PAIRS = [("logistic - majority", "logistic", "majority"),
+              ("gpc - majority", "gpc", "majority"),
+              ("gpc - logistic", "gpc", "logistic"),
+              ("ridge - logistic", "ridge", "logistic")]
+
+
+def scores(pred: pd.DataFrame, m: str) -> tuple[np.ndarray, np.ndarray]:
+    """Brier score and log-loss of each predicted observation of model m."""
+    p = np.clip(pred[f"{m}_p"].to_numpy(float), 1e-6, 1 - 1e-6)
+    y = pred["y"].to_numpy(float)
+    return (p - y) ** 2, -(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+
+def loss_bootstrap(pred: pd.DataFrame, pairs: list, n_boot: int = common.N_PERM) -> pd.DataFrame:
+    """95% intervals of differences in mean Brier score and log-loss, drawing
+    whole dates with replacement (as common.bootstrap_by_date does for accuracy).
+    A negative difference means that the first model is better."""
+    rng = np.random.default_rng(SEED)
+    fridays = pred["friday"].unique()
+    pos = pred.groupby("friday").indices
+    n = np.array([len(pos[f]) for f in fridays])
+    idx = rng.integers(0, len(fridays), size=(n_boot, len(fridays)))
+    rows = []
+    for label, a, b in pairs:
+        for k, name in enumerate(("brier", "log_loss")):
+            diff = scores(pred, a)[k] - scores(pred, b)[k]
+            per_date = np.array([diff[pos[f]].sum() for f in fridays])
+            draws = per_date[idx].sum(1) / n[idx].sum(1)
+            lo, hi = np.percentile(draws, [2.5, 97.5])
+            rows.append({"comparison": f"{label}, {name}", "value": round(per_date.sum() / n.sum(), 4),
+                         "ci95_low": round(lo, 4), "ci95_high": round(hi, 4)})
+    return pd.DataFrame(rows)
+
+
+def pca_weekend(panel: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """PCA of the pure-weekend returns of the ten tokens, one row per date.
+
+    The returns are standardised token by token, so the components describe
+    correlations rather than the most volatile tokens. A token missing on a
+    date (an excluded observation) is filled with the mean of the other tokens
+    that date, so it adds nothing to the token-specific part. The PCA has no
+    target and is fitted on all dates, as a description.
+    """
+    wide = panel.pivot_table(index="friday", columns="series", values="X_we")
+    filled = wide.apply(lambda r: r.fillna(r.mean()), axis=1)
+    mu, sd = filled.mean(), filled.std(ddof=0)
+    Z = (filled - mu) / sd
+    pca = PCA(random_state=SEED).fit(Z)
+    load = pd.DataFrame({"token": wide.columns, "loading_pc1": pca.components_[0],
+                         "loading_pc2": pca.components_[1]})
+    if load["loading_pc1"].mean() < 0:            # sign convention: PC1 rises with the tokens
+        load["loading_pc1"] *= -1
+    v1 = load["loading_pc1"].to_numpy()
+    score1 = Z.to_numpy() @ v1
+    common_part = pd.DataFrame(np.outer(score1, v1) * sd.to_numpy() + mu.to_numpy(),
+                               index=wide.index, columns=wide.columns)
+    explained = pd.DataFrame({"component": np.arange(1, len(pca.explained_variance_ratio_) + 1),
+                              "explained_variance_%": np.round(100 * pca.explained_variance_ratio_, 1)})
+    load = load.round(3)
+
+    # What the first component follows, date by date.
+    per_date = panel.groupby("friday")[["btc_we", "es_sun", "nq_sun"]].first().loc[wide.index]
+    tests = [{"test": f"correlation of PC1 score with {c}", "value": round(float(np.corrcoef(score1, per_date[c])[0, 1]), 2)}
+             for c in per_date.columns]
+    tests.append({"test": "correlation of PC1 score with the mean token return",
+                  "value": round(float(np.corrcoef(score1, wide.mean(axis=1))[0, 1]), 2)})
+    # Does the part that PC1 leaves out agree with the share-specific gap?
+    d = panel.copy()
+    d["pc1_part"] = [common_part.at[f, t] for f, t in zip(d["friday"], d["series"])]
+    d["outside_pc1"] = d["X_we"] - d["pc1_part"]
+    d["gap_specific"] = d["gap"] - d.groupby("friday")["gap"].transform("mean")
+    for label, xcol, ycol in (("part outside PC1 vs share-specific gap", "outside_pc1", "gap_specific"),
+                              ("PC1 part vs gap", "pc1_part", "gap")):
+        obs, p, null = common.permutation_by_date(d, xcol, ycol)
+        tests.append({"test": f"sign agreement, {label} (%)", "value": round(100 * obs, 1),
+                      "mean_under_h0_%": round(100 * float(null.mean()), 1), "p": round(p, 4)})
+    return explained, load, pd.DataFrame(tests)
 
 
 def by_size(panel: pd.DataFrame) -> pd.DataFrame:
@@ -131,9 +231,11 @@ def run(panel: pd.DataFrame, walk: bool) -> tuple[pd.DataFrame, list]:
         te = d[d["friday"].isin(test_dates)]
         out = te[["friday", "y"]].copy()
         out["majority"] = int(tr["y"].mean() >= 0.5)
+        out["majority_p"] = tr["y"].mean()          # the training share of rises
         for name, make in MODELS.items():
             model = make(tr).fit(tr[CANDIDATES], tr["y"])
             out[name] = model.predict(te[CANDIDATES])
+            out[f"{name}_p"] = model.predict_proba(te[CANDIDATES])[:, 1]
             if name == "lasso":
                 lasso_fits.append(model[-1])
         parts.append(out)
@@ -151,7 +253,7 @@ def main() -> None:
           f"{len(CANDIDATES)} candidate variables")
     print("=" * 74)
 
-    rows, selection = [], {}
+    rows, selection, prob_rows = [], {}, []
     pairs = [(f"{m} - majority", m, "majority") for m in MODELS if m != "logistic"] + \
             [(f"{m} - logistic", m, "logistic") for m in MODELS if m != "logistic"]
     with warnings.catch_warnings():
@@ -163,6 +265,11 @@ def main() -> None:
                 rows.append({"evaluation": name, "comparison": f"{m} accuracy",
                              "points": round(100 * float((pred[m] == pred["y"]).mean()), 1),
                              "n_predictions": len(pred), "n_dates": pred["friday"].nunique()})
+            for m in ["majority"] + list(MODELS):
+                b, ll = scores(pred, m)
+                prob_rows.append({"evaluation": name, "comparison": f"{m}, brier", "value": round(float(b.mean()), 4)})
+                prob_rows.append({"evaluation": name, "comparison": f"{m}, log_loss", "value": round(float(ll.mean()), 4)})
+            prob_rows += [{"evaluation": name, **r} for r in loss_bootstrap(pred, PROB_PAIRS).to_dict("records")]
             t = common.bootstrap_by_date(pred, pairs)
             rows += [{"evaluation": name, "comparison": r["difference"], **r.drop("difference").to_dict()}
                      for _, r in t.iterrows()]
@@ -219,8 +326,22 @@ def main() -> None:
     print(size.to_string(index=False))
     size.to_csv(f"{RESULTS}/by_size.csv", index=False)
 
+    prob = pd.DataFrame(prob_rows)
+    print("\nProbabilistic scores (lower is better) and differences, 95% intervals over dates")
+    print(prob.to_string(index=False))
+    prob.to_csv(f"{RESULTS}/probabilities.csv", index=False)
+
+    explained, loadings, pca_tests = pca_weekend(clean)
+    print("\nPCA of the pure-weekend token returns (one row per date)")
+    print(explained.head(3).to_string(index=False))
+    print(loadings.to_string(index=False))
+    print(pca_tests.to_string(index=False))
+    explained.to_csv(f"{RESULTS}/pca.csv", index=False)
+    loadings.to_csv(f"{RESULTS}/pca_loadings.csv", index=False)
+    pca_tests.to_csv(f"{RESULTS}/pca_tests.csv", index=False)
+
     print(f"\nWritten to {RESULTS}/: methods.csv, lasso_selection.csv, tree_adaboost.csv,"
-          " tree_rules.txt, by_size.csv")
+          " tree_rules.txt, by_size.csv, probabilities.csv, pca.csv, pca_loadings.csv, pca_tests.csv")
 
 
 if __name__ == "__main__":

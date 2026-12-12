@@ -1,0 +1,45 @@
+evaluation,comparison,value,ci95_low,ci95_high
+80/20 test part,"majority, brier",0.2508,,
+80/20 test part,"majority, log_loss",0.6948,,
+80/20 test part,"logistic, brier",0.221,,
+80/20 test part,"logistic, log_loss",0.6356,,
+80/20 test part,"lasso, brier",0.2166,,
+80/20 test part,"lasso, log_loss",0.6218,,
+80/20 test part,"ridge, brier",0.2112,,
+80/20 test part,"ridge, log_loss",0.6069,,
+80/20 test part,"tree, brier",0.2827,,
+80/20 test part,"tree, log_loss",0.7697,,
+80/20 test part,"adaboost, brier",0.2469,,
+80/20 test part,"adaboost, log_loss",0.6842,,
+80/20 test part,"gpc, brier",0.2363,,
+80/20 test part,"gpc, log_loss",0.6704,,
+80/20 test part,"logistic - majority, brier",-0.0298,-0.0716,0.0173
+80/20 test part,"logistic - majority, log_loss",-0.0592,-0.1616,0.0601
+80/20 test part,"gpc - majority, brier",-0.0146,-0.0394,0.0113
+80/20 test part,"gpc - majority, log_loss",-0.0244,-0.0835,0.0382
+80/20 test part,"gpc - logistic, brier",0.0152,-0.0315,0.0636
+80/20 test part,"gpc - logistic, log_loss",0.0348,-0.0828,0.1485
+80/20 test part,"ridge - logistic, brier",-0.0098,-0.0298,0.0053
+80/20 test part,"ridge - logistic, log_loss",-0.0287,-0.0886,0.0129
+walk-forward,"majority, brier",0.251,,
+walk-forward,"majority, log_loss",0.6953,,
+walk-forward,"logistic, brier",0.2255,,
+walk-forward,"logistic, log_loss",0.6405,,
+walk-forward,"lasso, brier",0.2228,,
+walk-forward,"lasso, log_loss",0.6332,,
+walk-forward,"ridge, brier",0.22,,
+walk-forward,"ridge, log_loss",0.6271,,
+walk-forward,"tree, brier",0.2754,,
+walk-forward,"tree, log_loss",0.8233,,
+walk-forward,"adaboost, brier",0.2413,,
+walk-forward,"adaboost, log_loss",0.674,,
+walk-forward,"gpc, brier",0.2409,,
+walk-forward,"gpc, log_loss",0.6767,,
+walk-forward,"logistic - majority, brier",-0.0255,-0.0609,0.0146
+walk-forward,"logistic - majority, log_loss",-0.0548,-0.1388,0.0409
+walk-forward,"gpc - majority, brier",-0.0101,-0.0432,0.0271
+walk-forward,"gpc - majority, log_loss",-0.0186,-0.0945,0.065
+walk-forward,"gpc - logistic, brier",0.0154,-0.0077,0.0383
+walk-forward,"gpc - logistic, log_loss",0.0362,-0.0227,0.0924
+walk-forward,"ridge - logistic, brier",-0.0055,-0.0201,0.0067
+walk-forward,"ridge - logistic, log_loss",-0.0134,-0.0541,0.0197
