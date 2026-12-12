@@ -7,6 +7,10 @@
 Each stage is timed. If a stage fails, the script stops and says which one,
 rather than carrying on with incomplete data. Everything is written to
 run_log.txt.
+
+Parts of this file were written with the help of Claude (Anthropic), at the
+author's request, then reviewed and run by the author. See the declaration of
+tools in the appendix of the paper.
 """
 
 import os
@@ -23,6 +27,7 @@ if ANALYSE_ONLY:
         ("Build the panel", ["code/2_panel.py"]),
         ("Identification and inference", ["code/3_analyse.py"]),
         ("Methods of the course", ["code/4_methods.py"]),
+        ("Figures and tables of the paper", ["code/5_figures.py"]),
     ]
 else:
     STAGES = [
@@ -36,6 +41,7 @@ else:
         ("Build the panel", ["code/2_panel.py"]),
         ("Identification and inference", ["code/3_analyse.py"]),
         ("Methods of the course", ["code/4_methods.py"]),
+        ("Figures and tables of the paper", ["code/5_figures.py"]),
     ]
 
 log = open("run_log.txt", "a", encoding="utf-8")
@@ -73,6 +79,7 @@ for i, (title, cmd) in enumerate(STAGES, 1):
 
 write(f"\nFinished in {(time.time() - t_start) / 60:.1f} min.")
 write("Results in resultats/: panel.csv, identification.csv, per_token.csv, walk_forward.csv, intervals.csv, permutation.csv, rival_tests.csv,"
-      " methods.csv, lasso_selection.csv, tree_adaboost.csv, tree_rules.txt, by_size.csv")
+      " methods.csv, lasso_selection.csv, tree_adaboost.csv, tree_rules.txt, by_size.csv,"
+      " probabilities.csv, pca.csv, pca_loadings.csv, pca_tests.csv. Figures in figures/, tables in paper/tables/.")
 write("Full log: run_log.txt")
 log.close()
