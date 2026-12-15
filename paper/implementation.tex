@@ -4,16 +4,9 @@
 \label{sec:implementation}
 
 The code is written in Python 3.11 with pandas, numpy, scikit-learn 1.9 and
-matplotlib. It is organised in five stages that each read what the
-previous stage saved. \texttt{1\_collecte.py} downloads the data,
-\texttt{2\_panel.py} builds one row per token and weekend,
-\texttt{3\_analyse.py} runs the permutation tests, the logistic regressions and
-the rival tests, \texttt{4\_methods.py} the methods of the course, and
-\texttt{5\_figures.py} writes the figures and tables of this paper. One command,
+matplotlib. It runs in five stages, from the download (\texttt{1\_collecte.py}) to the figures and tables of this paper (\texttt{5\_figures.py}), each reading what the previous one saved. One command,
 \texttt{python run\_all.py --analyse}, rebuilds the panel and every result,
-figure and table of this paper from the raw files in about six minutes on a
-laptop. Shared settings are in \texttt{code/config.py} and shared functions in
-\texttt{code/common.py}.
+figure and table of this paper from the raw files in about six minutes on a laptop.
 
 Every model uses scikit-learn, as in the course. The predictors are
 standardised with the mean and the standard deviation of the training data

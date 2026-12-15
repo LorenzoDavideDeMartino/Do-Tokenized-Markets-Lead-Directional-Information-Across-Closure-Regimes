@@ -9,8 +9,7 @@
 
 The tokens are ten xStocks traded on the spot market of Bybit, quoted in USDT:
 AAPLx, AMZNx, COINx, CRCLx, GOOGLx, HOODx, MCDx, METAx, NVDAx and TSLAx. Their
-hourly candles come from the public Bybit API, with no account and no key. The
-candles are spot trades. The underlying shares come from Yahoo Finance through the
+hourly candles come from the public Bybit API, with no account and no key. The underlying shares come from Yahoo Finance through the
 \texttt{yfinance} package, with daily prices for the gap and hourly bars with
 the extended session for the share's own after-hours return. Yahoo Finance also
 gives the hourly E-mini S\&P 500 and Nasdaq-100 futures (ES and NQ), Bitcoin and
@@ -77,15 +76,7 @@ follows the share during that session.
 
 \subsection{Departures from the proposal}
 
-The approved proposal added three tokenized funds traded on Kraken, SPYx, QQQx
-and GLDx, to widen the assets beyond technology. Kraken's candle API keeps only
-720 hours, so the code rebuilds hourly candles from Kraken's full trade history.
-These funds trade at weekends only since December 2025, in small amounts, and
-are quoted in US dollars on another venue. After the same exclusions they give
-121 observations on 45 weekends, used in the checks of
-Section~\ref{sec:results} rather than in the main analysis. Kraken was not used
-as a second venue for the ten tokens, so that the main analysis keeps one venue
-and one quote currency. The proposal also compared weekends
+The approved proposal added three tokenized funds traded on Kraken, SPYx, QQQx and GLDx, to widen the assets beyond technology. Their hourly candles are rebuilt from Kraken's trade history, since its candle API keeps only 720 hours. They trade at weekends only since December 2025, in small amounts and in US dollars, so their 121 observations on 45 weekends serve as a check (Section~\ref{sec:results}), and the main analysis keeps one venue and one quote currency. The proposal also compared weekends
 with weekday nights. The question was narrowed to the two parts of the weekend
 closure, because the index futures trade through every weekday night, so a
 weekday night has no window in which no conventional venue prices market risk.

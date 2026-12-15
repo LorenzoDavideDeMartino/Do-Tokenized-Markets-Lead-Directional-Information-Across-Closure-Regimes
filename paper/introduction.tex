@@ -41,9 +41,7 @@ pure weekend (Friday 20:00 to Sunday 18:00, when E-mini S\&P 500 futures
 reopen~\cite{boyarchenko2023}). The data are hourly candles of ten xStocks
 traded on Bybit over 68 weekends from July 2025 to December 2026, matched to
 daily and hourly prices of the underlying shares, which gives 657
-token-weekends after exclusions. I drop a token's weekend when its reopening day
-has an earnings release or an ex-dividend date, because the gap is then
-mechanical. The target is the sign of the gap and
+token-weekends after exclusions. The target is the sign of the gap and
 not its size, since sign dynamics do not require predictable mean
 returns~\cite{christoffersen2006}.
 
@@ -54,11 +52,6 @@ the reopening. Because the ten
 tokens share the same weekends, significance comes from a permutation test that
 shuffles whole dates, and out-of-sample accuracy comes from a walk-forward
 evaluation against the majority class learned on the past.
-
-The closest studies pool the closure into one window or use daily prices. I
-know of no study of tokenized equities that tests whether the pure weekend
-return predicts the sign of the gap beyond Friday's extended-session return,
-with inference by date.
 
 The answer is mostly negative. During the extended session the token relays
 the share, and its return adds nothing once the share's own after-hours return
