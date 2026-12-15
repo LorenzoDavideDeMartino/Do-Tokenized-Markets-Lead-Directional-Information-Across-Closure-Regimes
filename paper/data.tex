@@ -63,8 +63,10 @@ is then longer but of the same nature.
 
 A token window counts only if at least three of its candles have trades. Over
 the 46 hourly candles of the pure weekend, the median number with trades ranges
-from 25 for MCDx to 46 for CRCLx. Thin trading leaves stale prices, which push
-the sign agreement towards one half. The after-hours bars of Yahoo Finance are
+from 25 for MCDx to 46 for CRCLx. Thin trading leaves stale prices. In 460 of
+the 657 token-weekends both ends of the pure weekend are priced by a trade in
+the last hour, and Section~\ref{sec:results} checks the result on these
+weekends alone. The after-hours bars of Yahoo Finance are
 also thin, so \texttt{stock\_ext} ends at the last bar that exists.
 
 In the final sample, 52.7\% of the gaps are positive. The median absolute gap is
@@ -75,10 +77,15 @@ follows the share during that session.
 
 \subsection{Departures from the proposal}
 
-The approved proposal planned Kraken as a second venue and the tokenized funds
-SPYx, QQQx and GLDx. The Kraken API returns at most 720 hourly candles, so these
-series cover only the last weekends, too few for inference, and they are left
-out. The proposal also compared weekends
+The approved proposal added three tokenized funds traded on Kraken, SPYx, QQQx
+and GLDx, to widen the assets beyond technology. Kraken's candle API keeps only
+720 hours, so the code rebuilds hourly candles from Kraken's full trade history.
+These funds trade at weekends only since December 2025, in small amounts, and
+are quoted in US dollars on another venue. After the same exclusions they give
+121 observations on 45 weekends, used in the checks of
+Section~\ref{sec:results} rather than in the main analysis. Kraken was not used
+as a second venue for the ten tokens, so that the main analysis keeps one venue
+and one quote currency. The proposal also compared weekends
 with weekday nights. The question was narrowed to the two parts of the weekend
 closure, because the index futures trade through every weekday night, so a
 weekday night has no window in which no conventional venue prices market risk.

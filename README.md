@@ -50,7 +50,7 @@ From the repository root:
 
 ```
 python run_all.py --analyse    # rebuild the panel, the results, the figures and the tables (about six minutes)
-python run_all.py              # download the data again first (adds the weeks after 11 December 2026)
+python run_all.py              # download the data again first (later weeks are ignored, see LAST_FRIDAY)
 ```
 
 Each stage is a separate script that reads what the previous one wrote, and can
@@ -60,7 +60,7 @@ be run on its own, in this order:
 |---|---|---|---|
 | 1. Download | `python code/1_collecte.py` | internet | `data/brut/` |
 | 2. Panel | `python code/2_panel.py` | `data/brut/` | `resultats/panel.csv` |
-| 3. Tests of the paper | `python code/3_analyse.py` | `resultats/panel.csv` | `permutation.csv`, `per_token.csv`, `identification.csv`, `walk_forward.csv`, `intervals.csv`, `rival_tests.csv` |
+| 3. Tests of the paper | `python code/3_analyse.py` | `resultats/panel.csv` | `permutation.csv`, `per_token.csv`, `identification.csv`, `walk_forward.csv`, `intervals.csv`, `rival_tests.csv`, `fixed_effects.csv`, `liquidity_checks.csv`, `etf_checks.csv` |
 | 4. Methods of the course | `python code/4_methods.py` | `resultats/panel.csv` | `methods.csv`, `probabilities.csv`, `lasso_selection.csv`, `tree_adaboost.csv`, `tree_rules.txt`, `by_size.csv`, `pca.csv`, `pca_loadings.csv`, `pca_tests.csv` |
 | 5. Figures and tables | `python code/5_figures.py` | `resultats/` | `figures/*.pdf`, `paper/tables/*.tex` |
 
@@ -74,8 +74,9 @@ the tokens actually trade while the exchange is closed.
 Every run writes its output to `run_log.txt`. If a stage fails, the run stops
 there. All random draws use the seed in `code/config.py`, so
 `python run_all.py --analyse` reproduces `resultats/`, `figures/` and
-`paper/tables/` exactly. Downloading the data again adds the most recent
-weekends, so the numbers then change.
+`paper/tables/` exactly. The data are frozen at the weekend of 4 December 2026
+(`LAST_FRIDAY` in `code/config.py`): downloading again adds files but not
+weekends to the analysis.
 
 ## Repository structure
 
@@ -84,7 +85,7 @@ code/
   config.py          settings shared by every stage: folders, tokens, window hours, exclusion rules, seed
   common.py          functions shared by stages 3 and 4: the sample, the logistic regression,
                      the out-of-sample splits, the permutation test and the bootstrap
-  1_collecte.py      stage 1: download from Bybit and Yahoo Finance
+  1_collecte.py      stage 1: download from Bybit, Kraken and Yahoo Finance
   2_panel.py         stage 2: one row per token and weekend
   3_analyse.py       stage 3: the tests of the paper
   4_methods.py       stage 4: methods of the course (LASSO, ridge, tree, AdaBoost, GPC, PCA)
@@ -106,7 +107,8 @@ run_all.py           runs every stage in order
 | Files | Source | Content |
 |---|---|---|
 | `bybit_*` | Bybit public API | hourly candles of the 10 tokenized equities |
-| `ref_*` | Yahoo Finance, through `yfinance` | daily prices of the underlying shares |
+| `kraken_*` | Kraken public API | hourly candles of the ETF tokens SPYx, QQQx and GLDx, built from every trade (used in a check) |
+| `ref_*` | Yahoo Finance, through `yfinance` | daily prices of the underlying shares and of SPY, QQQ and GLD |
 | `ext_*` | Yahoo Finance, through `yfinance` | hourly prices of the underlying shares with the extended session (`prepost=True`), for `stock_ext` |
 | `ctrl_*` | Yahoo Finance, through `yfinance` | hourly ES and NQ futures, Bitcoin and USDT |
 | `events.csv` | Yahoo Finance, through `yfinance` | earnings and ex-dividend dates |
@@ -116,7 +118,8 @@ run_all.py           runs every stage in order
 All data come from free, public endpoints that require no account. They are
 included in this repository only so that the results can be reproduced for
 academic assessment. They remain the property of their providers and are subject
-to their terms of use: [Bybit](https://www.bybit.com/en/terms-service/) and
+to their terms of use: [Bybit](https://www.bybit.com/en/terms-service/),
+[Kraken](https://www.kraken.com/legal) and
 [Yahoo](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html). They must
 not be redistributed for commercial use. `yfinance` is an unofficial tool that
 is not affiliated with Yahoo.

@@ -138,7 +138,27 @@ token windows.
 After these two additions the analysis is frozen: no new specification or
 method is added. The data are frozen too, as downloaded on 11 December 2026
 (last weekend used: Friday 4 December). Downloading again on 12 December added
-no usable weekend and left every result of stage 3 unchanged.
+no usable weekend and left every result of stage 3 unchanged. `LAST_FRIDAY` in
+`code/config.py` makes this freeze explicit.
+
+One exception, decided on 15 December 2026 after the teaching assistant
+approved the proposal (and after the results had been read, so these are
+checks, not tests fixed in advance). She asked for three things, now in
+`code/3_analyse.py`, section 6:
+
+- Token fixed effects (`resultats/fixed_effects.csv`): B, C, H and I with one
+  dummy per token. Walk-forward: H 60.3%, I 61.5%, I − H falls from +2.1 to
+  +1.2 points [−1.8, +4.0].
+- Liquidity (`resultats/liquidity_checks.csv`): Bybit gives no bid-ask quotes,
+  so the age of the weekend prices and the value traded are used instead. On
+  the 460 rows whose two prices come from a trade in the last hour, `X_we`
+  agrees in 56.8% (p = 0.091). By thirds of value traded: 55.7% to 57.5%.
+- The ETF tokens SPYx, QQQx, GLDx of the approved proposal
+  (`resultats/etf_checks.csv`), rebuilt from Kraken's full trade history (the
+  candle API keeps only 720 hours). They trade at weekends only since December
+  2025: 121 rows on 45 weekends, agreement 57.9% (p = 0.048). All thirteen
+  assets pooled: 56.5% (p = 0.021). The main analysis keeps the ten Bybit
+  tokens.
 
 ## 4. Inference
 
@@ -223,6 +243,9 @@ Two measures are used, and they are not interchangeable:
 | Windows as defined in section 2 | Corrected on 11 December 2026 | Every boundary was read one hour late (the candle stamped 20:00 closes at 21:00), so the pure weekend included the first hour of CME futures trading. The Sunday boundaries also moved by one hour on the three daylight-saving weekends. After the correction, specification (C) falls from 59.9% to 49.7% on the test part, below the majority class. |
 | Benchmark: the majority class only | Also a public-information benchmark (H) and the gain I − H | Added after the results had been read (review of 12 December 2026). The majority class is too weak a benchmark for the question of whether tokens lead. |
 | No correction across windows | Holm adjustment over the three main windows | Three main windows are tested. `X_we` goes from p = 0.032 to 0.064. |
-| Second venue (Kraken) and tokenized ETFs SPYx, QQQx, GLDx | Left out, no longer downloaded (12 December 2026) | The Kraken API keeps at most 720 hourly candles, too few weekends for inference. |
+| Second venue (Kraken) for the ten tokens | Left out | The main analysis keeps one venue and one quote currency. |
+| Tokenized ETFs SPYx, QQQx, GLDx (Kraken) | Used in a check, not in the main analysis (15 December 2026) | Rebuilt from Kraken's trade history. They trade at weekends only since December 2025 (121 rows), in USD on another venue. |
+| One model per asset, as a check (teaching assistant) | Pooled model, per-token results as a check, plus token fixed effects | Already the design. Fixed effects added as a check. |
+| Liquidity: volumes and bid-ask spreads (teaching assistant) | Age of the weekend prices and value traded | Bybit's free data hold no bid-ask quotes. |
 | Methods of the approved proposal | See section 3 (planned) and section 6 (ruled out) | Each method kept answers a question of the paper. |
 | Weekend against weekday overnight | Extended session against pure weekend | The comparison inside the closure is where the question is new. |

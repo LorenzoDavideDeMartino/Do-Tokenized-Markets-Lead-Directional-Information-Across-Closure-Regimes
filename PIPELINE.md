@@ -16,16 +16,23 @@ resultats/  --(5_figures.py)-->  figures/ and paper/tables/
 | File in `data/brut/` | Source | Content |
 |---|---|---|
 | `bybit_<TOKEN>_60.csv` | Bybit public API | hourly candles of the ten tokens, in USDT: open, high, low, close, volume, turnover |
-| `ref_<SHARE>_1d.csv` | Yahoo Finance | daily open and close of the ten shares |
-| `ext_<SHARE>_60.csv` | Yahoo Finance | hourly prices of the shares, after-hours session included |
+| `kraken_<TOKEN>_60.csv` | Kraken public API | hourly candles of the ETF tokens SPYx, QQQx, GLDx, in USD, built from every trade: close (last trade of the hour), volume, turnover, trades. Used only in a check |
+| `ref_<SHARE>_1d.csv` | Yahoo Finance | daily open and close of the ten shares and of the three ETFs (SPY, QQQ, GLD) |
+| `ext_<SHARE>_60.csv` | Yahoo Finance | hourly prices of the shares and ETFs, after-hours session included |
 | `ctrl_BTC-USD_60.csv`, `ctrl_USDT-USD_60.csv`, `ctrl_ESF_60.csv`, `ctrl_NQF_60.csv` | Yahoo Finance | hourly Bitcoin, USDT, E-mini S&P 500 and Nasdaq-100 futures |
-| `events.csv` | Yahoo Finance | earnings and ex-dividend dates of the ten shares |
+| `events.csv` | Yahoo Finance | earnings and ex-dividend dates of the ten shares, ex-dividend dates of SPY and QQQ |
 
 Every time is stored in Unix seconds (seconds since 1 January 1970, UTC). An
 hourly candle is stamped with the hour at which it opens. Bybit only returns
 1000 candles per request, so the code asks for the 1000 hours before the oldest
 one received until it reaches the listing date. Bybit files are merged with what
-is already on disk. The files are never edited by hand.
+is already on disk. Kraken's candle API keeps only the last 720 hours, so for the
+ETF tokens the code downloads every trade since the listing and groups the
+trades by hour. The files are never edited by hand.
+
+The data are frozen: `LAST_FRIDAY = "2026-12-04"` in `code/config.py` is the last
+weekend used, so downloading again does not change the results unless it is
+moved.
 
 ## Stage 2. One row per token and weekend (`code/2_panel.py`)
 
@@ -35,9 +42,9 @@ is already on disk. The files are never edited by hand.
    that has ended by 20:00 (the candle stamped 19:00). For a token, only candles
    with trades count, so a price is always a real trade. Bitcoin, USDT and the
    futures always trade, so no such filter is needed.
-3. **Weekends.** Every Friday on which the token has a candle is a candidate.
-   A Friday is skipped if the share did not trade that day (Good Friday) or if
-   its reopening day has not come yet (the last Friday of the data).
+3. **Weekends.** Every Friday on which the token has a candle, up to
+   `LAST_FRIDAY`, is a candidate. A Friday is skipped if the share did not trade
+   that day (Good Friday) or if its reopening day is not in the data yet.
 4. **Reopening day.** The next day with a daily price of the share: a Monday, or
    a Tuesday after a holiday (49 rows of the final sample).
 5. **Liquidity rule.** The pure weekend (Friday 20:00 to Sunday 18:00) has 46
@@ -61,14 +68,24 @@ is already on disk. The files are never edited by hand.
    `es_sun` and `nq_sun` from Sunday 18:00 to 20:00. `stock_ext` is the share's
    own after-hours return: from the last regular hourly bar (stamped 15:30, ends
    at 16:00) to the last after-hours bar that has ended by 20:00.
-9. **Facts used for the exclusions.** `event_on_reopening_day` (earnings or
+9. **Liquidity.** `active_hours_we` (hours with trades in the pure weekend),
+   `price_age_fri20` and `price_age_sun18` (hours since the last trade at the two
+   ends of the pure weekend, 0 when the last hour had trades) and `turnover_we`
+   (value traded over the pure weekend, USDT on Bybit, USD on Kraken).
+10. **Facts used for the exclusions.** `event_on_reopening_day` (earnings or
    ex-dividend on the reopening day), `half_day_friday` (28 Nov 2025 and 27 Nov
    2026, when the exchange closed at 13:00), `sessions_since_listing` (US
-   sessions from the token's first trade to this Friday) and `active_hours_we`.
+   sessions from the token's first trade to this Friday).
+11. **Venue.** `venue` is "Bybit" for the ten tokens and "Kraken" for the ETF tokens.
 
-Result: `resultats/panel.csv`, 710 rows on 71 weekends (10 tokens).
+Result: `resultats/panel.csv`, 836 rows: 710 rows of the ten Bybit tokens on 71
+weekends, and 126 rows of the ETF tokens (SPYx 46, QQQx 43, GLDx 37).
 
 ## The sample of every analysis (`load_clean_sample` in `code/common.py`)
+
+The main analysis keeps the ten Bybit tokens (`venue == "Bybit"`). The ETF
+tokens are added only for the checks of stage 3, step 9 (836 -> 778 rows after
+the same exclusions).
 
 | Step | Rows left |
 |---|---|
@@ -117,6 +134,18 @@ The outcome is `y = 1` if the gap is positive, 0 otherwise (52.7% of rows are 1)
    compared with the permutation test. The reversal test counts the reopening
    days on which the open-to-close return goes against the gap. ->
    `rival_tests.csv`
+
+9. **Checks asked by the teaching assistant** (added after the results had
+   been read).
+   - Token fixed effects: B, C, H and I fitted again with one 0/1 column per
+     token (all tokens but one), with the same splits, benchmark and bootstrap,
+     on the ten tokens and on the thirteen assets. -> `fixed_effects.csv`
+   - Liquidity: the permutation test of `X_we` on the rows whose two prices come
+     from a trade in the last hour, without the 20% least traded weekends of
+     each token, and in each third of value traded (weekends ranked within each
+     token). -> `liquidity_checks.csv`
+   - ETF tokens: the same test on the thirteen assets together, the three ETF
+     tokens together and each one alone. -> `etf_checks.csv`
 
 ## Stage 4. The methods of the course (`code/4_methods.py`)
 

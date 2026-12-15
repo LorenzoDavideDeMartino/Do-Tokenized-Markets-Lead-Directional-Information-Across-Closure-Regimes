@@ -1,9 +1,10 @@
-% results.tex -- Section 7 of the paper (Requirement 4.5). Tables are written by
+% results.tex -- Section 6 of the paper (Requirement 4.5). Tables are written by
 % code/5_figures.py into paper/tables/, figures into figures/. Sources of the
-% numbers in the text: resultats/permutation.csv and per_token.csv (7.1),
-% identification.csv and intervals.csv (7.2, 7.3), rival_tests.csv, pca.csv and
-% pca_tests.csv (7.4), methods.csv, lasso_selection.csv and probabilities.csv
-% (7.5), by_size.csv (7.6). The longer version is kept in
+% numbers in the text: resultats/permutation.csv and per_token.csv (6.1),
+% identification.csv and intervals.csv (6.2, 6.3), rival_tests.csv, pca.csv and
+% pca_tests.csv (6.5), methods.csv, lasso_selection.csv and probabilities.csv
+% (6.6), by_size.csv (6.7), fixed_effects.csv, liquidity_checks.csv and
+% etf_checks.csv (6.4). The longer version is kept in
 % archive/article_version_longue_2026-12-12/ and under the git tag
 % article-version-longue.
 
@@ -66,6 +67,23 @@ an interval from 0.0 to 4.8. The tokens add at most a few points to what other
 markets already show before the reopening. Since H and I were added after the
 first results had been read, this comparison is a check, not a test fixed in
 advance.
+
+\subsection{Checks}
+
+Token fixed effects change little. In the walk-forward, H reaches 60.3\% and I
+61.5\% with one dummy per token, and the gain of the tokens falls from 2.1 to
+1.2 points, with an interval from $-1.8$ to $+4.0$. Stale prices do not create
+the pure-weekend agreement. On the 460 token-weekends whose two prices come from
+a trade in the last hour it is 56.8\% ($p = 0.091$), and in each third of the
+value traded it stays between 55.7\% and 57.5\%. The $p$-values rise because
+the samples are smaller, not because the agreement falls. The three ETF tokens
+agree with the gap of their fund in 57.9\% of 121 cases ($p = 0.048$), SPYx in
+62.2\%, QQQx in 55.0\% and GLDx in 55.6\%, the last with a median of 8 traded
+hours out of 46. Pooled with the ten tokens, the agreement is 56.5\% on 778
+cases ($p = 0.021$), and with token fixed effects the tokens add 0.7 points to
+public information in the walk-forward (interval $-1.9$ to $+3.3$). The ETF
+sample covers only one year of weekends, so it widens the evidence without
+changing the conclusion.
 
 \subsection{Common mood or token-specific information}
 
