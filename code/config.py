@@ -22,7 +22,14 @@ SHARE_OF_TOKEN = {
     "TSLAXUSDT": "TSLA",
 }
 TOKENS = list(SHARE_OF_TOKEN)
-SHARES = list(SHARE_OF_TOKEN.values())
+
+# Three tokenized funds traded on Kraken, used only in a check (Section 5 of
+# the paper): the S&P 500, Nasdaq-100 and gold ETFs. Kraken quotes them in US
+# dollars and they trade at weekends only since December 2025.
+FUND_OF_ETF_TOKEN = {"SPYx": "SPY", "QQQx": "QQQ", "GLDx": "GLD"}
+ETF_TOKENS = list(FUND_OF_ETF_TOKEN)
+
+SHARES = list(SHARE_OF_TOKEN.values()) + list(FUND_OF_ETF_TOKEN.values())
 
 # Hourly series used as public information: Yahoo Finance ticker -> file name.
 # ES and NQ are the E-mini S&P 500 and Nasdaq-100 futures.
@@ -35,6 +42,11 @@ FUTURES_REOPEN = 18         # index futures trade again on Sunday at 18:00
 SUNDAY_EVENING_END = 20     # end of the two hours after the futures reopen
 PREMARKET_OPEN = 4          # the share trades again from 04:00 on the reopening day
 LAST_HOUR_BEFORE_OPEN = 9   # the last full hourly candle before the 09:30 open ends at 09:00
+
+# The data are frozen: the last weekend used is the one of Friday 4 December
+# 2026 (reopening on 7 December), as downloaded on 11 December 2026. Later
+# weekends are ignored even if the files hold them.
+LAST_FRIDAY = "2026-12-04"
 
 # Rules that decide which token-weekends enter the analysis.
 # A gap smaller than this is a zero gap: the share reopened at Friday's close

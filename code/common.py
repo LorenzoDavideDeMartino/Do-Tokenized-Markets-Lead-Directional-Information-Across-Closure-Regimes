@@ -15,11 +15,17 @@ from config import RESULTS, SEED, ZERO_GAP, MIN_SESSIONS_LISTED, TRAIN_SHARE, N_
 
 
 # ------------------------------------------------------------------ the sample
-def load_clean_sample():
+def load_clean_sample(with_etf_tokens=False):
     # The panel of stage 2 minus the rows that the analysis plan excludes.
     # Each step prints how many rows are left, so nothing is removed silently.
+    # The main analysis uses the ten Bybit tokens. The three Kraken ETF tokens
+    # are added only for the checks of 3_analyse.py (with_etf_tokens=True).
     panel = pd.read_csv(f"{RESULTS}/panel.csv")
-    print(f"Panel: {len(panel)} rows")
+    if with_etf_tokens:
+        print(f"Panel: {len(panel)} rows (ten Bybit tokens and three Kraken ETF tokens)")
+    else:
+        panel = panel[panel["venue"] == "Bybit"]
+        print(f"Panel: {len(panel)} rows (the ten Bybit tokens)")
     sample = panel[~panel["event_on_reopening_day"]]
     print(f"  without an earnings release or ex-dividend date on the reopening day: {len(sample)}")
     sample = sample[sample["gap"].abs() >= ZERO_GAP]

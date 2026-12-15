@@ -13,7 +13,12 @@
 # The target is the reopening gap of the share: open of the next trading day
 # divided by Friday's close, minus one. The same row also holds the public
 # information known before the reopening (Bitcoin, USDT, the futures, the share
-# after hours) and the facts used later to exclude a row (see common.py).
+# after hours), how liquid the token was over the weekend, and the facts used
+# later to exclude a row (see common.py).
+#
+# The ten tokens come from Bybit. The three ETF tokens (SPYx, QQQx, GLDx) come
+# from Kraken and are built the same way, with venue = "Kraken". They are only
+# used in a check, not in the main analysis.
 #
 # Reads data/brut/, writes resultats/panel.csv. Written with the help of Claude
 # (Anthropic), at the author's request, then reviewed and run by the author.
@@ -22,7 +27,7 @@ import os
 
 import pandas as pd
 
-from config import (RAW, RESULTS, NEW_YORK, SHARE_OF_TOKEN, PUBLIC_SERIES,
+from config import (RAW, RESULTS, NEW_YORK, SHARE_OF_TOKEN, FUND_OF_ETF_TOKEN, PUBLIC_SERIES, LAST_FRIDAY,
                     FRIDAY_CLOSE, EXTENDED_SESSION_END, FUTURES_REOPEN, SUNDAY_EVENING_END,
                     PREMARKET_OPEN, LAST_HOUR_BEFORE_OPEN, HALF_DAY_FRIDAYS, MIN_ACTIVE_HOURS)
 
@@ -72,6 +77,13 @@ def public_return(candles, start, end):
     return price_at(candles, end, traded_only=False) / price_at(candles, start, traded_only=False) - 1
 
 
+def hours_since_last_trade(candles, moment):
+    # How old the token's price at `moment` is: 0 if the candle that ends at
+    # `moment` had trades, 3 if the last trade happened three candles earlier.
+    traded = candles[(candles["volume"] > 0) & (candles["end"] <= moment)]
+    return (moment - traded["end"].iloc[-1]) / ONE_HOUR
+
+
 def active_hours(candles, start, end):
     # Number of hourly candles with trades that lie entirely inside the window.
     inside = candles[(candles["start"] >= start) & (candles["end"] <= end)]
@@ -90,9 +102,7 @@ def share_after_hours_return(share_hourly, friday):
     return after_hours["close"].iloc[-1] / regular["close"].iloc[-1] - 1
 
 
-def rows_for_token(token, events, public):
-    share = SHARE_OF_TOKEN[token]
-    candles = read_hourly(f"{RAW}/bybit_{token}_60.csv")
+def rows_for_token(token, share, venue, candles, events, public):
     daily = read_daily(share)
     share_hourly = read_hourly(f"{RAW}/ext_{share}_60.csv")
     event_days = set(events.loc[events["symbol"] == share, "date"])
@@ -104,10 +114,10 @@ def rows_for_token(token, events, public):
         friday_day = pd.Timestamp(friday)
         sunday = friday + pd.Timedelta(days=2)
 
-        # Skip a Friday without a session (Good Friday) and the last Friday of the
-        # data, whose reopening day has not come yet.
+        # Skip the weekends after the data freeze, a Friday without a session
+        # (Good Friday) and a Friday whose reopening day is not in the data yet.
         later_days = daily.index[daily.index > friday_day]
-        if friday_day not in daily.index or len(later_days) == 0:
+        if str(friday) > LAST_FRIDAY or friday_day not in daily.index or len(later_days) == 0:
             continue
         # The reopening day is the next trading day: a Monday, or a Tuesday after a holiday.
         reopen = later_days[0]
@@ -120,6 +130,7 @@ def rows_for_token(token, events, public):
         rows.append({
             "token": token,
             "share": share,
+            "venue": venue,
             "friday": str(friday),
             "reopen_date": reopen.strftime("%Y-%m-%d"),
 
@@ -142,8 +153,15 @@ def rows_for_token(token, events, public):
             "es_sun": public_return(public["ES=F"], at(sunday, FUTURES_REOPEN), at(sunday, SUNDAY_EVENING_END)),
             "nq_sun": public_return(public["NQ=F"], at(sunday, FUTURES_REOPEN), at(sunday, SUNDAY_EVENING_END)),
 
-            # Facts used to exclude a row (see clean_sample in common.py)
+            # Liquidity of the token over the pure weekend: traded hours, age of the
+            # prices at its two ends, and value traded (USDT on Bybit, USD on Kraken)
             "active_hours_we": hours_traded,
+            "price_age_fri20": hours_since_last_trade(candles, at(friday, EXTENDED_SESSION_END)),
+            "price_age_sun18": hours_since_last_trade(candles, at(sunday, FUTURES_REOPEN)),
+            "turnover_we": candles.loc[(candles["start"] >= at(friday, EXTENDED_SESSION_END))
+                                       & (candles["end"] <= at(sunday, FUTURES_REOPEN)), "turnover"].sum(),
+
+            # Facts used to exclude a row (see load_clean_sample in common.py)
             "event_on_reopening_day": reopen in event_days,
             "half_day_friday": str(friday) in HALF_DAY_FRIDAYS,
             # US trading sessions from the token's first trade to this Friday, both included
@@ -157,9 +175,13 @@ def main():
     public = {ticker: read_hourly(f"{RAW}/ctrl_{name}_60.csv") for ticker, name in PUBLIC_SERIES.items()}
 
     rows = []
-    for token in SHARE_OF_TOKEN:
-        token_rows = rows_for_token(token, events, public)
+    for token, share in SHARE_OF_TOKEN.items():
+        token_rows = rows_for_token(token, share, "Bybit", read_hourly(f"{RAW}/bybit_{token}_60.csv"), events, public)
         print(f"  {token:10s} {len(token_rows)} weekends")
+        rows += token_rows
+    for token, fund in FUND_OF_ETF_TOKEN.items():
+        token_rows = rows_for_token(token, fund, "Kraken", read_hourly(f"{RAW}/kraken_{token}_60.csv"), events, public)
+        print(f"  {token:10s} {len(token_rows)} weekends (Kraken, check only)")
         rows += token_rows
 
     panel = pd.DataFrame(rows)

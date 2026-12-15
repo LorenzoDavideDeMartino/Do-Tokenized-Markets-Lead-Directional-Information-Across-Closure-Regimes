@@ -1,0 +1,7 @@
+sample,n,n_weekends,median_active_hours_we,sign_agreement_%,mean_under_h0_%,p
+all rows,657,68,41.0,56.3,50.9,0.0322
+both prices from a trade in the last hour,460,68,44.0,56.8,52.1,0.0908
+without the 20% least traded weekends of each token,531,68,42.0,56.4,51.3,0.0688
+least traded third of each token,215,51,34.0,55.7,49.6,0.1492
+middle third,220,63,42.0,57.5,52.9,0.2224
+most traded third of each token,222,51,44.0,55.7,51.1,0.2367

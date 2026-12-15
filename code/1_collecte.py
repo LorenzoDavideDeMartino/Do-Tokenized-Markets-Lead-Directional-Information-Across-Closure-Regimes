@@ -1,11 +1,11 @@
 # Stage 1: download the raw data into data/brut/.
 #
-#   python code/1_collecte.py tokens    hourly candles of the ten tokens (Bybit)
-#   python code/1_collecte.py shares    shares, public information and events (Yahoo Finance)
+#   python code/1_collecte.py tokens    hourly candles of the ten tokens (Bybit) and the three ETF tokens (Kraken)
+#   python code/1_collecte.py shares    shares, ETFs, public information and events (Yahoo Finance)
 #   python code/1_collecte.py           both
 #
 # No account or API key is needed. Running it again adds the new hours and
-# weeks, so the results of the paper change if it is run after 11 December 2026.
+# weeks. They are not used unless LAST_FRIDAY in config.py is moved.
 # Written with the help of Claude (Anthropic), at the author's request, then
 # reviewed and run by the author (see the appendix of the paper).
 
@@ -17,7 +17,7 @@ import pandas as pd
 import requests
 import yfinance as yf
 
-from config import RAW, TOKENS, SHARES, PUBLIC_SERIES
+from config import RAW, TOKENS, ETF_TOKENS, SHARES, PUBLIC_SERIES
 
 os.makedirs(RAW, exist_ok=True)
 
@@ -60,6 +60,32 @@ def download_token(token):
     return table.drop(columns="ms")
 
 
+def download_kraken_token(token):
+    # Kraken's candle API only keeps the last 720 hours, so we download every
+    # trade since the listing instead (1000 trades per request, each request
+    # starting where the previous one ended) and build the hourly candles
+    # ourselves. An hour without trades gets no candle.
+    url = "https://api.kraken.com/0/public/Trades"
+    trades = []
+    since = 0
+    while True:
+        params = {"pair": f"{token}/USD", "since": since, "asset_class": "tokenized_asset"}
+        result = requests.get(url, params=params, timeout=60).json()["result"]
+        page = result[next(key for key in result if key != "last")]
+        trades += page
+        if len(page) < 1000:                # a short page means we reached the present
+            break
+        since = result["last"]
+        time.sleep(1.1)                     # Kraken allows about one request per second
+
+    table = pd.DataFrame([trade[:3] for trade in trades], columns=["price", "volume", "time"]).astype(float)
+    table["hour"] = (table["time"] // 3600 * 3600).astype("int64")
+    table["value"] = table["price"] * table["volume"]
+    candles = table.groupby("hour").agg(close=("price", "last"), volume=("volume", "sum"),
+                                        turnover=("value", "sum"), trades=("price", "size"))
+    return candles.reset_index().rename(columns={"hour": "time"})
+
+
 def download_hourly_from_yahoo(ticker, include_after_hours=False):
     # Yahoo Finance keeps two years (730 days) of hourly prices.
     prices = yf.Ticker(ticker).history(period="730d", interval="1h", prepost=include_after_hours)
@@ -70,8 +96,9 @@ def download_hourly_from_yahoo(ticker, include_after_hours=False):
 def download_events(share):
     # Earnings releases and ex-dividend dates: on those days the gap is mechanical.
     ticker = yf.Ticker(share)
-    rows = [{"symbol": share, "type": "earnings", "date": day.strftime("%Y-%m-%d")}
-            for day in ticker.get_earnings_dates(limit=24).index]
+    earnings = ticker.get_earnings_dates(limit=24)      # None for an ETF, which has no earnings
+    rows = [] if earnings is None else [{"symbol": share, "type": "earnings", "date": day.strftime("%Y-%m-%d")}
+                                        for day in earnings.index]
     rows += [{"symbol": share, "type": "ex_dividend", "date": day.strftime("%Y-%m-%d")}
              for day in ticker.dividends.index]
     return rows
@@ -82,6 +109,11 @@ def collect_tokens():
     for token in TOKENS:
         n_rows = add_to_file(download_token(token), f"{RAW}/bybit_{token}_60.csv")
         print(f"  {token:10s} {n_rows} hours on disk")
+    print("Kraken, every trade of the ETF tokens, grouped into hourly candles")
+    for token in ETF_TOKENS:
+        candles = download_kraken_token(token)
+        candles.to_csv(f"{RAW}/kraken_{token}_60.csv", index=False)
+        print(f"  {token:10s} {len(candles)} hours with trades")
 
 
 def collect_shares():
