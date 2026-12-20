@@ -6,12 +6,26 @@
 \subsection{Two measures}
 
 The paper uses two measures, which answer different questions. The \emph{sign
-agreement} of a window is the share of token-weekends in which the token's
-return over that window has the same sign as the gap. Nothing is estimated, so
-the measure cannot overfit, and it asks whether the direction of the token
-carries information. The \emph{model accuracy} is the share of correctly
-predicted signs of a logistic regression learned on past weekends. It asks
-whether a model fitted on the past forecasts better than a simple rule.
+agreement} of a window $w$ is the share of token-weekends in which the token's
+return $X^{w}_{i,t}$ over that window has the same sign as the gap,
+\begin{equation}
+\label{eq:agreement}
+\mathrm{SA}(X^{w}) = \frac{1}{|S|} \sum_{(i,t) \in S}
+\mathbf{1}\bigl\{\mathbf{1}\{X^{w}_{i,t} > 0\} = y_{i,t}\bigr\},
+\end{equation}
+with $y_{i,t}$ from \eqref{eq:target} and $S$ the token-weekends at which the
+return and the gap exist and differ from zero. Nothing is estimated, so the measure cannot overfit, and it asks whether
+the direction of the token carries information. The \emph{model accuracy} is
+the share of correctly predicted signs of a logistic regression learned on past
+weekends,
+\begin{equation}
+\label{eq:logit}
+\Pr(y_{i,t} = 1 \mid z_{i,t}) = \frac{1}{1 + \exp(-\beta_0 - \beta^{\top} z_{i,t})},
+\end{equation}
+where $z_{i,t}$ holds the predictors of a specification, standardised with the
+training data, and the predicted sign $\hat y_{i,t}$ is 1 when this probability
+exceeds one half. It asks whether a model fitted on the past forecasts better
+than a simple rule.
 
 \subsection{Inference by date}
 \label{sec:inference}
@@ -21,9 +35,14 @@ observations are not independent and the effective sample is closer to the 68
 weekends. Significance therefore comes from a permutation test that shuffles
 the gaps across dates as whole blocks, keeping the ten gaps of a weekend
 together~\cite{harvey2016}. Under the null hypothesis that the token carries no
-information about the gap, any assignment of weekends is equally likely. The
-$p$-value is $(k+1)/(n+1)$, where $k$ counts the $n = 10{,}000$ permutations
-whose sign agreement is at least the observed one, so it is never zero.
+information about the gap, any assignment of weekends is equally likely. If $\pi_b$ is the $b$-th random permutation of the dates and
+$\mathrm{SA}^{(b)}$ the sign agreement \eqref{eq:agreement} computed with the
+gaps of weekend $\pi_b(t)$ in place of those of weekend $t$, the $p$-value is
+\begin{equation}
+\label{eq:pvalue}
+p = \frac{k + 1}{n + 1}, \qquad k = \#\bigl\{b \le n : \mathrm{SA}^{(b)} \ge \mathrm{SA}\bigr\},
+\end{equation}
+with $n = 10{,}000$ permutations, so it is never zero.
 
 The analysis plan names three main windows, $\Xext$, $\Xwe$ and the pooled
 $X^{\mathrm{tot}}$. Their $p$-values are adjusted with the sequential method of
@@ -60,8 +79,15 @@ write of such splits, this ``is not genuine out-of-sample testing as all the
 data are observable to researchers''~\cite[p.~7]{harvey2016}. It is therefore
 read as a description.
 
-The uncertainty of an accuracy difference between two forecasts is measured by
-a bootstrap that draws whole dates with replacement, 10{,}000 times, keeping
+Over the $N$ predicted token-weekends, the accuracy of a model $m$ and the
+difference between two models are
+\begin{equation}
+\label{eq:accuracy}
+\mathrm{Acc}(m) = \frac{1}{N} \sum_{(i,t)} \mathbf{1}\{\hat y^{\,m}_{i,t} = y_{i,t}\},
+\qquad \Delta_{m,m'} = \mathrm{Acc}(m) - \mathrm{Acc}(m'),
+\end{equation}
+and the edge of a specification is its difference with the majority class.
+The uncertainty of $\Delta_{m,m'}$ is measured by a bootstrap that draws whole dates with replacement, 10{,}000 times, keeping
 the forecasts fixed. The interval describes the uncertainty of the evaluation,
 not of the fitted model.
 

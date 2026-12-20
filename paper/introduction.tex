@@ -45,20 +45,19 @@ token-weekends after exclusions. The target is the sign of the gap and
 not its size, since sign dynamics do not require predictable mean
 returns~\cite{christoffersen2006}.
 
-Nested logistic regressions ask whether the weekend return keeps an edge once
-the extended-session return enters, and whether the token adds anything to the
-share's own after-hours price and to the public information available before
-the reopening. Because the ten
-tokens share the same weekends, significance comes from a permutation test that
-shuffles whole dates, and out-of-sample accuracy comes from a walk-forward
-evaluation against the majority class learned on the past.
+Nested logistic regressions separate the two parts of the closure and ask
+whether the token adds anything to the public information available before the
+reopening. Significance comes from a permutation test that shuffles whole
+dates, and accuracy from a walk-forward evaluation against the majority class.
 
 The answer is mostly negative. During the extended session the token relays
-the share, and its return adds nothing once the share's own after-hours return
-is known. The pure-weekend return agrees with the sign of the gap in 56.3\% of
-the token-weekends, with a permutation $p$-value of 0.032 that rises to 0.064
-after an adjustment for the three main windows. Out of sample, no specification
-based on the tokens alone beats the majority class, and the tokens add at most
-two points of accuracy to the public information available before the
-reopening. Penalised regressions, trees, a Gaussian process classifier and
-principal components do not change this conclusion.
+the share. The pure-weekend return agrees with the sign of the gap in 56.3\% of
+the token-weekends ($p = 0.032$, or $0.064$ after adjusting for the three main
+windows), and out of sample the tokens add at most two points of accuracy to the
+public information available before the reopening.
+
+Section~\ref{sec:question} states the question and reviews the literature,
+Sections~\ref{sec:method} to~\ref{sec:implementation} give the methodology, the
+data and the implementation, Section~\ref{sec:results} reports the results and
+Section~\ref{sec:conclusion} concludes. The appendix declares the tools used and
+describes the code repository.

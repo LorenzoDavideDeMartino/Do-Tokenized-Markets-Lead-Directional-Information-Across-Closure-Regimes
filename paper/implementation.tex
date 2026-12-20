@@ -5,8 +5,8 @@
 
 The code is written in Python 3.11 with pandas, numpy, scikit-learn 1.9 and
 matplotlib. It runs in five stages, from the download (\texttt{1\_collecte.py}) to the figures and tables of this paper (\texttt{5\_figures.py}), each reading what the previous one saved. One command,
-\texttt{python run\_all.py --analyse}, rebuilds the panel and every result,
-figure and table of this paper from the raw files in about six minutes on a laptop.
+\texttt{python run\_all.py --analyse}, rebuilds every result from the raw files
+in about six minutes on a laptop.
 
 Every model uses scikit-learn, as in the course. The predictors are
 standardised with the mean and the standard deviation of the training data
@@ -23,4 +23,22 @@ permutation test was checked on 40 synthetic panels of 66 dates and ten tokens
 with no signal. It rejected at the 5\% level in 3 of the 40 panels, close to
 the 2 expected. An earlier version that counted missing
 cells as errors rejected in 36 of 40, which is how the error was found and
-corrected. The data and the code are in a public GitHub repository.
+corrected. The data and the code are in the public repository described in
+Appendix~\ref{sec:repository}.
+
+Listing~\ref{lst:permutation} shows the core of the permutation test, which
+shuffles whole rows of a table with one row per weekend and one column per
+token.
+
+\begin{lstlisting}[float=htb,label=lst:permutation,caption={Permutation test by date, \eqref{eq:pvalue} (abridged from \texttt{code/common.py}).}]
+x_table = data.pivot_table(index="friday", columns="token", values=x_col)
+y_table = data.pivot_table(index="friday", columns="token", values="gap")
+x_values, y_values = x_table.to_numpy().ravel(), y_table.to_numpy()
+observed = sign_agreement(x_values, y_values.ravel())
+draws = np.empty(N_DRAWS)
+for i in range(N_DRAWS):
+    shuffled_weekends = rng.permutation(len(y_table))   # whole weekends
+    draws[i] = sign_agreement(x_values, y_values[shuffled_weekends].ravel())
+p = ((draws >= observed).sum() + 1) / (N_DRAWS + 1)
+\end{lstlisting}
+
