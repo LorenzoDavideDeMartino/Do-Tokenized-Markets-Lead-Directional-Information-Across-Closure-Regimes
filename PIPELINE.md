@@ -179,7 +179,7 @@ benchmark and bootstrap as stage 3.
 ## Stage 5. Figures and tables (`code/5_figures.py`)
 
 Reads the files above and writes `figures/fig_permutation.pdf` (Figure 1),
-`figures/fig_edges.pdf` (Figure 2), `figures/fig_size.pdf` (recording only),
+`figures/fig_edges.pdf` (recording only), `figures/fig_size.pdf` (recording only),
 `paper/tables/tab_specs.tex` and `paper/tables/tab_methods.tex`. No number of
 the paper is typed by hand.
 

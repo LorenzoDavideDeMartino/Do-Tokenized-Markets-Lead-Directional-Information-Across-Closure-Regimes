@@ -1,7 +1,7 @@
 # Stage 5: the figures and tables of the paper, read from resultats/.
 #
 #   figures/fig_permutation.pdf   sign agreement of each window and benchmark (Figure 1)
-#   figures/fig_edges.pdf         walk-forward edge of each model over the majority class (Figure 2)
+#   figures/fig_edges.pdf         walk-forward edge of each model over the majority class (recording only)
 #   figures/fig_size.pdf          agreement by size of the move (shown in the recording only)
 #   paper/tables/tab_specs.tex    accuracy of the specifications A to I
 #   paper/tables/tab_methods.tex  accuracy and probability scores of the methods of the course
