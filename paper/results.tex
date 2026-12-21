@@ -3,10 +3,11 @@
 % numbers in the text: resultats/permutation.csv and per_token.csv (6.1),
 % identification.csv and intervals.csv (6.2, 6.3), rival_tests.csv, pca.csv and
 % pca_tests.csv (6.5), methods.csv, lasso_selection.csv and probabilities.csv
-% (6.6), by_size.csv (6.7), fixed_effects.csv, liquidity_checks.csv and
+% (6.6), by_size.csv (exploratory split, end of 6.6), fixed_effects.csv, liquidity_checks.csv and
 % etf_checks.csv (6.4). The longer version is kept in
 % archive/article_version_longue_2026-12-12/ and under the git tag
-% article-version-longue.
+% article-version-longue. This shorter version (under 11 pages) drops Figure 2
+% (fig_edges), which the 11.5-page version (tag article-11-5-pages) keeps.
 
 \section{Results}
 \label{sec:results}
@@ -23,12 +24,12 @@ its edge comes mostly from the two hours after the futures reopen (60.0\% for
 that window alone). Public information does at least as well as the tokens.
 Bitcoin over the weekend agrees with the gap in 61.8\% and the index futures on
 Sunday evening in 63.7\% (ES) and 63.8\% (NQ), all with $p \le 0.002$. No single
-token is significant once the ten are tested together. The best, NVDAx, agrees
-in 63.6\% with an adjusted $p$-value of 0.195.
+token is significant once the ten are tested together (the best, NVDAx, has an
+adjusted $p$-value of 0.195).
 
 \begin{figure}[!tb]
 \centering
-\includegraphics[width=0.64\linewidth]{fig_permutation}
+\includegraphics[width=0.6\linewidth]{fig_permutation}
 \caption{Sign agreement with the gap, from the mean under the null (start of
 the line) to the observed value (dot), with the permutation $p$-value. Windows
 in time order.}
@@ -41,7 +42,7 @@ Table~\ref{tab:specs} reports the nested specifications. None of A to D beats
 the majority class out of sample. In the walk-forward, adding the weekend return
 to the extended-session return changes the accuracy by $-0.3$ points, with a 95\%
 interval from $-9.7$ to $+9.7$, so the data cannot tell whether the weekend adds
-to the extended session. Specification G answers a narrower question clearly.
+to the extended session. 
 The coefficient of the token's extended-session return, 0.17 alone, falls to
 $-0.03$ once the share's own after-hours return enters, while that of the
 pure-weekend return hardly moves (0.44 in C, 0.42 in G). During the extended
@@ -80,7 +81,7 @@ agree with the gap of their fund in 57.9\% of 121 cases ($p = 0.048$), SPYx in
 62.2\%, QQQx in 55.0\% and GLDx in 55.6\%, the last with a median of 8 traded
 hours out of 46. Pooled with the ten tokens, the agreement is 56.5\% on 778
 cases ($p = 0.021$), and with token fixed effects the tokens add 0.7 points to
-public information in the walk-forward (interval $-1.9$ to $+3.3$). With one year of weekends, the ETF tokens widen the evidence without changing the conclusion.
+public information in the walk-forward (interval $-1.9$ to $+3.3$). 
 
 \subsection{Common mood or token-specific information}
 
@@ -97,10 +98,10 @@ not from news about the firm. The gaps do not reverse during the reopening day
 
 \subsection{Methods of the course}
 
-Table~\ref{tab:methods} and Figure~\ref{fig:edges} compare the methods on the
-eight predictors of specification I. In the walk-forward, ridge reaches 63.0\%
-and LASSO 62.4\%, against 61.5\% without penalty, and no difference is
-significant. LASSO keeps the share's after-hours return, the NQ futures, the
+Table~\ref{tab:methods} compares the methods on the eight predictors of
+specification I. In the walk-forward, ridge reaches 63.0\% and LASSO 62.4\%,
+against 61.5\% without penalty, and no difference is significant (ridge minus
+logistic $+1.5$ points, interval $-0.6$ to $+3.9$). LASSO keeps the share's after-hours return, the NQ futures, the
 Sunday-evening token return and Bitcoin in all 34 windows, the pure-weekend
 return in 74\% of them and the extended-session return in none, which confirms
 specification G. The non-linear models do worse. The tree has a single split, on
@@ -119,18 +120,10 @@ Accuracy in percent and walk-forward probability scores (lower is better).}
 \end{center}
 \end{table}
 
-\begin{figure}[!tb]
-\centering
-\includegraphics[width=0.55\linewidth]{fig_edges}
-\caption{Walk-forward edge over the majority class, in points, with 95\%
-intervals from a bootstrap over the 34 dates.}
-\label{fig:edges}
-\end{figure}
 
-\subsection{An exploratory pattern}
 
-Split by fifths of the size of the token's move, the pure-weekend agreement is
+In an exploratory split by fifths of the size of the token's move, the pure-weekend agreement is
 about 50\% in the three smallest fifths, then 61.5\% and 67.2\% in the two largest,
-and still 65.3\% in the largest fifth without its five busiest weekends. This
-split was made after the trees had been read, so it is a description rather
-than evidence. It suggests that only large weekend moves carry direction.
+and still 65.3\% in the largest fifth without its five busiest weekends. It was
+made after the trees had been read, so it only describes a pattern in which
+large weekend moves carry direction.

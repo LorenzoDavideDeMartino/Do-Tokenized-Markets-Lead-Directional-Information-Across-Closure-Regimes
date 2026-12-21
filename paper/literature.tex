@@ -45,10 +45,9 @@ thin and prices are noisy, although individual trades carry more information tha
 trades during the day. A token traded between 16:00 and 20:00 on Friday competes with a live,
 if thin, market for the same share, hence the window $X^{\mathrm{ext}}$.
 
-For perpetual futures on equities, Li and Yuan~\cite{liyuan2026} find that a 1\% weekend change in the local price maps into
-a 0.7 to 0.9\% change in the reference price once the external price returns.
-Their outcome is a venue's reference price. Mine is the sign of the share's opening gap, with
-tokenized equities as the predictor.
+For perpetual futures on equities, a 1\% weekend change in the local price maps
+into a 0.7 to 0.9\% change in the reference price once the external price
+returns~\cite{liyuan2026}.
 
 \subsection{Bitcoin as a rival explanation}
 
@@ -56,9 +55,7 @@ A token may predict the gap simply because it moves with Bitcoin. Mourey, Shahro
 \c{S}oiman~\cite{mourey2025} find that negative weekend returns of 16 of 20
 cryptocurrencies predict a lower Monday S\&P~500 return while positive returns do
 not. Specification D therefore adds the weekend returns of Bitcoin
-and of USDT, in which each token is quoted. For Coinbase, Circle and Robinhood,
-whose value moves with crypto prices, the Bitcoin return is also news about the
-firm.
+and of USDT, in which each token is quoted. 
 
 \subsection{Tokenized equities}
 
@@ -85,12 +82,10 @@ Lin~\cite{lin2026} & 61 pairs (51 cointegrated), daily & Trading days only, week
 \end{center}
 \end{table}
 
-The estimates range from almost no relation to almost full pass-through, but the
-studies do not measure the same thing. They differ in price frequency, in the
-closure window and in the outcome, and the Cong et al.\ coefficient pools weekday
-nights and weekends. The daily measure of Dombrowski and Arshadi misses the final
-13 hours before the open, including Sunday evening and Monday
-morning~\cite{dombrowski2026b}. Lin notes that his daily design cannot
+The estimates range from almost no relation to almost full pass-through, because
+the studies differ in price frequency, closure window and outcome. The daily
+measure of Dombrowski and Arshadi misses the final 13 hours before the
+open~\cite{dombrowski2026b}, and Lin notes that his daily design cannot
 distinguish the relay of public news from off-hours discovery~\cite{lin2026}. To my knowledge, none of the studies in
 Table~\ref{tab:tokens} splits the closure into the extended session and the pure
 weekend and tests each part on the gap.
