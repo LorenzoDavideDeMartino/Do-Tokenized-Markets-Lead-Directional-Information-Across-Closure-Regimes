@@ -181,6 +181,15 @@ Whatever they show, the main conclusions rest on the tests of sections 3 and 4.
 5. **Types of weekends** (Lecture 12, step 4). Gaussian mixture on three numbers per weekend: the Bitcoin return, the average token return and the spread between tokens. The BIC chooses between 1 and 5 groups.
    The mixture was in the approved proposal, and section 6 used to rule it out because small groups cannot be compared precisely. This is still true. The mixture therefore only describes the weekends, and the agreement of a group with fewer than 10 weekends is not interpreted.
 
+**Results of these analyses**, added after they were run on 24 December 2026:
+
+1. Logistic regression: precision 61.9%, recall 71.4%, AUC 0.695. It is right in 50.9% of the smallest third of the gaps and 70.9% of the largest third, and in 79.1% of its most confident forecasts.
+2. Slope of the gap on `X_we`: 0.69 [0.22, 1.29], and 0.50 [0.24, 0.76] without the 1% largest gaps. With the eight predictors: 0.45 [0.16, 0.80] and 0.37 [0.14, 0.63].
+   Out of sample, the R squared is 7.1% [-18.5, 15.2] with `X_we` alone, 31.0% with public information and 31.8% with public information and the tokens.
+3. An agreement of 58.1% is found in 83% of the simulations, and one of 56.4%, close to the 56.3% observed for `X_we`, in 62%.
+4. Walk-forward accuracy: k nearest neighbours 61.5%, bagging 55.5%, neural network 62.4%, against 61.5% for the logistic regression. No difference is significant.
+5. The BIC prefers three groups of 58, 8 and 2 weekends. Two of them are below the limit of 10 weekends, so the groups are not interpreted.
+
 ## 4. Inference
 
 Two measures are used, and they are not interchangeable:
@@ -237,7 +246,7 @@ Two measures are used, and they are not interchangeable:
 |---|---|
 | H2: accuracy and beta increase with the token's trading depth | Tested on 15 December 2026 for the accuracy, with the value traded instead of the trade count, which Bybit's candles do not carry (`results/check_liquidity.csv`): 55.7%, 57.5% and 55.7% by thirds of value traded, so no increase. |
 | H3: accuracy increases with realised volatility, decreases with noise | Not tested. |
-| H4: beta is below 1, and part of the jump reverses after the open | Partly: the slope was announced here but had never been computed (noticed on 24 December 2026). The reversal is measured with H5: none (49.9% of days, slope −0.04). |
+| H4: beta is below 1, and part of the jump reverses after the open | Partly: the slope of the gap on `X_we` is 0.69 [0.22, 1.29] on all rows, so a slope of 1 is not excluded, and 0.50 [0.24, 0.76] without the 1% largest gaps. It was announced here but only computed on 24 December 2026. The reversal is measured with H5: none (49.9% of days, slope −0.04). |
 | H5: the effect is a clientele effect and disappears once the market move is controlled for | Tested (`results/rival_explanations.csv`). Each weekend, the mean over the ten tokens is taken out. The token-specific part of `X_we` agrees with the share-specific gap in 57.1% of cases (p = 0.0006), the common part is not significant (p = 0.13), and the gap does not reverse during the reopening day (49.9% of days). When the common part is removed with each token's own loading on the first principal component instead, the token-specific agreement falls to 52.7% (p = 0.13, `results/pca_tests.csv`). The clientele explanation is therefore not ruled out. |
 
 ## 6. What is not done, and why

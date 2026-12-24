@@ -1,0 +1,4 @@
+group,weekends,rows,average_bitcoin_return_%,average_token_return_%,average_spread_between_tokens_%,sign_agreement_%,expected_by_chance_%,p_value
+1,58,559,0.65,0.41,0.72,55.4,53.4,0.2133
+2,2,20,-6.21,-1.19,1.89,80.0,80.0,1.0
+3,8,78,-2.2,-1.15,1.01,56.4,60.0,0.904

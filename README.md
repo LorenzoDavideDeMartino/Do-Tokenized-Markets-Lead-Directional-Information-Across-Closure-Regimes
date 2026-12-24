@@ -21,6 +21,7 @@ The sample covers 10 tokens and 71 weekends (710 observations) from July 2025 to
 **Main finding.** During Friday's extended session the token relays the share.
 The return of the pure weekend agrees with the sign of the gap in 56.3% of the cases (permutation p = 0.032, 0.064 after a Holm adjustment over three windows).
 Out of sample, the tokens add at most about two points of accuracy to public information (Bitcoin, index futures on Sunday evening, the share after hours).
+Complementary analyses show that the weekend return is also related to the size of the gap, and that a sample of 68 weekends can only detect an agreement of about 58% or more reliably.
 
 **Deliverables.** The paper is [`paper/paper.pdf`](paper/paper.pdf) (source `paper/main.tex`). The recording is linked here: RECORDING_LINK_TO_ADD.
 
@@ -34,7 +35,7 @@ python run_all.py
 ```
 
 This rebuilds the panel, every result, the figures and the tables from the frozen data, without internet access and without any API key.
-It takes a few minutes on a laptop with 8 logical cores, and needs no GPU, no paid service and no other special resource.
+It takes about six minutes on a laptop with 8 logical cores, and needs no GPU, no paid service and no other special resource.
 Two runs give the same numbers, because every random draw uses the seed of `code/settings.py`.
 
 ## The data: frozen by default, live on request
@@ -82,6 +83,7 @@ Each stage is a separate script that reads what the previous one wrote. It can b
 | 2 | `code/2_build_panel.py` | turns the raw prices into one row per token and weekend | `results/panel.csv` |
 | 3 | `code/3_test_token_signal.py` | sign agreement, permutation tests, nested logistic regressions, checks | nine tables in `results/` |
 | 4 | `code/4_compare_course_methods.py` | the other methods of the course on the same splits | tables in `results/` |
+| 5 | `code/5_complementary_analyses.py` | where the models are wrong, size of the gap, power of the test, types of weekends | seven tables in `results/` |
 | 6 | `code/6_make_figures_and_tables.py` | figures and tables of the paper | `figures/`, `paper/tables/` |
 
 **[`PIPELINE.md`](PIPELINE.md) describes every transformation of the data, step by step, with the name of each result file.**
@@ -96,7 +98,11 @@ code/
   settings.py                    frozen or live data, tokens, hours of the windows, exclusion rules, seed
   shared_functions.py            the clean sample, the out-of-sample splits, the permutation test and the bootstrap
   1_download_data.py ... 6_make_figures_and_tables.py
-notebooks/                       the same stages explained with their results (they read results/, they compute nothing new)
+notebooks/                       the project explained step by step, with its results (to read after the README)
+  01_raw_data.ipynb                         the raw files, and whether the tokens trade at weekends
+  02_from_prices_to_panel.ipynb             one row of the panel built by hand, and the exclusions
+  03_does_the_token_predict_the_gap.ipynb   the permutation test, the regressions and the checks
+  04_course_methods_and_errors.ipynb        the other methods of the course, the errors, the size of the gap, the power
 data/frozen/                     the raw files of the paper, never modified
 results/                         the tables written by the scripts
 figures/                         the figures written by stage 6

@@ -7,6 +7,7 @@ The numbers are those of the frozen data (last weekend used: Friday 4 December 2
 data/frozen/  --(2_build_panel.py)-->  results/panel.csv  --(shared_functions.py: exclusions)-->  sample of 657 rows
 sample        --(3_test_token_signal.py)-->          tests of the paper                  --> results/
 sample        --(4_compare_course_methods.py)-->     methods of the course               --> results/
+sample        --(5_complementary_analyses.py)-->     errors, size, power, weekend types  --> results/
 results/      --(6_make_figures_and_tables.py)-->    figures/ and paper/tables/
 ```
 
@@ -102,13 +103,24 @@ The outcome `gap_is_positive` is 1 in 52.7% of the rows.
 
 All models use the eight predictors of specification I and the same splits, benchmark and bootstrap as stage 3.
 
-1. **Settings by cross-validation.** On the training rows only, with five folds made of whole weekends (`GroupKFold`). LASSO and ridge choose their penalty among 20 values on the log-loss. The tree (depth 1 to 3, at least 20 or 50 rows per leaf) and AdaBoost on trees of depth 1 (50 or 200 rounds, learning rate 0.1 or 1) are chosen on the Brier score.
+1. **Settings by cross-validation.** On the training rows only, with five folds made of whole weekends (`GroupKFold`). LASSO and ridge choose their penalty among 20 values on the log-loss. The tree (depth 1 to 3, at least 20 or 50 rows per leaf) and AdaBoost on trees of depth 1 (50 or 200 rounds, learning rate 0.1 or 1) are chosen on the Brier score, and so are the k nearest neighbours (k = 15, 35 or 75), bagging (100 trees, at least 20 or 50 rows per leaf) and the neural network (one hidden layer of 8 neurons, penalty 1, 10 or 100).
 2. **Gaussian process classifier.** RBF kernel on standardised predictors. Its scale and length maximise the likelihood of the training rows.
-3. **Scores** -> `course_methods_accuracy.csv`, `course_methods_probability_scores.csv`. Accuracy, and for the probabilities the Brier score (p - y)^2 and the log-loss, with bootstrap intervals of the differences.
+3. **Scores** -> `course_methods_accuracy.csv`, `course_methods_probability_scores.csv`. Accuracy, and for the probabilities the Brier score (p - y)^2 and the log-loss, with bootstrap intervals of the differences. The 330 walk-forward forecasts of every model are kept in `course_methods_forecasts.csv` for stage 5.
 4. **What the penalties keep** -> `lasso_and_ridge_coefficients.csv`. The share of the 34 walk-forward fits in which LASSO gives each predictor a non-zero coefficient, and the coefficients fitted on the first 80% of the weekends.
 5. **Inside the trees** -> `decision_tree_rules.txt`, `tree_and_adaboost_importance.csv`. Tree and AdaBoost fitted on the first 80% of the weekends: chosen settings, rules and importances.
 6. **Principal components** -> `pca_explained_variance.csv`, `pca_loadings.csv`, `pca_tests.csv`. A table of the pure weekend returns with one row per weekend and one column per token. A missing cell gets the mean of the other tokens of that weekend. Each column is standardised and a PCA is fitted. The first component is turned back into returns, which splits each token's move into a common part and the rest, and both parts are tested against the gap with the permutation test.
 7. **By size of the move (exploratory)** -> `sign_agreement_by_move_size.csv`. Rows split into five groups of equal size by the size of the token's move, with the agreement and the permutation p-value of each group.
+
+## Stage 5. Complementary analyses (`code/5_complementary_analyses.py`)
+
+Decided on 24 December 2026, after the results above had been read, and written in `analysis_plan.md` before being run.
+
+1. **Classification scores** -> `classification_scores.csv`. For each model, on the 330 walk-forward forecasts: the four cells of the confusion matrix (the positive class is a rise), precision, recall, F1 and AUC.
+2. **Errors of the logistic regression** -> `logistic_errors_by_group.csv`. Accuracy of the model with eight predictors by size of the gap (thirds), by direction, by confidence (thirds of the distance between the probability and 50%) and by token, with a bootstrap interval over weekends.
+3. **Size of the gap** -> `pass_through_slopes.csv`. Linear regressions of the gap (not of its sign) on the token returns, then with public information, on all rows and without the 1% largest gaps. The intervals come from the bootstrap over weekends: each sample of weekends gives new slopes.
+4. **Size of the gap, out of sample** -> `pass_through_out_of_sample.csv`. In the walk-forward, 1 - (sum of squared errors of the regression) / (sum of squared errors of the average past gap).
+5. **Power of the permutation test** -> `power_of_permutation_test.csv`. For each strength b, 1000 artificial samples: signal = b x real gap + real token returns of another weekend, both in standard deviations. The table gives the average sign agreement and the share of samples in which the permutation test (1000 shuffles) has a p-value below 5%.
+6. **Types of weekends** -> `weekend_types_bic.csv`, `weekend_types.csv`. Gaussian mixtures with 1 to 5 groups on three standardised numbers per weekend (Bitcoin return, average token return, spread between tokens). The BIC chooses the number of groups, then the table describes each group and its sign agreement.
 
 ## Stage 6. Figures and tables (`code/6_make_figures_and_tables.py`)
 

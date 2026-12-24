@@ -6,9 +6,13 @@
 #   LASSO and ridge (Lecture 4)               which predictors survive a penalty?
 #   Decision tree and AdaBoost (Lecture 6)    does a non-linear model find more?
 #   Gaussian process classifier (Lecture 10)  are its probabilities better?
+#   k nearest neighbours (Lecture 6)          do similar weekends have similar gaps?
+#   Bagging (Lecture 6)                       does averaging many trees make the tree more stable?
+#   Neural network (Lecture 7)                does a small network find more?
 #   Principal components (Lecture 11)         how much of the weekend move is common to the ten tokens?
 #
-# Reads results/panel.csv and writes nine files in results/ (the name of each file is in main(), at the end).
+# The last three models were added on 24 December 2026, after the results of the other models had been read.
+# Reads results/panel.csv and writes ten files in results/ (the name of each file is in main(), at the end).
 # This file was drafted by Claude (Anthropic) at the author's request (see the appendix of the paper).
 
 import warnings
@@ -17,12 +21,14 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 from sklearn.decomposition import PCA
-from sklearn.ensemble import AdaBoostClassifier
+from sklearn.ensemble import AdaBoostClassifier, BaggingClassifier
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.gaussian_process import GaussianProcessClassifier
 from sklearn.gaussian_process.kernels import RBF, ConstantKernel
 from sklearn.linear_model import LogisticRegressionCV
 from sklearn.model_selection import GridSearchCV, GroupKFold
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, export_text
@@ -39,7 +45,7 @@ OUTCOME = "gap_is_positive"
 # ---------------------------------------------------------------- 1. The models and their settings
 
 def weekend_folds(training_rows):
-    # Five cross-validation folds made of whole weekends.
+    # Course, Lecture 4 (5-fold cross-validation), with folds made of whole weekends.
     # Ordinary folds would put tokens of the same weekend on both sides, and the settings would look better than they are.  # <- AI (Claude)
     return list(GroupKFold(n_splits=5).split(training_rows, groups=training_rows["friday"]))
 
@@ -79,6 +85,28 @@ def make_gaussian_process(training_rows):
     return make_pipeline(StandardScaler(), GaussianProcessClassifier(kernel, random_state=RANDOM_SEED))
 
 
+def make_nearest_neighbours(training_rows):
+    # Course, Lecture 6 (auto_class_knn.py): the forecast is the vote of the k most similar past rows. The predictors must be standardised.
+    settings = {"kneighborsclassifier__n_neighbors": [15, 35, 75]}
+    neighbours = make_pipeline(StandardScaler(), KNeighborsClassifier())
+    return GridSearchCV(neighbours, settings, cv=weekend_folds(training_rows), scoring="neg_brier_score")
+
+
+def make_bagging(training_rows):
+    # Course, Lecture 6 (bagging.py): 100 trees, each one fitted on another random draw of the rows, and the average of their probabilities.
+    settings = {"estimator__min_samples_leaf": [20, 50]}
+    trees = BaggingClassifier(DecisionTreeClassifier(), n_estimators=100, random_state=RANDOM_SEED)
+    return GridSearchCV(trees, settings, cv=weekend_folds(training_rows), scoring="neg_brier_score")
+
+
+def make_neural_network(training_rows):
+    # Course, Lecture 7 (multilayer perceptron): one hidden layer of 8 neurons, because about 500 rows cannot train a deep network.
+    # The penalty alpha replaces early stopping, which would need validation weekends taken out of a small sample.     # <- AI (Claude)
+    settings = {"mlpclassifier__alpha": [1.0, 10.0, 100.0]}
+    network = make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(8,), solver="lbfgs", max_iter=2000, random_state=RANDOM_SEED))
+    return GridSearchCV(network, settings, cv=weekend_folds(training_rows), scoring="neg_brier_score")
+
+
 MODELS = {
     "logistic": lambda training_rows: make_logistic_regression(),
     "lasso": make_lasso,
@@ -86,6 +114,9 @@ MODELS = {
     "tree": make_tree,
     "adaboost": make_adaboost,
     "gaussian_process": make_gaussian_process,
+    "nearest_neighbours": make_nearest_neighbours,
+    "bagging": make_bagging,
+    "neural_network": make_neural_network,
 }
 
 
@@ -268,6 +299,8 @@ def main():
     show_and_save(pd.concat([accuracy_table(*evaluation) for evaluation in evaluations]), "Accuracy of every method", "course_methods_accuracy.csv")
     show_and_save(pd.concat([score_table(*evaluation) for evaluation in evaluations]), "Quality of the probabilities",
                   "course_methods_probability_scores.csv")
+
+    walk_forecasts.to_csv(f"{RESULTS_FOLDER}/course_methods_forecasts.csv", index=False)       # read by stage 5, to look at the errors
 
     training_weekends, test_weekends = train_test_splits(sample["friday"].unique(), "80/20 test part")[0]
     training_rows, _ = split_rows(sample, training_weekends, test_weekends)

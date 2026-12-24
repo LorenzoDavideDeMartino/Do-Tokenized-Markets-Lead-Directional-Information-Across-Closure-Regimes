@@ -1,0 +1,23 @@
+sample,regression,predictor,slope,interval_low,interval_high,r_squared_%,rows
+all rows,weekend only,token_return_weekend,0.687,0.218,1.288,10.1,657
+all rows,extended session and weekend,token_return_extended_session,1.481,0.499,2.45,27.2,657
+all rows,extended session and weekend,token_return_weekend,0.705,0.298,1.105,27.2,657
+all rows,tokens and public information,token_return_extended_session,0.457,-0.139,1.023,37.7,657
+all rows,tokens and public information,token_return_weekend,0.447,0.163,0.8,37.7,657
+all rows,tokens and public information,token_return_sunday_evening,0.4,-0.079,0.916,37.7,657
+all rows,tokens and public information,bitcoin_return_weekend,0.079,-0.073,0.206,37.7,657
+all rows,tokens and public information,usdt_return_weekend,-0.885,-15.073,10.533,37.7,657
+all rows,tokens and public information,sp500_futures_return_sunday,0.098,-2.921,3.291,37.7,657
+all rows,tokens and public information,nasdaq_futures_return_sunday,0.754,-1.311,3.123,37.7,657
+all rows,tokens and public information,share_return_after_hours,1.209,0.522,1.923,37.7,657
+without the 1% largest gaps,weekend only,token_return_weekend,0.498,0.239,0.755,9.2,650
+without the 1% largest gaps,extended session and weekend,token_return_extended_session,0.773,0.323,1.183,15.3,650
+without the 1% largest gaps,extended session and weekend,token_return_weekend,0.53,0.295,0.76,15.3,650
+without the 1% largest gaps,tokens and public information,token_return_extended_session,0.176,-0.198,0.575,27.9,650
+without the 1% largest gaps,tokens and public information,token_return_weekend,0.367,0.142,0.632,27.9,650
+without the 1% largest gaps,tokens and public information,token_return_sunday_evening,0.607,0.266,0.995,27.9,650
+without the 1% largest gaps,tokens and public information,bitcoin_return_weekend,0.108,-0.017,0.233,27.9,650
+without the 1% largest gaps,tokens and public information,usdt_return_weekend,-3.587,-14.318,6.83,27.9,650
+without the 1% largest gaps,tokens and public information,sp500_futures_return_sunday,0.08,-2.174,2.518,27.9,650
+without the 1% largest gaps,tokens and public information,nasdaq_futures_return_sunday,0.345,-1.211,2.078,27.9,650
+without the 1% largest gaps,tokens and public information,share_return_after_hours,0.838,0.239,1.363,27.9,650

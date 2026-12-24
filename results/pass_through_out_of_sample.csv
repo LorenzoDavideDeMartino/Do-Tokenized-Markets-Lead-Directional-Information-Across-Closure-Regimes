@@ -1,0 +1,4 @@
+regression,out_of_sample_r_squared_%,interval_low_%,interval_high_%,weekends
+weekend only,7.1,-18.5,15.2,34
+public information (H),31.0,4.3,38.2,34
+public information and tokens (I),31.8,4.4,38.7,34

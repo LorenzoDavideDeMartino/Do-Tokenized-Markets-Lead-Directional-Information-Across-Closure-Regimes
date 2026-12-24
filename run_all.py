@@ -17,6 +17,7 @@ STAGES = [
     ("2. Build the panel", "code/2_build_panel.py"),
     ("3. Test the signal of the tokens", "code/3_test_token_signal.py"),
     ("4. Compare the methods of the course", "code/4_compare_course_methods.py"),
+    ("5. Complementary analyses", "code/5_complementary_analyses.py"),
     ("6. Make the figures and tables", "code/6_make_figures_and_tables.py"),
 ]
 if USE_LIVE_DATA:

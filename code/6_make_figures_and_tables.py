@@ -51,7 +51,8 @@ LABEL_OF_WINDOW = {
     "nasdaq_futures_return_sunday": "NQ futures, Sun 18-20",
 }
 LABEL_OF_MODEL = {"majority": "Majority class", "logistic": "Logistic", "lasso": "LASSO", "ridge": "Ridge", "tree": "Tree",
-                  "adaboost": "AdaBoost", "gaussian_process": "GPC"}
+                  "adaboost": "AdaBoost", "gaussian_process": "GPC", "nearest_neighbours": "kNN", "bagging": "Bagging",
+                  "neural_network": "Neural network"}
 
 
 def read_results(file_name):

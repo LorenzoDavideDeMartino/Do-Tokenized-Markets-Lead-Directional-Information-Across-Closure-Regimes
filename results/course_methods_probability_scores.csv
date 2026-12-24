@@ -13,6 +13,12 @@ evaluation,comparison,value,interval_low,interval_high
 80/20 test part,"adaboost, log_loss",0.6842,,
 80/20 test part,"gaussian_process, brier",0.2363,,
 80/20 test part,"gaussian_process, log_loss",0.6704,,
+80/20 test part,"nearest_neighbours, brier",0.2249,,
+80/20 test part,"nearest_neighbours, log_loss",0.6369,,
+80/20 test part,"bagging, brier",0.2754,,
+80/20 test part,"bagging, log_loss",0.7507,,
+80/20 test part,"neural_network, brier",0.2187,,
+80/20 test part,"neural_network, log_loss",0.6374,,
 80/20 test part,"logistic - majority, brier",-0.0298,-0.0716,0.0173
 80/20 test part,"logistic - majority, log_loss",-0.0592,-0.1616,0.0601
 80/20 test part,"gaussian_process - majority, brier",-0.0146,-0.0394,0.0113
@@ -35,6 +41,12 @@ walk-forward,"adaboost, brier",0.2413,,
 walk-forward,"adaboost, log_loss",0.674,,
 walk-forward,"gaussian_process, brier",0.2409,,
 walk-forward,"gaussian_process, log_loss",0.6767,,
+walk-forward,"nearest_neighbours, brier",0.2285,,
+walk-forward,"nearest_neighbours, log_loss",0.6473,,
+walk-forward,"bagging, brier",0.2532,,
+walk-forward,"bagging, log_loss",0.7045,,
+walk-forward,"neural_network, brier",0.2255,,
+walk-forward,"neural_network, log_loss",0.6443,,
 walk-forward,"logistic - majority, brier",-0.0255,-0.0609,0.0146
 walk-forward,"logistic - majority, log_loss",-0.0548,-0.1388,0.0409
 walk-forward,"gaussian_process - majority, brier",-0.0101,-0.0432,0.0271
