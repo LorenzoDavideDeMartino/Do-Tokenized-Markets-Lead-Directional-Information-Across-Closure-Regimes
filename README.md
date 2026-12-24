@@ -37,7 +37,8 @@ python run_all.py
 This rebuilds the panel, every result, the figures and the tables from the frozen data, without internet access and without any API key.
 It takes about six minutes on a laptop with 8 logical cores, and needs no GPU, no paid service and no other special resource.
 Two runs give the same numbers, because every random draw uses the seed of `code/settings.py`.
-Stage 3 prints one convergence warning of scikit-learn. It concerns one fit out of 910, and another solver gives the same forecasts.
+The terminal shows the main tables only. The full output of every stage is written to `run_log.txt`, and a script that is run alone, for example `python code/3_test_token_signal.py`, prints all its tables.
+Two stages give a scikit-learn warning, kept in `run_log.txt`. In stage 3, one fit out of 910 does not fully converge, and another solver gives the same forecasts. In stage 4, the message only announces a change in a future version of scikit-learn.
 
 ## The data: frozen by default, live on request
 
