@@ -10,9 +10,7 @@
 #   token_return_premarket           04:00 to 09:00                   described only, never used as a predictor   (X_pre)
 #
 # The target is the reopening gap of the share: the open of the next trading day divided by Friday's close, minus one.
-#
 # Reads the raw files of data/frozen/ and writes results/panel.csv. PIPELINE.md describes each step.
-# This file was drafted by Claude (Anthropic) at the author's request (see the appendix of the paper).
 
 import os
 
@@ -24,8 +22,6 @@ from settings import (DATA_FOLDER, RESULTS_FOLDER, NEW_YORK, SHARE_OF_TOKEN, FUN
 
 ONE_HOUR = pd.Timedelta(hours=1)
 
-
-# ---------------------------------------------------------------- 1. Reading the raw files
 
 def read_hourly_prices(file_name):
     # The raw files store the opening time of each candle in Unix seconds (UTC). We convert it to New York time.
@@ -39,8 +35,6 @@ def read_daily_prices(share):
     daily_prices = pd.read_csv(f"{DATA_FOLDER}/ref_{share}_1d.csv", parse_dates=["date"])
     return daily_prices.set_index("date")
 
-
-# ---------------------------------------------------------------- 2. Prices and returns
 
 def new_york_time(day, hour):
     return pd.Timestamp(f"{day} {hour}:00", tz=NEW_YORK)
@@ -65,8 +59,6 @@ def share_return_after_hours(share_candles, friday):
     evening_close = friday_candles.loc[~is_regular & is_over_by_20h, "close"].iloc[-1]
     return evening_close / regular_close - 1
 
-
-# ---------------------------------------------------------------- 3. One row per weekend
 
 def build_rows_of_token(token, share, venue, token_candles, events, public_candles):
     daily_prices = read_daily_prices(share)

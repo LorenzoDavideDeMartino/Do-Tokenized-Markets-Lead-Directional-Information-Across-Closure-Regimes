@@ -1,7 +1,6 @@
 # Functions used by several scripts: the clean sample, the logistic regression, the out-of-sample splits and the two resampling tests.
 #
 # They live here so that every script uses exactly the same sample, the same splits and the same tests (Requirement 4.9).
-# This file was drafted by Claude (Anthropic) at the author's request (see the appendix of the paper).
 
 import numpy as np
 import pandas as pd
@@ -11,8 +10,6 @@ from sklearn.preprocessing import StandardScaler
 
 from settings import (RESULTS_FOLDER, RANDOM_SEED, SMALLEST_GAP, MIN_SESSIONS_SINCE_LISTING, TRAINING_SHARE, NUMBER_OF_DRAWS)
 
-
-# ---------------------------------------------------------------- 1. The clean sample
 
 def load_clean_sample(with_etf_tokens=False):
     # The panel of stage 2 without the rows that the analysis plan excludes.
@@ -36,8 +33,6 @@ def load_clean_sample(with_etf_tokens=False):
     return sample
 
 
-# ---------------------------------------------------------------- 2. The logistic regression
-
 def make_logistic_regression():
     # Course, Lecture 6 (auto_class.py) and Lecture 9 (recap on classification): logistic regression with scikit-learn.
     # The pipeline standardises the predictors with the mean and the standard deviation of the training rows only.
@@ -49,8 +44,6 @@ def majority_class(training_rows):
     # The benchmark to beat: always predict the outcome that was the more frequent one in the training rows.
     return int(training_rows["gap_is_positive"].mean() >= 0.5)
 
-
-# ---------------------------------------------------------------- 3. The out-of-sample splits
 
 def train_test_splits(weekends, evaluation):
     # Returns a list of (training weekends, test weekends), always in the order of time.
@@ -76,8 +69,6 @@ def accuracy(forecasts, model):
     # Share of the forecasts of one model that match the outcome.
     return float((forecasts[model] == forecasts["gap_is_positive"]).mean())
 
-
-# ---------------------------------------------------------------- 4. Sign agreement and its permutation test
 
 def sign_agreement(first, second):
     # Share of the pairs in which the two values have the same sign.
@@ -114,8 +105,6 @@ def permutation_test_by_weekend(sample, signal_column, outcome_column="reopening
         shuffled[draw] = sign_agreement(signal.ravel(), outcome[weekend_order].ravel())
     return {"observed": observed, "expected_by_chance": float(shuffled.mean()), "p_value": permutation_p_value(shuffled, observed)}
 
-
-# ---------------------------------------------------------------- 5. Bootstrap over weekends
 
 def draw_weekends(number_of_weekends):
     # Each line is one bootstrap sample: as many weekends as in the data, drawn with replacement.

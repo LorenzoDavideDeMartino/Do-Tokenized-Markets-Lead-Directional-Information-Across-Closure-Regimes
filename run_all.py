@@ -4,9 +4,7 @@
 # To analyse fresh prices instead, set USE_LIVE_DATA = True in code/settings.py. The results then go to results_live/.
 #
 # Each stage is a separate script that reads what the previous one wrote. If a stage fails, the run stops there.
-# The terminal shows the main tables only. The full output of every stage is in run_log.txt,
-# and a script that is run alone, for example python code/3_test_token_signal.py, prints all its tables.
-# This file was drafted by Claude (Anthropic) at the author's request (see the appendix of the paper).
+# The terminal shows the main tables only. The full output of every stage is in run_log.txt, and a script that is run alone, for example python code/3_test_token_signal.py, prints all its tables.
 
 import subprocess
 import sys
@@ -28,10 +26,7 @@ if USE_LIVE_DATA:
     STAGES.insert(0, ("1. Download fresh prices (about 8 minutes)", "code/1_download_data.py"))
 
 
-# ---------------------------------------------------------------------------------------------------------------------
 # The tables shown in the terminal. They are read from the result files, so nothing is computed here.
-# ---------------------------------------------------------------------------------------------------------------------
-
 def read_result(name):
     return pd.read_csv(f"{RESULTS_FOLDER}/{name}.csv")
 
@@ -94,10 +89,8 @@ def show_main_results(script, output):
         print(output.strip().split("\n")[-1])           # the last line: what was written
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-# Run the stages
-# ---------------------------------------------------------------------------------------------------------------------
 
+# Run the stages
 with open("run_log.txt", "w", encoding="utf-8") as log:
     for title, script in STAGES:
         print(f"\n{title}", flush=True)

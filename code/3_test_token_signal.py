@@ -8,7 +8,6 @@
 #   Step 6. Three checks asked by the teaching assistant: token fixed effects, liquidity, and the ETF tokens.
 #
 # Reads results/panel.csv and writes nine tables in results/ (the name of each file is in main(), at the end).
-# This file was drafted by Claude (Anthropic) at the author's request (see the appendix of the paper).
 
 import numpy as np
 import pandas as pd
@@ -74,8 +73,6 @@ COMPARISONS = [
 ]
 
 
-# ---------------------------------------------------------------- Step 1. Sign agreement of each window
-
 def holm_adjustment(p_values):
     # Testing three windows gives three chances to be lucky. Holm multiplies the smallest p-value by 3, the next one by 2 and the last one by 1.
     # An adjusted p-value is never smaller than the one before it.      # <- AI (Claude): added after an independent review of the first results
@@ -96,8 +93,6 @@ def test_each_window(sample):
     table.loc[is_main, "p_value_holm"] = holm_adjustment(table.loc[is_main, "p_value"]).round(4)
     return table
 
-
-# ---------------------------------------------------------------- Step 2. Each token alone
 
 def test_each_token(sample):
     # With ten tokens, the best one looks good by luck alone. In each shuffle we therefore keep the best agreement among the ten tokens,
@@ -120,8 +115,6 @@ def test_each_token(sample):
                           "p_value_best_of_ten": [round(permutation_p_value(best_of_ten, value), 4) for value in observed]})
     return table.sort_values("sign_agreement_%", ascending=False)
 
-
-# ---------------------------------------------------------------- Steps 3 and 4. Logistic regressions
 
 def forecast_out_of_sample(sample, predictors_of_model, evaluation):
     # Fits each logistic regression on the training weekends and predicts the test weekends.
@@ -156,8 +149,6 @@ def add_coefficients(table, fitted_models):
     return table
 
 
-# ---------------------------------------------------------------- Step 5. Rival explanations
-
 def test_rival_explanations(sample):
     table = []
 
@@ -185,8 +176,6 @@ def test_rival_explanations(sample):
                       "rows": len(rows), "slope_of_day_on_gap": round(float(slope), 3)})
     return pd.DataFrame(table)
 
-
-# ---------------------------------------------------------------- Step 6. The checks of the teaching assistant
 
 def check_token_fixed_effects(sample, sample_name):
     # <- TA: "asset fixed effects". Each token gets its own 0/1 column, so it has its own baseline chance of a rise.
@@ -242,8 +231,6 @@ def check_etf_tokens(sample_with_etfs):
         table.append(weekend_agreement_on(etf_rows[etf_rows["token"] == token], token))
     return pd.DataFrame(table)
 
-
-# ---------------------------------------------------------------- Run every step and save the tables
 
 def show_and_save(table, title, file_name):
     print(f"\n{title}")

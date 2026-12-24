@@ -5,7 +5,6 @@
 # two years of hourly prices: a download from scratch would slowly lose the first weekends of the project.
 #
 # All the sources are public and need no account and no API key: Bybit, Kraken and Yahoo Finance.
-# This file was drafted by Claude (Anthropic) at the author's request (see the appendix of the paper).
 
 import os
 import shutil
@@ -35,8 +34,6 @@ def add_new_hours(new_prices, file_name):
     all_prices.to_csv(path, index=False)
     print(f"  {file_name:28s} {len(all_prices)} hours")
 
-
-# ---------------------------------------------------------------- 1. The tokens
 
 def download_bybit_token(token):
     # Bybit returns at most 1000 hourly candles per request, the newest first.
@@ -86,8 +83,6 @@ def download_tokens():
     for token in FUND_OF_ETF_TOKEN:
         add_new_hours(download_kraken_token(token), f"kraken_{token}_60.csv")
 
-
-# ---------------------------------------------------------------- 2. The shares, the public information and the events
 
 def download_yahoo_hours(ticker, with_extended_session=False):
     # Course, Lecture 4 (Stock_prediction_ML_Lecture4): yfinance. Yahoo Finance keeps two years (730 days) of hourly prices.

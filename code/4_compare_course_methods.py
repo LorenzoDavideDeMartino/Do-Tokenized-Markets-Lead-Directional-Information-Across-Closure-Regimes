@@ -13,7 +13,6 @@
 #
 # The last three models were added on 24 December 2026, after the results of the other models had been read.
 # Reads results/panel.csv and writes ten files in results/ (the name of each file is in main(), at the end).
-# This file was drafted by Claude (Anthropic) at the author's request (see the appendix of the paper).
 
 import warnings
 
@@ -41,8 +40,6 @@ PREDICTORS = ["token_return_extended_session", "token_return_weekend", "bitcoin_
               "token_return_sunday_evening", "sp500_futures_return_sunday", "nasdaq_futures_return_sunday", "share_return_after_hours"]
 OUTCOME = "gap_is_positive"
 
-
-# ---------------------------------------------------------------- 1. The models and their settings
 
 def weekend_folds(training_rows):
     # Course, Lecture 4 (5-fold cross-validation), with folds made of whole weekends.
@@ -120,8 +117,6 @@ MODELS = {
 }
 
 
-# ---------------------------------------------------------------- 2. Forecasts and scores
-
 def fit_and_forecast(training_rows, test_rows):
     # Fits every model on the training weekends. Returns its 0/1 forecasts and its probabilities of a rise on the test weekends.
     # Also returns the coefficients of the LASSO, to see which predictors it keeps.
@@ -195,8 +190,6 @@ def score_table(forecasts, evaluation):
     return table
 
 
-# ---------------------------------------------------------------- 3. A look inside the models
-
 def penalised_coefficients(test_coefficients, walk_forward_coefficients, training_rows):
     # How often LASSO keeps each predictor in the walk-forward, and the coefficients fitted on the first 80% of the weekends.
     ridge = make_ridge(training_rows).fit(training_rows[PREDICTORS], training_rows[OUTCOME])
@@ -221,8 +214,6 @@ def look_inside_the_trees(training_rows):
              + export_text(tree.best_estimator_, feature_names=PREDICTORS, decimals=4))
     return importance.sort_values("adaboost_importance", ascending=False), rules
 
-
-# ---------------------------------------------------------------- 4. Principal components of the weekend returns
 
 def principal_components(sample):
     # Course, Lecture 11 (PCA.py and Principal_ComponentAnalysis_01.ipynb): what do the ten tokens have in common over a weekend?
@@ -266,8 +257,6 @@ def principal_components(sample):
     return explained_variance, loadings, pd.DataFrame(tests)
 
 
-# ---------------------------------------------------------------- 5. Do large moves carry more information?
-
 def agreement_by_size_of_move(sample):
     # The rows are sorted by the size of the token's move and cut into five groups of equal size. Exploratory: five groups are looked at.
     table = []
@@ -281,8 +270,6 @@ def agreement_by_size_of_move(sample):
                           "sign_agreement_%": round(100 * test["observed"], 1), "p_value": round(test["p_value"], 4)})
     return pd.DataFrame(table)
 
-
-# ---------------------------------------------------------------- Run every step and save the tables
 
 def show_and_save(table, title, file_name):
     print(f"\n{title}")

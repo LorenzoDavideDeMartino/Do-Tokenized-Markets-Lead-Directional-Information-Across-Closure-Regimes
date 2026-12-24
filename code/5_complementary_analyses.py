@@ -6,7 +6,6 @@
 #   Step 4. Are there types of weekends? Gaussian mixture on the weekends, with the number of groups chosen by the BIC.
 #
 # Reads results/panel.csv and results/course_methods_forecasts.csv, and writes seven tables in results/ (see main(), at the end).
-# This file was drafted by Claude (Anthropic) at the author's request, then reviewed and run by the author.
 
 import numpy as np
 import pandas as pd
@@ -25,8 +24,6 @@ PUBLIC_INFORMATION = ["bitcoin_return_weekend", "usdt_return_weekend", "sp500_fu
                       "share_return_after_hours"]
 TOKEN_WINDOWS = ["token_return_extended_session", "token_return_weekend", "token_return_sunday_evening"]
 
-
-# ---------------------------------------------------------------- Step 1. Where the models are wrong
 
 def classification_scores(forecasts):
     # Course, Lecture 6 (CompQualityMeasures.py). The positive class is a rise: the share opens above Friday's close.
@@ -67,8 +64,6 @@ def errors_of_the_logistic_regression(forecasts, sample):
                           "median_size_of_gap_%": round(100 * rows["reopening_gap"].abs().median(), 2)})
     return pd.DataFrame(table)
 
-
-# ---------------------------------------------------------------- Step 2. The size of the gap
 
 def bootstrap_slopes(rows, predictors):
     # Course, Lecture 4 (normal equations): slopes = (X'X)^-1 X'y. A bootstrap sample adds up the X'X and the X'y of the weekends it contains.
@@ -129,8 +124,6 @@ def out_of_sample_r_squared(sample):
     return pd.DataFrame(table)
 
 
-# ---------------------------------------------------------------- Step 3. What the sample can detect
-
 def simulate_one_strength(strength, returns, gaps, simulations=1000, shuffles=1000):
     # Builds artificial tokens with a known link to the gaps, and counts how often the permutation test finds this link at the 5% level.
     random_generator = np.random.default_rng(RANDOM_SEED)
@@ -167,8 +160,6 @@ def power_of_the_test(sample):
     return pd.DataFrame(Parallel(n_jobs=NUMBER_OF_CORES)(delayed(simulate_one_strength)(strength, returns, gaps) for strength in strengths))
 
 
-# ---------------------------------------------------------------- Step 4. Types of weekends
-
 def types_of_weekends(sample):
     # Course, Lecture 12 (GMM_scikit_example.py, and the slide on the BIC): a mixture of Gaussians, with the number of groups that the BIC prefers.
     # Each weekend is described by three numbers. The gap is not one of them, so the groups do not know the outcome.
@@ -196,8 +187,6 @@ def types_of_weekends(sample):
                       "p_value": round(test["p_value"], 4)})
     return bic_table, pd.DataFrame(table)
 
-
-# ---------------------------------------------------------------- Run every step and save the tables
 
 def show_and_save(table, title, file_name):
     print(f"\n{title}")

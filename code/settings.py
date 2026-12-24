@@ -1,7 +1,6 @@
 # Settings shared by every script: which data are used, the tokens, the hours of each window, and the exclusion rules.
 #
 # Every script is run from the root of the repository, so the folders below are relative to it.
-# This file was drafted by Claude (Anthropic) at the author's request (see the appendix of the paper).
 #
 # How to read the origin marks in the code:
 #   "# Course, Lecture N"  the method, and often the scikit-learn call, follows the course material named on that line
@@ -10,8 +9,6 @@
 
 import os
 
-
-# ---------------------------------------------------------------- 1. Which data
 
 # False: use the frozen files of data/frozen/. This is the version of the paper, and it needs no internet access.
 # True: download fresh prices into data/live/ and analyse them. The frozen files and the results of the paper stay untouched.
@@ -34,8 +31,6 @@ else:
     LAST_FRIDAY = "2026-12-04"      # the last weekend of the paper: it reopened on 7 December, and the data were downloaded on 11 December
 
 
-# ---------------------------------------------------------------- 2. The assets
-
 # The ten tokens traded on Bybit, and the share that each one follows.
 SHARE_OF_TOKEN = {
     "AAPLXUSDT": "AAPL", "AMZNXUSDT": "AMZN", "COINXUSDT": "COIN", "CRCLXUSDT": "CRCL", "GOOGLXUSDT": "GOOGL",
@@ -50,8 +45,6 @@ FUND_OF_ETF_TOKEN = {"SPYx": "SPY", "QQQx": "QQQ", "GLDx": "GLD"}
 PUBLIC_SERIES = {"BTC-USD": "BTC-USD", "USDT-USD": "USDT-USD", "ES=F": "ESF", "NQ=F": "NQF"}
 
 
-# ---------------------------------------------------------------- 3. The windows of the closure
-
 NEW_YORK = "America/New_York"   # all times in the project are New York times
 
 FRIDAY_CLOSE = 16               # the regular session ends
@@ -62,15 +55,11 @@ PREMARKET_OPEN = 4              # the share trades again from 04:00 on the reope
 LAST_HOUR_BEFORE_OPEN = 9       # the last full hourly candle before the 09:30 open ends at 09:00
 
 
-# ---------------------------------------------------------------- 4. Which rows enter the analysis
-
 SMALLEST_GAP = 1e-6             # below this the share reopened at Friday's close, so the gap has no sign
 HALF_DAY_FRIDAYS = ["2025-11-28", "2026-11-27"]     # the exchange closed at 13:00 (add the next ones here for live data)
 MIN_HOURS_WITH_TRADES = 3       # a weekend needs at least this many hourly candles with trades
 MIN_SESSIONS_SINCE_LISTING = 10     # the market of a new token is still being set up during its first sessions
 
-
-# ---------------------------------------------------------------- 5. Evaluation
 
 RANDOM_SEED = 20261220          # one seed for every random draw, so that two runs give the same numbers
 NUMBER_OF_DRAWS = 10000         # permutations and bootstrap draws

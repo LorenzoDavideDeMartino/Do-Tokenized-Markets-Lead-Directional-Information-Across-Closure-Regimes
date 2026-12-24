@@ -7,8 +7,6 @@
 #   figures/fig_size.pdf           sign agreement by size of the token's move (recording only)
 #   paper/tables/tab_specs.tex     accuracy of the logistic regressions A to I
 #   paper/tables/tab_methods.tex   accuracy and probability scores of the methods of the course
-#
-# This file was drafted by Claude (Anthropic) at the author's request (see the appendix of the paper).
 
 import os
 
@@ -63,8 +61,6 @@ def save_figure(figure, name):
     figure.savefig(f"{FIGURES_FOLDER}/{name}.pdf", metadata={"CreationDate": None})      # no date, so that two runs write the same file
     plt.close(figure)
 
-
-# ---------------------------------------------------------------- 1. The figures
 
 def draw_sign_agreement():
     # One line per window: it starts at the agreement expected by chance and ends with a dot at the observed agreement.
@@ -125,8 +121,6 @@ def draw_agreement_by_size():
     axis.legend(loc="upper left", fontsize=7)
     save_figure(figure, "fig_size")
 
-
-# ---------------------------------------------------------------- 2. The tables
 
 def write_table(name, lines):
     with open(f"{TABLES_FOLDER}/{name}.tex", "w", encoding="utf-8") as file:
