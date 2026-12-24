@@ -1,0 +1,4 @@
+sample,rows,weekends,median_hours_with_trades,sign_agreement_%,expected_by_chance_%,p_value
+first half of the weekends,327,34,36.0,62.0,51.2,0.0026
+"second half, predicted in the walk-forward",330,34,44.0,50.6,50.7,0.5168
+without the weekends that have no futures price,588,61,41.0,55.7,50.8,0.055

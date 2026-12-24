@@ -1,0 +1,4 @@
+predictor,slope,interval_low,interval_high
+token_return_extended_session,0.461,-0.135,0.962
+token_return_weekend,0.258,0.013,0.599
+token_return_sunday_evening,0.264,-0.226,0.808

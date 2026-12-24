@@ -6,8 +6,9 @@
 #   Step 4. 95% intervals of the accuracy differences.
 #   Step 5. Two rival explanations: the common mood of the weekend, and a gap that reverses during the day.
 #   Step 6. Three checks asked by the teaching assistant: token fixed effects, liquidity, and the ETF tokens.
+#   Step 7. Checks added after an independent review: the gain of the tokens with other data choices, and the two halves of the sample.
 #
-# Reads results/panel.csv and writes nine tables in results/ (the name of each file is in main(), at the end).
+# Reads results/panel.csv and writes twelve tables in results/ (the name of each file is in main(), at the end).
 
 import numpy as np
 import pandas as pd
@@ -232,6 +233,57 @@ def check_etf_tokens(sample_with_etfs):
     return pd.DataFrame(table)
 
 
+def check_gain_of_the_tokens(sample):
+    # How solid is the gain of the tokens over public information (I - H)? We change one data choice at a time.     # <- AI (Claude): independent review
+    H, I = SPECIFICATIONS["H"], SPECIFICATIONS["I"]
+    bitcoin_sunday = ["bitcoin_return_sunday_evening"]
+    token_stops_with_share = sample.assign(token_return_extended_session=sample["token_return_until_share_stops"])
+    choices = [
+        ("as in the paper", sample, H, I),
+        ("without the weekends that have no futures price", sample[~sample["futures_prices_missing"]], H, I),
+        ("Bitcoin also followed until Sunday 20:00", sample, H + bitcoin_sunday, I + bitcoin_sunday),
+        ("Friday evening: the token stops at the last price of the share", token_stops_with_share, H, I),
+    ]
+    table = []
+    for label, rows, public_information, with_tokens in choices:
+        forecasts, _ = forecast_out_of_sample(rows, {"H": public_information, "I": with_tokens}, "walk-forward")
+        gain = bootstrap_accuracy_differences(forecasts, [("I - H", "I", "H")]).iloc[0]
+        table.append({"data_choice": label, "H_accuracy_%": round(100 * accuracy(forecasts, "H"), 1),
+                      "I_accuracy_%": round(100 * accuracy(forecasts, "I"), 1), "gain_points": gain["points"],
+                      "interval_low": gain["interval_low"], "interval_high": gain["interval_high"],
+                      "predictions": gain["predictions"], "weekends": gain["weekends"]})
+    return pd.DataFrame(table)
+
+
+def check_weekend_agreement_over_time(sample):
+    # Is the agreement of the pure weekend the same all along? The cut is the start of the walk-forward.     # <- AI (Claude): independent review
+    # This cut was made after the results had been read, so it is exploratory.
+    first_predicted_weekend = train_test_splits(sample["friday"].unique(), "walk-forward")[0][1][0]
+    is_first_half = sample["friday"] < first_predicted_weekend
+    return pd.DataFrame([
+        weekend_agreement_on(sample[is_first_half], "first half of the weekends"),
+        weekend_agreement_on(sample[~is_first_half], "second half, predicted in the walk-forward"),
+        weekend_agreement_on(sample[~sample["futures_prices_missing"]], "without the weekends that have no futures price"),
+    ])
+
+
+def describe_sample(sample):
+    # The descriptive numbers of the data section of the paper.
+    def median_size(column):
+        return round(100 * sample[column].abs().median(), 2)
+    correlation = sample["token_return_extended_session"].corr(sample["share_return_after_hours"])
+    return pd.DataFrame([
+        ("positive gaps (%)", round(100 * sample["gap_is_positive"].mean(), 1)),
+        ("median size of the gap (%)", median_size("reopening_gap")),
+        ("median size of the pure weekend return of the token (%)", median_size("token_return_weekend")),
+        ("median size of the extended session return of the token (%)", median_size("token_return_extended_session")),
+        ("correlation of the token and the share in the extended session", round(correlation, 2)),
+        ("rows without a futures price on Sunday evening", int(sample["futures_prices_missing"].sum())),
+        ("weekends without a futures price on Sunday evening", sample.loc[sample["futures_prices_missing"], "friday"].nunique()),
+        ("rows whose share price stops before 20:00 on Friday", int((sample["share_last_price_hour"] < 20).sum())),
+    ], columns=["number", "value"])
+
+
 def show_and_save(table, title, file_name):
     print(f"\n{title}")
     print(table.to_string(index=False))
@@ -241,6 +293,7 @@ def show_and_save(table, title, file_name):
 def main():
     sample = load_clean_sample()
     print(f"{len(sample)} rows on {sample['friday'].nunique()} weekends")
+    show_and_save(describe_sample(sample), "The sample in numbers", "sample_description.csv")
 
     show_and_save(test_each_window(sample), "Step 1. Sign agreement with the gap", "sign_agreement_by_window.csv")
     show_and_save(test_each_token(sample), "Step 2. Each token alone", "sign_agreement_by_token.csv")
@@ -263,6 +316,9 @@ def main():
     show_and_save(fixed_effects, "Step 6. Token fixed effects", "check_token_fixed_effects.csv")
     show_and_save(check_liquidity(sample), "Step 6. Liquidity", "check_liquidity.csv")
     show_and_save(check_etf_tokens(sample_with_etfs), "Step 6. ETF tokens", "check_etf_tokens.csv")
+
+    show_and_save(check_gain_of_the_tokens(sample), "Step 7. Gain of the tokens over public information, walk-forward", "check_gain_of_the_tokens.csv")
+    show_and_save(check_weekend_agreement_over_time(sample), "Step 7. The pure weekend over time", "check_weekend_agreement_over_time.csv")
 
 
 if __name__ == "__main__":

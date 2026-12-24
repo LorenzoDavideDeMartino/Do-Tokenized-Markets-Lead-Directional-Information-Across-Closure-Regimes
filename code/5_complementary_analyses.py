@@ -5,7 +5,7 @@
 #   Step 3. What could this sample detect? Power of the permutation test with 68 weekends, by simulation.
 #   Step 4. Are there types of weekends? Gaussian mixture on the weekends, with the number of groups chosen by the BIC.
 #
-# Reads results/panel.csv and results/course_methods_forecasts.csv, and writes seven tables in results/ (see main(), at the end).
+# Reads results/panel.csv and results/course_methods_forecasts.csv, and writes eight tables in results/ (see main(), at the end).
 
 import numpy as np
 import pandas as pd
@@ -96,6 +96,23 @@ def pass_through_table(sample):
                               "interval_low": round(low[position], 3), "interval_high": round(high[position], 3),
                               "r_squared_%": round(100 * model.score(rows[predictors], rows["reopening_gap"]), 1), "rows": len(rows)})
     return pd.DataFrame(table)
+
+
+def pass_through_with_own_bitcoin_slopes(sample):
+    # The regressions above give every share the same link with Bitcoin, although COIN follows it much more closely than MCD.
+    # Here each share has its own constant and its own Bitcoin slope, so this difference cannot be mistaken for information in the token.
+    # Added after an independent review.      # <- AI (Claude)
+    is_token = pd.get_dummies(sample["token"]).astype(float)
+    bitcoin_by_token = is_token.mul(sample["bitcoin_return_weekend"], axis=0).add_prefix("bitcoin_")
+    own_constants = is_token.iloc[:, 1:]                # the first token is the reference
+    rows = pd.concat([sample, own_constants, bitcoin_by_token], axis=1)
+    other_public_information = [column for column in PUBLIC_INFORMATION if column != "bitcoin_return_weekend"]
+    predictors = TOKEN_WINDOWS + other_public_information + list(own_constants) + list(bitcoin_by_token)
+
+    model = LinearRegression().fit(rows[predictors], rows["reopening_gap"])
+    low, high = np.percentile(bootstrap_slopes(rows, predictors), [2.5, 97.5], axis=0)
+    table = pd.DataFrame({"predictor": predictors, "slope": model.coef_.round(3), "interval_low": low.round(3), "interval_high": high.round(3)})
+    return table[table["predictor"].isin(TOKEN_WINDOWS)]
 
 
 def out_of_sample_r_squared(sample):
@@ -200,6 +217,7 @@ def main():
     show_and_save(classification_scores(forecasts), "Step 1. Confusion matrix and scores, walk-forward", "classification_scores.csv")
     show_and_save(errors_of_the_logistic_regression(forecasts, sample), "Step 1. Where the logistic regression is wrong", "logistic_errors_by_group.csv")
     show_and_save(pass_through_table(sample), "Step 2. Slopes of the size of the gap", "pass_through_slopes.csv")
+    show_and_save(pass_through_with_own_bitcoin_slopes(sample), "Step 2. The same slopes when each share has its own link with Bitcoin", "pass_through_own_bitcoin_slopes.csv")
     show_and_save(out_of_sample_r_squared(sample), "Step 2. Out-of-sample R squared of the size of the gap", "pass_through_out_of_sample.csv")
     show_and_save(power_of_the_test(sample), "Step 3. What the permutation test can detect", "power_of_permutation_test.csv")
     bic_table, group_table = types_of_weekends(sample)

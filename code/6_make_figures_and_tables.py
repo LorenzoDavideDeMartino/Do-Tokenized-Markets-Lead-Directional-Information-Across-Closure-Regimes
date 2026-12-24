@@ -45,8 +45,8 @@ LABEL_OF_WINDOW = {
     "token_return_premarket": r"$X^{pre}$ (04-09)",
     "bitcoin_return_weekend": "Bitcoin, weekend",
     "share_return_after_hours": "Share after hours",
-    "sp500_futures_return_sunday": "ES futures, Sun 18-20",
-    "nasdaq_futures_return_sunday": "NQ futures, Sun 18-20",
+    "sp500_futures_return_sunday": "ES futures (Fri 17 - Sun 20)",
+    "nasdaq_futures_return_sunday": "NQ futures (Fri 17 - Sun 20)",
 }
 LABEL_OF_MODEL = {"majority": "Majority class", "logistic": "Logistic", "lasso": "LASSO", "ridge": "Ridge", "tree": "Tree",
                   "adaboost": "AdaBoost", "gaussian_process": "GPC", "nearest_neighbours": "kNN", "bagging": "Bagging",
@@ -65,21 +65,21 @@ def save_figure(figure, name):
 def draw_sign_agreement():
     # One line per window: it starts at the agreement expected by chance and ends with a dot at the observed agreement.
     windows = read_results("sign_agreement_by_window.csv").set_index("window").loc[list(LABEL_OF_WINDOW)]
-    figure, axis = plt.subplots(figsize=(5.1, 3.3))
+    figure, axis = plt.subplots(figsize=(5.1, 2.3))
     heights = list(range(len(windows)))[::-1]               # the first window is at the top
     for height, (_, window) in zip(heights, windows.iterrows()):
         colour = PUBLIC_COLOUR if window["role"] == "public information" else TOKEN_COLOUR
         observed = window["sign_agreement_%"]
         axis.plot([window["expected_by_chance_%"], observed], [height, height], color=colour, lw=2, solid_capstyle="round")
         axis.plot(observed, height, "o", color=colour, ms=6, mec="white", mew=1)
-        axis.text(observed + 0.5, height, f"p = {window['p_value']:.4f}", va="center", fontsize=7, color=AXIS_COLOUR)
+        axis.text(observed + 0.5, height, f"p = {window['p_value']:.4f}", va="center", fontsize=8, color=AXIS_COLOUR)
     axis.axvline(50, color=AXIS_COLOUR, lw=0.8, ls=":")     # a coin flip
     axis.set_yticks(heights, list(LABEL_OF_WINDOW.values()))
     axis.set_xlabel("Sign agreement with the gap (%)")
-    axis.set_xlim(45, 72)
+    axis.set_xlim(48, 83)
     axis.plot([], [], "o-", color=TOKEN_COLOUR, label="Token windows")
     axis.plot([], [], "o-", color=PUBLIC_COLOUR, label="Public information")
-    axis.legend(loc="upper right", fontsize=7)
+    axis.legend(loc="upper right", fontsize=8)
     save_figure(figure, "fig_permutation")
 
 

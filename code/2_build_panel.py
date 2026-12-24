@@ -50,14 +50,23 @@ def return_between(candles, start, end):
     return last_price(candles, end) / last_price(candles, start) - 1
 
 
-def share_return_after_hours(share_candles, friday):
+def share_after_hours(share_candles, friday):
     # The move of the share itself on Friday evening: from the last regular bar (it ends at 16:00) to the last bar that has ended by 20:00.
+    # In winter the file has no bar after 19:00, so we also return the time at which the last bar ends.
     friday_candles = share_candles[share_candles["start"].dt.date == friday]
     is_regular = friday_candles["start"] < new_york_time(friday, FRIDAY_CLOSE)
     is_over_by_20h = friday_candles["end"] <= new_york_time(friday, EXTENDED_SESSION_END)
     regular_close = friday_candles.loc[is_regular, "close"].iloc[-1]
-    evening_close = friday_candles.loc[~is_regular & is_over_by_20h, "close"].iloc[-1]
-    return evening_close / regular_close - 1
+    last_evening_bar = friday_candles[~is_regular & is_over_by_20h].iloc[-1]
+    return last_evening_bar["close"] / regular_close - 1, last_evening_bar["end"]
+
+
+def futures_prices_are_missing(public_candles, sunday_18h, sunday_20h):
+    # On a few Sundays the file has no futures price between 18:00 and 20:00. The return is then exactly 0, because both ends use Friday's price.
+    # This column marks these weekends, and stage 3 repeats the main comparison without them.      # <- AI (Claude): found by an independent review
+    def has_no_price(candles):
+        return not ((candles["start"] >= sunday_18h) & (candles["end"] <= sunday_20h)).any()
+    return has_no_price(public_candles["ES=F"]) or has_no_price(public_candles["NQ=F"])
 
 
 def build_rows_of_token(token, share, venue, token_candles, events, public_candles):
@@ -65,7 +74,7 @@ def build_rows_of_token(token, share, venue, token_candles, events, public_candl
     share_candles = read_hourly_prices(f"ext_{share}_60.csv")
     event_days = set(events.loc[events["symbol"] == share, "date"])
 
-    # Only the candles with trades give a real price for a token. Bitcoin, USDT and the futures always trade, so they need no such filter.
+    # Only the candles with trades give a real price for a token. The public series need no such filter.
     traded_candles = token_candles[token_candles["volume"] > 0]
     first_trading_day = traded_candles["start"].min().tz_localize(None).normalize()
 
@@ -92,6 +101,7 @@ def build_rows_of_token(token, share, venue, token_candles, events, public_candl
         hours_with_trades = int((weekend_candles["volume"] > 0).sum())
         if hours_with_trades < MIN_HOURS_WITH_TRADES:
             continue                                            # too few trades to give a usable weekend price
+        share_return_friday_evening, share_last_bar_end = share_after_hours(share_candles, friday)
 
         rows.append({
             "token": token,
@@ -113,11 +123,18 @@ def build_rows_of_token(token, share, venue, token_candles, events, public_candl
             "reopening_day_return": daily_prices.loc[reopening_date, "Close"] / daily_prices.loc[reopening_date, "Open"] - 1,
 
             # Public information that is known before the reopening
-            "share_return_after_hours": share_return_after_hours(share_candles, friday),
+            "share_return_after_hours": share_return_friday_evening,
             "bitcoin_return_weekend": return_between(public_candles["BTC-USD"], friday_20h, sunday_18h),
             "usdt_return_weekend": return_between(public_candles["USDT-USD"], friday_20h, sunday_18h),
+            # The futures are closed from Friday 17:00 to Sunday 18:00, so their price "at 18:00" is the last one of Friday.
             "sp500_futures_return_sunday": return_between(public_candles["ES=F"], sunday_18h, sunday_20h),
             "nasdaq_futures_return_sunday": return_between(public_candles["NQ=F"], sunday_18h, sunday_20h),
+
+            # Used only in the checks of stage 3, step 7
+            "bitcoin_return_sunday_evening": return_between(public_candles["BTC-USD"], sunday_18h, sunday_20h),
+            "futures_prices_missing": futures_prices_are_missing(public_candles, sunday_18h, sunday_20h),
+            "share_last_price_hour": share_last_bar_end.hour,
+            "token_return_until_share_stops": return_between(traded_candles, friday_16h, share_last_bar_end),
 
             # How well the token traded over the weekend. An age of 0 means that the last hour before the boundary had trades.
             "weekend_hours_with_trades": hours_with_trades,

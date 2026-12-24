@@ -1,0 +1,9 @@
+number,value
+positive gaps (%),52.7
+median size of the gap (%),0.94
+median size of the pure weekend return of the token (%),0.44
+median size of the extended session return of the token (%),0.26
+correlation of the token and the share in the extended session,0.87
+rows without a futures price on Sunday evening,69.0
+weekends without a futures price on Sunday evening,7.0
+rows whose share price stops before 20:00 on Friday,211.0
