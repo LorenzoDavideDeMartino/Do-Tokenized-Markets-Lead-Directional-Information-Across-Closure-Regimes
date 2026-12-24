@@ -137,13 +137,14 @@ token windows.
   `btc_we`. The part of each token's move that it leaves out agrees with the
   share-specific gap in only 52.7% of the cases (p = 0.13).
 
-After these two additions the analysis is frozen: no new specification or
-method is added. The data are frozen too, as downloaded on 11 December 2026
+After these two additions the analysis was declared frozen. Two exceptions were
+made later, and both are described below: the checks of 15 December and the
+complementary analyses of 24 December. The data are frozen too, as downloaded on 11 December 2026
 (last weekend used: Friday 4 December). Downloading again on 12 December added
 no usable weekend and left every result of stage 3 unchanged. `LAST_FRIDAY` in
 `code/settings.py` makes this freeze explicit.
 
-One exception, decided on 15 December 2026 after the teaching assistant
+First exception, decided on 15 December 2026 after the teaching assistant
 approved the proposal (and after the results had been read, so these are
 checks, not tests fixed in advance). She asked for three things, now in
 `code/3_test_token_signal.py`, step 6:
@@ -161,6 +162,24 @@ checks, not tests fixed in advance). She asked for three things, now in
   2025: 121 rows on 45 weekends, agreement 57.9% (p = 0.048). All thirteen
   assets pooled: 56.5% (p = 0.021). The main analysis keeps the ten Bybit
   tokens.
+
+**Complementary analyses, decided on 24 December 2026.** This section was written and committed before these analyses were run, so the git log shows the order.
+They were still chosen with knowledge of all the results above, so they are complements and not independent tests.
+Whatever they show, the main conclusions rest on the tests of sections 3 and 4.
+
+1. **Where the models are wrong** (Lecture 6, `code/5_complementary_analyses.py`, step 1). Confusion matrix, precision, recall, F1 and AUC of every model on the 330 walk-forward forecasts.
+   For the logistic regression with the eight predictors, the accuracy by size of the gap (thirds), by direction, by confidence of the model (thirds) and by token, with intervals over weekends.
+   The groups are descriptive. No group is presented as a finding because it is the best of its table.
+2. **Size of the gap** (Lecture 4, step 2). Linear regression of the gap on `X_we`, on `X_ext` and `X_we`, and on the eight predictors, with intervals from a bootstrap over weekends.
+   This gives the slope announced in H4. A slope of 1 is a full pass-through. Each regression is also run without the 1% largest gaps, because a few of them can decide a slope.
+   The out-of-sample R squared compares the walk-forward errors with those of the average past gap.
+3. **Power** (step 3, not in the course). Artificial tokens with a known link to the real gaps show how often the permutation test finds a link of a given strength with 68 weekends.
+   The usual target is 80%. This says what the sample could have missed. It does not change any p-value.
+4. **Three more models of the course** (`code/4_compare_course_methods.py`): k nearest neighbours and bagging (Lecture 6), and a neural network with one hidden layer of 8 neurons (Lecture 7).
+   Same eight predictors, splits, benchmark and bootstrap as the other models. Their settings are chosen by cross-validation over weekends on the Brier score.
+   With these, nine models are compared, so the best accuracy of the table is partly luck.
+5. **Types of weekends** (Lecture 12, step 4). Gaussian mixture on three numbers per weekend: the Bitcoin return, the average token return and the spread between tokens. The BIC chooses between 1 and 5 groups.
+   The mixture was in the approved proposal, and section 6 used to rule it out because small groups cannot be compared precisely. This is still true. The mixture therefore only describes the weekends, and the agreement of a group with fewer than 10 weekends is not interpreted.
 
 ## 4. Inference
 
@@ -228,9 +247,10 @@ Two measures are used, and they are not interchangeable:
   issuer and the same market makers, that assumption is not credible.
 - **No RNN and no reinforcement learning.** About seventy dates allow neither
   learning a sequential dynamic nor a policy.
-- **No Gaussian mixture model (Lecture 12).** Splitting about seventy weekends
-  into regimes leaves around 25 weekends per group, so the accuracy within a
-  group is known only to within about 10 points, more than the effect studied.
+- **No model by type of weekend.** Splitting about seventy weekends into types
+  leaves around 25 weekends per group, so the accuracy within a group is known
+  only to within about 10 points, more than the effect studied. The Gaussian
+  mixture of section 3 only describes the weekends.
 
 ## 7. Planned versus done
 
