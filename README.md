@@ -20,7 +20,8 @@ The sample covers 10 tokens and 71 weekends (710 observations) from July 2025 to
 
 **Main finding.** During Friday's extended session the token relays the share.
 The return of the pure weekend agrees with the sign of the gap in 56.3% of the cases (permutation p = 0.032, 0.064 after a Holm adjustment over three windows).
-Out of sample, the tokens add at most about two points of accuracy to public information (Bitcoin, index futures on Sunday evening, the share after hours).
+Out of sample, the tokens add about two points of accuracy (95% interval 0.0 to 4.8) to public information (Bitcoin, index futures, the share after hours).
+This gain is fragile. It falls to 0.3 points without the seven weekends whose futures prices are missing in the Yahoo data.
 Complementary analyses show that the weekend return is also related to the size of the gap, and that a sample of 68 weekends can only detect an agreement of about 58% or more reliably.
 
 **Deliverables.** The paper is [`paper/paper.pdf`](paper/paper.pdf) (source `paper/main.tex`). The recording is linked here: RECORDING_LINK_TO_ADD.
@@ -38,7 +39,7 @@ This rebuilds the panel, every result, the figures and the tables from the froze
 It takes about six minutes on a laptop with 8 logical cores, and needs no GPU, no paid service and no other special resource.
 Two runs give the same numbers, because every random draw uses the seed of `code/settings.py`.
 The terminal shows the main tables only. The full output of every stage is written to `run_log.txt`, and a script that is run alone, for example `python code/3_test_token_signal.py`, prints all its tables.
-Two stages give a scikit-learn warning, kept in `run_log.txt`. In stage 3, one fit out of 910 does not fully converge, and another solver gives the same forecasts. In stage 4, the message only announces a change in a future version of scikit-learn.
+Two stages give a scikit-learn warning, kept in `run_log.txt`. In stage 3, a single fit does not fully converge, and another solver gives the same forecasts. In stage 4, the message only announces a change in a future version of scikit-learn.
 
 ## The data: frozen by default, live on request
 
@@ -83,9 +84,9 @@ Each stage is a separate script that reads what the previous one wrote. It can b
 |---|---|---|---|
 | 1 | `code/1_download_data.py` | downloads fresh prices, only when `USE_LIVE_DATA` is `True` | `data/live/` |
 | 2 | `code/2_build_panel.py` | turns the raw prices into one row per token and weekend | `results/panel.csv` |
-| 3 | `code/3_test_token_signal.py` | sign agreement, permutation tests, nested logistic regressions, checks | nine tables in `results/` |
+| 3 | `code/3_test_token_signal.py` | sign agreement, permutation tests, nested logistic regressions, checks | twelve tables in `results/` |
 | 4 | `code/4_compare_course_methods.py` | the other methods of the course on the same splits | tables in `results/` |
-| 5 | `code/5_complementary_analyses.py` | where the models are wrong, size of the gap, power of the test, types of weekends | seven tables in `results/` |
+| 5 | `code/5_complementary_analyses.py` | where the models are wrong, size of the gap, power of the test, types of weekends | eight tables in `results/` |
 | 6 | `code/6_make_figures_and_tables.py` | figures and tables of the paper | `figures/`, `paper/tables/` |
 
 **[`PIPELINE.md`](PIPELINE.md) describes every transformation of the data, step by step, with the name of each result file.**
