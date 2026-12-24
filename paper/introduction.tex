@@ -24,9 +24,7 @@ compares these studies.
 
 These studies cannot say where the information in a token's weekend price comes
 from, because the closure is not homogeneous. Until 20:00 on Friday, the share
-itself still trades in an extended session~\cite{imf2026}. In Nasdaq data from
-2000, trading in that session was thin and prices were
-noisy~\cite{barclay2003}. The reopening gap is measured from the 16:00 close, so
+itself still trades in an extended session~\cite{imf2026}. The reopening gap is measured from the 16:00 close, so
 it already contains the share's own move in that session, and a token return that
 predicts the gap may simply relay it. None of the studies of tokenized equities
 reviewed in Section~\ref{sec:question} tests whether the return in each part of
@@ -51,9 +49,7 @@ walk-forward evaluation against the majority class.
 The answer is mostly negative. During the extended session the token relays
 the share. The pure-weekend return agrees with the sign of the gap in 56.3\% of
 the token-weekends ($p = 0.032$, or $0.064$ after adjusting for the three main
-windows), and out of sample the tokens add at most two points of accuracy to the
-public information available before the reopening. A larger weekend return also goes
+windows), and out of sample the tokens add about two points of accuracy (95\% interval 0.0 to 4.8) to the
+public information available before the reopening, a gain that is fragile. A larger weekend return also goes
 with a larger gap, even when public information is held fixed, but this hardly
 improves a forecast.
-
-The appendix declares the tools used and describes the code repository.

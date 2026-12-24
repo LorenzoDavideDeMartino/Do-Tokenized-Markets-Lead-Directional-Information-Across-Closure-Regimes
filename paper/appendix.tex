@@ -16,7 +16,8 @@ permutation and the bootstrap by date and the power simulation.
 \item \emph{Review.} It reviewed the analysis step by step and reported errors,
 which the author decided how to correct. The main one, missing cells counted as
 errors in the permutation test, was confirmed on synthetic data before it was
-corrected.
+corrected. A separate session, without the history of the project, then reviewed the paper and the code. Each of its
+findings was recomputed before any correction.
 \item \emph{Analyses.} It proposed the complementary analyses of
 Section~\ref{sec:complements}, which the author approved before they were run.
 \item \emph{Literature.} It helped locate passages in the source articles and
@@ -72,3 +73,14 @@ explains how to run each stage, and \texttt{PIPELINE.md} documents every
 transformation of the data and links the names of the code to the notation of this paper. The command \texttt{python run\_all.py}
 rebuilds every number, table and figure of the paper from the raw files.
 \end{sloppypar}
+
+\begin{lstlisting}[float=htb,label=lst:permutation,caption={Permutation test by date, \eqref{eq:pvalue} (abridged from \texttt{code/shared\_functions.py}).}]
+signal = one_row_per_weekend(sample, signal_column).to_numpy()
+outcome = one_row_per_weekend(sample, "reopening_gap").to_numpy()
+observed = sign_agreement(signal.ravel(), outcome.ravel())
+shuffled = np.empty(NUMBER_OF_DRAWS)
+for draw in range(NUMBER_OF_DRAWS):
+    weekend_order = random_generator.permutation(len(outcome))   # whole weekends
+    shuffled[draw] = sign_agreement(signal.ravel(), outcome[weekend_order].ravel())
+p_value = ((shuffled >= observed).sum() + 1) / (NUMBER_OF_DRAWS + 1)
+\end{lstlisting}
