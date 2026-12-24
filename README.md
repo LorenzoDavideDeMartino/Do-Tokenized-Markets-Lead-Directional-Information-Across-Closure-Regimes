@@ -42,7 +42,8 @@ pip install -r requirements.txt
 ```
 
 No API key is needed. All the data used in the paper are already in `data/`, so
-the analysis runs without internet access.
+the analysis runs without internet access. It takes about six minutes on a laptop
+and needs no GPU, no paid service and no other special resource.
 
 ## How to run
 
