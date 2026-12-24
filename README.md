@@ -1,6 +1,6 @@
 # Do Tokenized Markets Lead? Directional Information Across Closure Regimes
 
-Lorenzo De Martino Davide, Advanced Data Analytics, HEC Lausanne, Autumn 2026.
+Lorenzo Davide De Martino, Advanced Data Analytics, HEC Lausanne, Autumn 2026.
 
 ## What this project does
 
