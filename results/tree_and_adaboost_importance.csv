@@ -1,0 +1,9 @@
+predictor,tree_importance,adaboost_importance
+sp500_futures_return_sunday,0.0,0.301
+share_return_after_hours,0.0,0.277
+nasdaq_futures_return_sunday,0.0,0.141
+usdt_return_weekend,0.0,0.123
+bitcoin_return_weekend,1.0,0.121
+token_return_sunday_evening,0.0,0.023
+token_return_weekend,0.0,0.013
+token_return_extended_session,0.0,0.0

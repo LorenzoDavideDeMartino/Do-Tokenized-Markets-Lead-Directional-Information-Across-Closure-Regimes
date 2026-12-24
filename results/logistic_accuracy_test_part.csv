@@ -1,0 +1,10 @@
+specification,description,predictions,accuracy_%,majority_accuracy_%,edge_points,coefficients
+A,extended session only,135,57.0,50.4,6.7,{'token_return_extended_session': 0.167}
+B,pure weekend only,135,48.1,50.4,-2.2,{'token_return_weekend': 0.422}
+C,extended session and weekend,135,49.6,50.4,-0.7,"{'token_return_extended_session': 0.215, 'token_return_weekend': 0.444}"
+D,C + Bitcoin and USDT,135,55.6,50.4,5.2,"{'token_return_extended_session': 0.24, 'token_return_weekend': 0.246, 'bitcoin_return_weekend': 0.401, 'usdt_return_weekend': -0.132}"
+E,D + Sunday evening (token and futures),135,64.4,50.4,14.1,"{'token_return_extended_session': 0.26, 'token_return_weekend': 0.19, 'bitcoin_return_weekend': 0.085, 'usdt_return_weekend': -0.1, 'token_return_sunday_evening': 0.299, 'sp500_futures_return_sunday': -0.437, 'nasdaq_futures_return_sunday': 1.043}"
+F,share after hours only,135,61.5,50.4,11.1,{'share_return_after_hours': 0.302}
+G,C + share after hours,135,54.1,50.4,3.7,"{'token_return_extended_session': -0.028, 'token_return_weekend': 0.417, 'share_return_after_hours': 0.319}"
+H,public information only,135,63.0,50.4,12.6,"{'bitcoin_return_weekend': 0.129, 'usdt_return_weekend': -0.116, 'sp500_futures_return_sunday': -0.499, 'nasdaq_futures_return_sunday': 1.215, 'share_return_after_hours': 0.333}"
+I,H + the three token windows,135,66.7,50.4,16.3,"{'bitcoin_return_weekend': 0.083, 'usdt_return_weekend': -0.117, 'sp500_futures_return_sunday': -0.409, 'nasdaq_futures_return_sunday': 1.022, 'share_return_after_hours': 0.312, 'token_return_extended_session': 0.029, 'token_return_weekend': 0.163, 'token_return_sunday_evening': 0.289}"

@@ -1,0 +1,11 @@
+window,fifth_of_size,rows,median_size_of_move_%,sign_agreement_%,p_value
+token_return_weekend,1,131,0.07,52.7,0.4118
+token_return_weekend,2,130,0.24,50.8,0.4141
+token_return_weekend,3,130,0.44,49.2,0.4606
+token_return_weekend,4,130,0.82,61.5,0.2219
+token_return_weekend,5,131,1.73,67.2,0.0326
+token_return_extended_session,1,128,0.05,51.6,0.4842
+token_return_extended_session,2,128,0.14,55.5,0.3033
+token_return_extended_session,3,127,0.28,50.4,0.4526
+token_return_extended_session,4,128,0.46,46.9,0.503
+token_return_extended_session,5,128,0.83,66.4,0.061

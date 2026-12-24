@@ -1,0 +1,29 @@
+comparison,points,interval_low,interval_high,predictions,weekends,evaluation
+A - majority,6.7,-2.3,19.1,135,14,80/20 test part
+B - majority,-2.2,-12.6,8.1,135,14,80/20 test part
+C - majority,-0.7,-15.6,14.0,135,14,80/20 test part
+D - majority,5.2,-7.5,18.8,135,14,80/20 test part
+C - A (weekend added to extended session),-7.4,-19.3,3.0,135,14,80/20 test part
+D - C (controls added),5.9,-1.5,14.2,135,14,80/20 test part
+E - majority,14.1,1.5,28.9,135,14,80/20 test part
+E - D (Sunday evening added),8.9,-6.8,25.9,135,14,80/20 test part
+F - majority,11.1,0.7,23.7,135,14,80/20 test part
+G - majority,3.7,-9.7,16.9,135,14,80/20 test part
+G - F (token added to the share after hours),-7.4,-15.7,1.5,135,14,80/20 test part
+H - majority,12.6,-3.7,31.3,135,14,80/20 test part
+I - majority,16.3,3.7,30.4,135,14,80/20 test part
+I - H (tokens added to public information),3.7,-6.2,14.8,135,14,80/20 test part
+A - majority,-0.6,-9.9,9.1,330,34,walk-forward
+B - majority,-1.2,-10.5,7.8,330,34,walk-forward
+C - majority,-0.9,-11.8,9.7,330,34,walk-forward
+D - majority,2.7,-7.9,13.6,330,34,walk-forward
+C - A (weekend added to extended session),-0.3,-9.7,9.7,330,34,walk-forward
+D - C (controls added),3.6,-2.1,10.0,330,34,walk-forward
+E - majority,10.0,-2.4,21.8,330,34,walk-forward
+E - D (Sunday evening added),7.3,-2.7,17.1,330,34,walk-forward
+F - majority,2.7,-8.7,14.1,330,34,walk-forward
+G - majority,4.5,-6.9,15.4,330,34,walk-forward
+G - F (token added to the share after hours),1.8,-6.6,10.9,330,34,walk-forward
+H - majority,7.9,-4.8,20.4,330,34,walk-forward
+I - majority,10.0,-3.0,22.5,330,34,walk-forward
+I - H (tokens added to public information),2.1,0.0,4.8,330,34,walk-forward

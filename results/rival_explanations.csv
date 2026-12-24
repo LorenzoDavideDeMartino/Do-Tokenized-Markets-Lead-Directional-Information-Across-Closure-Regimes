@@ -1,0 +1,8 @@
+test,value_%,expected_by_chance_%,p_value,rows,slope_of_day_on_gap
+token_return_weekend: token-specific part and share-specific gap,57.1,50.2,0.0006,657,
+token_return_weekend: common part and gap,55.3,51.1,0.1264,657,
+token_return_extended_session: token-specific part and share-specific gap,57.1,50.0,0.001,657,
+token_return_extended_session: common part and gap,52.1,49.4,0.2402,657,
+"day against the gap, all reopening days",49.9,,,657,-0.036
+"day against the gap, weekend return and gap of the same sign",48.0,,,367,-0.02
+"day against the gap, weekend return and gap of opposite signs",52.4,,,290,-0.098

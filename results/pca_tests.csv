@@ -1,0 +1,7 @@
+test,value,expected_by_chance_%,p_value
+correlation of the first component with bitcoin_return_weekend,0.74,,
+correlation of the first component with sp500_futures_return_sunday,0.56,,
+correlation of the first component with nasdaq_futures_return_sunday,0.56,,
+correlation of the first component with the mean token return,0.99,,
+"sign agreement (%), rest of the return and share-specific gap",52.7,50.3,0.1287
+"sign agreement (%), common part and gap",56.9,51.6,0.0502

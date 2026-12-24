@@ -1,0 +1,10 @@
+specification,description,predictions,accuracy_%,majority_accuracy_%,edge_points
+A,extended session only,330,50.9,51.5,-0.6
+B,pure weekend only,330,50.3,51.5,-1.2
+C,extended session and weekend,330,50.6,51.5,-0.9
+D,C + Bitcoin and USDT,330,54.2,51.5,2.7
+E,D + Sunday evening (token and futures),330,61.5,51.5,10.0
+F,share after hours only,330,54.2,51.5,2.7
+G,C + share after hours,330,56.1,51.5,4.5
+H,public information only,330,59.4,51.5,7.9
+I,H + the three token windows,330,61.5,51.5,10.0

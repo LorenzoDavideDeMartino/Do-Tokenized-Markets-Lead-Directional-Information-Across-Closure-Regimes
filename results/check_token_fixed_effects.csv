@@ -1,4 +1,4 @@
-sample,evaluation,comparison,points,ci95_low,ci95_high,n_predictions,n_dates
+sample,evaluation,comparison,points,interval_low,interval_high,predictions,weekends
 10 tokens,80/20 test part,majority accuracy,50.4,,,135,14
 10 tokens,80/20 test part,B accuracy,48.1,,,135,14
 10 tokens,80/20 test part,B + token effects accuracy,47.4,,,135,14

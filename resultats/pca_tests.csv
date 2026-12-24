@@ -1,7 +1,0 @@
-test,value,mean_under_h0_%,p
-correlation of PC1 score with btc_we,0.74,,
-correlation of PC1 score with es_sun,0.56,,
-correlation of PC1 score with nq_sun,0.56,,
-correlation of PC1 score with the mean token return,0.99,,
-"sign agreement, part outside PC1 vs share-specific gap (%)",52.7,50.3,0.1287
-"sign agreement, PC1 part vs gap (%)",56.9,51.6,0.0502

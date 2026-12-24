@@ -1,4 +1,4 @@
-sample,n,n_weekends,median_active_hours_we,sign_agreement_%,mean_under_h0_%,p
+sample,rows,weekends,median_hours_with_trades,sign_agreement_%,expected_by_chance_%,p_value
 all rows,657,68,41.0,56.3,50.9,0.0322
 both prices from a trade in the last hour,460,68,44.0,56.8,52.1,0.0908
 without the 20% least traded weekends of each token,531,68,42.0,56.4,51.3,0.0688

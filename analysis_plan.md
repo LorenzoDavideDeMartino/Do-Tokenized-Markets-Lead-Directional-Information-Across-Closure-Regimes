@@ -45,6 +45,8 @@ this file is in the git log (it was renamed from `preregistration.md`).
 
 ## 2. Variables
 
+This document uses the short notation of the paper. The code uses full names, and `PIPELINE.md` gives the table that links the two.
+
 | Name | Definition (New York time) |
 |---|---|
 | `X_ext` | token return, Friday 16:00 to 20:00 (US extended session) |
@@ -106,31 +108,31 @@ results (12 December 2026), so it is reported as such. The permutation test is
 also run on `btc_we`, `es_sun`, `nq_sun` and `stock_ext`, as benchmarks for the
 token windows.
 
-**Methods of the course, coded** (`code/4_methods.py`, same protocol):
+**Methods of the course, coded** (`code/4_compare_course_methods.py`, same protocol):
 
 - LASSO and ridge (Lecture 4): penalised logistic regressions on the eight
   candidate variables (those of (E) plus `stock_ext`), with the penalty chosen
   by 5-fold cross-validation over whole dates of the training part. Written to
-  `resultats/methods.csv` and `resultats/lasso_selection.csv`.
+  `results/course_methods_accuracy.csv` and `results/lasso_and_ridge_coefficients.csv`.
 - A shallow decision tree and AdaBoost on stumps (Lecture 6), on the same eight
   variables, tuned by cross-validation over dates on the Brier score. Settings,
-  tree rules and importances in `resultats/tree_adaboost.csv` and
-  `resultats/tree_rules.txt`. The same question, whether the effect is
+  tree rules and importances in `results/tree_and_adaboost_importance.csv` and
+  `results/decision_tree_rules.txt`. The same question, whether the effect is
   non-linear, is also asked directly: sign agreement by fifth of the size of
-  the token's move, in `resultats/by_size.csv`. This table is exploratory,
+  the token's move, in `results/sign_agreement_by_move_size.csv`. This table is exploratory,
   since five groups are looked at.
 
 **Added after the independent review of 12 December 2026** (coded in
-`code/4_methods.py`, results read after they were run):
+`code/4_compare_course_methods.py`, results read after they were run):
 
 - Gaussian process classification (Lecture 10), RBF kernel set by the marginal
   likelihood, on the eight predictors of specification I. Its purpose is
   calibrated probabilities, so every model is also scored on the Brier score and
-  the log-loss (`resultats/probabilities.csv`), with 95% intervals of the
+  the log-loss (`results/course_methods_probability_scores.csv`), with 95% intervals of the
   differences from a bootstrap over dates. Result: walk-forward accuracy 61.2%,
   Brier 0.241, worse than the logistic regression (0.226).
 - PCA (Lecture 11) of the standardised pure-weekend returns, one row per date
-  (`resultats/pca.csv`, `pca_loadings.csv`, `pca_tests.csv`). The first
+  (`results/pca_explained_variance.csv`, `pca_loadings.csv`, `pca_tests.csv`). The first
   component explains 48.5% of the variance and has a correlation of 0.74 with
   `btc_we`. The part of each token's move that it leaves out agrees with the
   share-specific gap in only 52.7% of the cases (p = 0.13).
@@ -139,22 +141,22 @@ After these two additions the analysis is frozen: no new specification or
 method is added. The data are frozen too, as downloaded on 11 December 2026
 (last weekend used: Friday 4 December). Downloading again on 12 December added
 no usable weekend and left every result of stage 3 unchanged. `LAST_FRIDAY` in
-`code/config.py` makes this freeze explicit.
+`code/settings.py` makes this freeze explicit.
 
 One exception, decided on 15 December 2026 after the teaching assistant
 approved the proposal (and after the results had been read, so these are
 checks, not tests fixed in advance). She asked for three things, now in
-`code/3_analyse.py`, section 6:
+`code/3_test_token_signal.py`, step 6:
 
-- Token fixed effects (`resultats/fixed_effects.csv`): B, C, H and I with one
+- Token fixed effects (`results/check_token_fixed_effects.csv`): B, C, H and I with one
   dummy per token. Walk-forward: H 60.3%, I 61.5%, I − H falls from +2.1 to
   +1.2 points [−1.8, +4.0].
-- Liquidity (`resultats/liquidity_checks.csv`): Bybit gives no bid-ask quotes,
+- Liquidity (`results/check_liquidity.csv`): Bybit gives no bid-ask quotes,
   so the age of the weekend prices and the value traded are used instead. On
   the 460 rows whose two prices come from a trade in the last hour, `X_we`
   agrees in 56.8% (p = 0.091). By thirds of value traded: 55.7% to 57.5%.
 - The ETF tokens SPYx, QQQx, GLDx of the approved proposal
-  (`resultats/etf_checks.csv`), rebuilt from Kraken's full trade history (the
+  (`results/check_etf_tokens.csv`), rebuilt from Kraken's full trade history (the
   candle API keeps only 720 hours). They trade at weekends only since December
   2025: 121 rows on 45 weekends, agreement 57.9% (p = 0.048). All thirteen
   assets pooled: 56.5% (p = 0.021). The main analysis keeps the ten Bybit
@@ -173,7 +175,7 @@ Two measures are used, and they are not interchangeable:
   0.18%, so the two measures differ on 9% of the observations for `X_we`.
 
 - Permutation test across dates, 10,000 draws, seed 20261220, for every
-  window, written to `resultats/permutation.csv`. Each test has its own
+  window, written to `results/sign_agreement_by_window.csv`. Each test has its own
   generator, so its result does not depend on the order of the tests. Whole dates are
   shuffled as blocks over all tokens, which keeps the correlation between tokens
   of the same weekend. The effective sample size is the number of dates, not the
@@ -188,11 +190,11 @@ Two measures are used, and they are not interchangeable:
   draws the smallest possible p-value is about 0.0001.
 - Walk-forward: train on all past weekends, predict the next one, move forward,
   starting from the middle of the sample (34 dates, 330 predictions). It is run
-  for every specification (A) to (I) and written to `resultats/walk_forward.csv`.
+  for every specification (A) to (I) and written to `results/logistic_accuracy_walk_forward.csv`.
 - Multiple testing across windows: the p-values of the three main windows
   (`X_ext`, `X_we`, `X_total`) are adjusted with Holm's sequential method, which
-  controls the family-wise error rate (column `p_holm_main` of
-  `resultats/permutation.csv`). The other windows are robustness or
+  controls the family-wise error rate (column `p_value_holm` of
+  `results/sign_agreement_by_window.csv`). The other windows are robustness or
   descriptive and are not adjusted.
 - Directional accuracy leaves out missing cells and exact zeros (corrected on
   11 December 2026, commit `4c9e7eb`: missing cells were counted as errors,
@@ -202,7 +204,7 @@ Two measures are used, and they are not interchangeable:
   and I − H (tokens added to public information), get a 95%
   interval from a bootstrap over dates (10,000 draws, whole dates resampled,
   forecasts kept fixed), for the 80/20 split and the walk-forward. Written to
-  `resultats/intervals.csv`.
+  `results/logistic_accuracy_differences.csv`.
 - A binomial test treating all observations as independent is ruled out.
 - The Pesaran and Timmermann test is not computed. It assumes independent
   observations, while the ten tokens of a date move together, so it would
@@ -214,10 +216,10 @@ Two measures are used, and they are not interchangeable:
 
 | Hypothesis | Status |
 |---|---|
-| H2: accuracy and beta increase with the token's trading depth | Not tested. The hourly candles carry no trade count. |
+| H2: accuracy and beta increase with the token's trading depth | Tested on 15 December 2026 for the accuracy, with the value traded instead of the trade count, which Bybit's candles do not carry (`results/check_liquidity.csv`): 55.7%, 57.5% and 55.7% by thirds of value traded, so no increase. |
 | H3: accuracy increases with realised volatility, decreases with noise | Not tested. |
-| H4: beta is below 1, and part of the jump reverses after the open | Partly: the slope of the gap on `X_we` without intercept is reported. The reversal is measured with H5: none (49.9% of days, slope −0.04). |
-| H5: the effect is a clientele effect and disappears once the market move is controlled for | Tested (`resultats/rival_tests.csv`). Each weekend, the mean over the ten tokens is taken out. The token-specific part of `X_we` agrees with the share-specific gap in 57.1% of cases (p = 0.0006), the common part is not significant (p = 0.13), and the gap does not reverse during the reopening day (49.9% of days). When the common part is removed with each token's own loading on the first principal component instead, the token-specific agreement falls to 52.7% (p = 0.13, `resultats/pca_tests.csv`). The clientele explanation is therefore not ruled out. |
+| H4: beta is below 1, and part of the jump reverses after the open | Partly: the slope was announced here but had never been computed (noticed on 24 December 2026). The reversal is measured with H5: none (49.9% of days, slope −0.04). |
+| H5: the effect is a clientele effect and disappears once the market move is controlled for | Tested (`results/rival_explanations.csv`). Each weekend, the mean over the ten tokens is taken out. The token-specific part of `X_we` agrees with the share-specific gap in 57.1% of cases (p = 0.0006), the common part is not significant (p = 0.13), and the gap does not reverse during the reopening day (49.9% of days). When the common part is removed with each token's own loading on the first principal component instead, the token-specific agreement falls to 52.7% (p = 0.13, `results/pca_tests.csv`). The clientele explanation is therefore not ruled out. |
 
 ## 6. What is not done, and why
 
@@ -237,8 +239,8 @@ Two measures are used, and they are not interchangeable:
 | 65 weekends | 71 weekends, data to 11 December 2026 | Data updated during the project. |
 | Sealed holdout, run once | No sealed holdout, every weekend analysed | Decision of the author. The 20% test part had already been seen. |
 | A success criterion based on the edge of (B) | Dropped | (B) alone does not beat the majority class, so a criterion expressed as a share of its edge has no meaning. |
-| Exclusion of windows with fewer than 20 trades | Removed | The hourly candles carry no trade count, so the rule could never apply. Windows with fewer than 3 active candles (`MIN_ACTIVE_HOURS`) are dropped instead. None is, since the least active window has 7. |
-| Exclusion of the first 10 sessions after a token's listing | Coded on 11 December 2026 (`MIN_SESSIONS_LISTED`) | Applied as planned. 12 observations. The permutation p-value of `X_we` moves from 0.0285 to 0.0322. |
+| Exclusion of windows with fewer than 20 trades | Removed | The hourly candles carry no trade count, so the rule could never apply. Windows with fewer than 3 active candles (`MIN_HOURS_WITH_TRADES`) are dropped instead. None is, since the least active window has 7. |
+| Exclusion of the first 10 sessions after a token's listing | Coded on 11 December 2026 (`MIN_SESSIONS_SINCE_LISTING`) | Applied as planned. 12 observations. The permutation p-value of `X_we` moves from 0.0285 to 0.0322. |
 | Controls `es_sun`, `nq_sun` in the main specification | Moved to a robustness specification (planned) | The main result stays on the two windows of the question. |
 | Windows as defined in section 2 | Corrected on 11 December 2026 | Every boundary was read one hour late (the candle stamped 20:00 closes at 21:00), so the pure weekend included the first hour of CME futures trading. The Sunday boundaries also moved by one hour on the three daylight-saving weekends. After the correction, specification (C) falls from 59.9% to 49.7% on the test part, below the majority class. |
 | Benchmark: the majority class only | Also a public-information benchmark (H) and the gain I − H | Added after the results had been read (review of 12 December 2026). The majority class is too weak a benchmark for the question of whether tokens lead. |

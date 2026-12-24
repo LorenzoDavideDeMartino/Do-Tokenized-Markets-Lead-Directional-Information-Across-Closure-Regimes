@@ -1,0 +1,9 @@
+predictor,lasso_coefficient,share_of_walk_forward_fits_kept_by_lasso,ridge_coefficient
+bitcoin_return_weekend,0.1,1.0,0.141
+share_return_after_hours,0.211,1.0,0.163
+nasdaq_futures_return_sunday,0.561,1.0,0.27
+token_return_sunday_evening,0.218,1.0,0.217
+token_return_weekend,0.087,0.735,0.122
+usdt_return_weekend,-0.038,0.559,-0.082
+sp500_futures_return_sunday,0.0,0.324,0.199
+token_return_extended_session,0.0,0.0,0.07

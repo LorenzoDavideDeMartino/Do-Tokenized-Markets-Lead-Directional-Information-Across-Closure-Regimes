@@ -1,0 +1,11 @@
+window,role,sign_agreement_%,expected_by_chance_%,p_value,p_value_holm
+token_return_extended_session,main,54.1,50.1,0.0563,0.0644
+token_return_weekend,main,56.3,50.9,0.0322,0.0644
+token_return_friday_to_sunday,main,63.7,51.1,0.0001,0.0003
+token_return_sunday_evening,robustness,60.0,50.3,0.0002,
+token_return_sunday_night,descriptive,63.8,50.1,0.0001,
+token_return_premarket,descriptive,65.8,50.2,0.0001,
+bitcoin_return_weekend,public information,61.8,50.7,0.002,
+sp500_futures_return_sunday,public information,63.7,50.7,0.0006,
+nasdaq_futures_return_sunday,public information,63.8,50.8,0.0005,
+share_return_after_hours,public information,57.2,49.8,0.0054,

@@ -1,4 +1,4 @@
-sample,n,n_weekends,median_active_hours_we,sign_agreement_%,mean_under_h0_%,p
+sample,rows,weekends,median_hours_with_trades,sign_agreement_%,expected_by_chance_%,p_value
 10 tokens and 3 ETF tokens together,778,68,39.0,56.5,50.8,0.0214
 3 ETF tokens together,121,45,25.0,57.9,49.4,0.0481
 SPYx,45,45,37.0,62.2,49.5,0.0766

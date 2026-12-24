@@ -4,139 +4,116 @@ Lorenzo Davide De Martino, Advanced Data Analytics, HEC Lausanne, Autumn 2026.
 
 ## What this project does
 
-Tokenized equities (Bybit xStocks, backed one-for-one by the real share) trade
-around the clock, while the US exchange closes every evening and every weekend.
-This project asks whether the token's return while the exchange is closed
-predicts the sign of the reopening gap of the underlying share (Monday open over
-Friday close), and whether that information comes from the weekend itself or
-from Friday's extended trading session.
+Tokenized equities (Bybit xStocks, backed one-for-one by the real share) trade around the clock, while the US exchange closes every evening and every weekend.
+This project asks whether the return of the token while the exchange is closed predicts the sign of the reopening gap of the share (Monday's open over Friday's close),
+and whether that information comes from the weekend itself or from Friday's extended trading session.
 
 The closure is split into windows, in New York time:
 
-| Window | From | To | Why it is separate |
-|---|---|---|---|
-| `X_ext` | Friday 16:00 | Friday 20:00 | the US extended session still quotes the share |
-| `X_we` | Friday 20:00 | Sunday 18:00 | no conventional venue quotes the share |
-| `X_sun` | Sunday 18:00 | Sunday 20:00 | CME index futures have reopened |
+| Window | In the paper | From | To | Why it is separate |
+|---|---|---|---|---|
+| Extended session | `X_ext` | Friday 16:00 | Friday 20:00 | the share still trades after hours |
+| Pure weekend | `X_we` | Friday 20:00 | Sunday 18:00 | no conventional venue quotes the share |
+| Sunday evening | `X_sun` | Sunday 18:00 | Sunday 20:00 | the index futures trade again |
 
-The sample covers 10 tokens and 71 weekends (710 observations), from July 2025
-to December 2026, and 657 observations over 68 weekends after the exclusions.
-The analysis plan, and how the analysis departs from it, is in
-[`analysis_plan.md`](analysis_plan.md).
+The sample covers 10 tokens and 71 weekends (710 observations) from July 2025 to December 2026, and 657 observations on 68 weekends after the exclusions.
 
 **Main finding.** During Friday's extended session the token relays the share.
-The pure-weekend return agrees with the sign of the gap in 56.3% of the cases
-(permutation p = 0.032, 0.064 after a Holm adjustment over three windows), and
-out of sample the tokens add at most about two points of accuracy to public
-information (Bitcoin, index futures on Sunday evening, the share after hours).
+The return of the pure weekend agrees with the sign of the gap in 56.3% of the cases (permutation p = 0.032, 0.064 after a Holm adjustment over three windows).
+Out of sample, the tokens add at most about two points of accuracy to public information (Bitcoin, index futures on Sunday evening, the share after hours).
 
-**Deliverables.** The paper is [`paper/paper.pdf`](paper/paper.pdf) (source
-`paper/main.tex`). The recording is linked here: RECORDING_LINK_TO_ADD.
+**Deliverables.** The paper is [`paper/paper.pdf`](paper/paper.pdf) (source `paper/main.tex`). The recording is linked here: RECORDING_LINK_TO_ADD.
 
-## Installation
+## Quick start
 
-Python 3.10 or later (the results were produced with Python 3.11 and scikit-learn 1.9).
+Python 3.10 or later. The results were produced with Python 3.11 and scikit-learn 1.9.
 
 ```
 pip install -r requirements.txt
+python run_all.py
 ```
 
-No API key is needed. All the data used in the paper are already in `data/`, so
-the analysis runs without internet access. It takes about six minutes on a laptop
-and needs no GPU, no paid service and no other special resource.
+This rebuilds the panel, every result, the figures and the tables from the frozen data, without internet access and without any API key.
+It takes a few minutes on a laptop with 8 logical cores, and needs no GPU, no paid service and no other special resource.
+Two runs give the same numbers, because every random draw uses the seed of `code/settings.py`.
 
-## How to run
+## The data: frozen by default, live on request
 
-From the repository root:
+**The results of the paper use fixed data.** They are in `data/frozen/`, they are part of this repository, and no script ever writes there.
+
+| | |
+|---|---|
+| Downloaded on | 11 December 2026 (15 December 2026 for the three ETF tokens and their funds) |
+| First and last weekend used | Friday 11 July 2025 and Friday 4 December 2026 |
+| Why they are frozen | anyone can check the numbers of the paper, and Yahoo Finance only keeps two years of hourly prices, so the first weekends will no longer be downloadable from the summer of 2027 |
+
+**To run the same analysis on fresh prices**, change one line of `code/settings.py` and run the project again:
 
 ```
-python run_all.py --analyse    # rebuild the panel, the results, the figures and the tables (about six minutes)
-python run_all.py              # download the data again first (later weeks are ignored, see LAST_FRIDAY)
+USE_LIVE_DATA = True
 ```
 
-Each stage is a separate script that reads what the previous one wrote, and can
-be run on its own, in this order:
+`run_all.py` then starts with a download, which needs internet access and takes about eight minutes.
+The first download copies the frozen files to `data/live/` and adds the new hours to them, and the results go to `results_live/`.
+The frozen data and the results of the paper are left untouched. The new numbers will differ from the paper, because every weekend that has reopened since then is added.
 
-| Stage | Command | Reads | Writes |
+| Files | Source | Content |
+|---|---|---|
+| `bybit_*` | Bybit public API | hourly prices of the ten tokenized shares, in USDT |
+| `kraken_*` | Kraken public API | hourly prices of the ETF tokens SPYx, QQQx and GLDx, built from every trade, in US dollars (used only in a check) |
+| `ref_*` | Yahoo Finance, through `yfinance` | daily prices of the shares and of the funds SPY, QQQ and GLD |
+| `ext_*` | Yahoo Finance, through `yfinance` | hourly prices of the shares and funds, extended session included |
+| `ctrl_*` | Yahoo Finance, through `yfinance` | hourly prices of the S&P 500 and Nasdaq-100 futures, Bitcoin and USDT |
+| `events.csv` | Yahoo Finance, through `yfinance` | earnings and ex-dividend dates |
+
+**Licence and terms of use.** All the data come from free, public endpoints that require no account.
+They are included in this repository only so that the results can be reproduced for academic assessment. They must not be redistributed for commercial use.
+They remain the property of their providers and are subject to their terms of use:
+[Bybit](https://www.bybit.com/en/terms-service/), [Kraken](https://www.kraken.com/legal) and [Yahoo](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html).
+`yfinance` is an unofficial tool that is not affiliated with Yahoo.
+
+## The stages
+
+Each stage is a separate script that reads what the previous one wrote. It can be run on its own from the root of the repository, for example `python code/2_build_panel.py`.
+
+| Stage | Script | What it does | Writes |
 |---|---|---|---|
-| 1. Download | `python code/1_collecte.py` | internet | `data/brut/` |
-| 2. Panel | `python code/2_panel.py` | `data/brut/` | `resultats/panel.csv` |
-| 3. Tests of the paper | `python code/3_analyse.py` | `resultats/panel.csv` | `permutation.csv`, `per_token.csv`, `identification.csv`, `walk_forward.csv`, `intervals.csv`, `rival_tests.csv`, `fixed_effects.csv`, `liquidity_checks.csv`, `etf_checks.csv` |
-| 4. Methods of the course | `python code/4_methods.py` | `resultats/panel.csv` | `methods.csv`, `probabilities.csv`, `lasso_selection.csv`, `tree_adaboost.csv`, `tree_rules.txt`, `by_size.csv`, `pca.csv`, `pca_loadings.csv`, `pca_tests.csv` |
-| 5. Figures and tables | `python code/5_figures.py` | `resultats/` | `figures/*.pdf`, `paper/tables/*.tex` |
+| 1 | `code/1_download_data.py` | downloads fresh prices, only when `USE_LIVE_DATA` is `True` | `data/live/` |
+| 2 | `code/2_build_panel.py` | turns the raw prices into one row per token and weekend | `results/panel.csv` |
+| 3 | `code/3_test_token_signal.py` | sign agreement, permutation tests, nested logistic regressions, checks | nine tables in `results/` |
+| 4 | `code/4_compare_course_methods.py` | the other methods of the course on the same splits | tables in `results/` |
+| 6 | `code/6_make_figures_and_tables.py` | figures and tables of the paper | `figures/`, `paper/tables/` |
 
-**Every transformation of the data, from the raw files to each result, is
-described step by step in [`PIPELINE.md`](PIPELINE.md).**
-
-The notebook [`notebooks/data_overview.ipynb`](notebooks/data_overview.ipynb)
-shows the raw data: what each file contains, where it comes from, and whether
-the tokens actually trade while the exchange is closed.
-
-Every run writes its output to `run_log.txt`. If a stage fails, the run stops
-there. All random draws use the seed in `code/config.py`, so
-`python run_all.py --analyse` reproduces `resultats/`, `figures/` and
-`paper/tables/` exactly. The data are frozen at the weekend of 4 December 2026
-(`LAST_FRIDAY` in `code/config.py`): downloading again adds files but not
-weekends to the analysis.
+**[`PIPELINE.md`](PIPELINE.md) describes every transformation of the data, step by step, with the name of each result file.**
+[`analysis_plan.md`](analysis_plan.md) says what was planned, what was done, and why the two differ.
 
 ## Repository structure
 
 ```
+run_all.py                       runs every stage in order
+requirements.txt                 the Python packages
 code/
-  config.py          settings shared by every stage: folders, tokens, window hours, exclusion rules, seed
-  common.py          functions shared by stages 3 and 4: the sample, the logistic regression,
-                     the out-of-sample splits, the permutation test and the bootstrap
-  1_collecte.py      stage 1: download from Bybit, Kraken and Yahoo Finance
-  2_panel.py         stage 2: one row per token and weekend
-  3_analyse.py       stage 3: the tests of the paper
-  4_methods.py       stage 4: methods of the course (LASSO, ridge, tree, AdaBoost, GPC, PCA)
-  5_figures.py       stage 5: the figures and tables of the paper
-notebooks/
-  data_overview.ipynb
-data/brut/           raw downloaded files, never edited by hand
-resultats/           tables written by stages 2 to 4
-figures/             figures written by stage 5
-paper/               the paper: main.tex, one file per section, tables/ (written by stage 5),
-                     references.bib and paper.pdf
-PIPELINE.md          every transformation of the data, step by step
-analysis_plan.md     what was planned, what was done, and why
-run_all.py           runs every stage in order
+  settings.py                    frozen or live data, tokens, hours of the windows, exclusion rules, seed
+  shared_functions.py            the clean sample, the out-of-sample splits, the permutation test and the bootstrap
+  1_download_data.py ... 6_make_figures_and_tables.py
+notebooks/                       the same stages explained with their results (they read results/, they compute nothing new)
+data/frozen/                     the raw files of the paper, never modified
+results/                         the tables written by the scripts
+figures/                         the figures written by stage 6
+paper/                           main.tex, one file per section, tables/ (written by stage 6), references.bib and paper.pdf
+PIPELINE.md, analysis_plan.md    how the results are obtained, and what was planned
 ```
-
-## Data sources
-
-| Files | Source | Content |
-|---|---|---|
-| `bybit_*` | Bybit public API | hourly candles of the 10 tokenized equities |
-| `kraken_*` | Kraken public API | hourly candles of the ETF tokens SPYx, QQQx and GLDx, built from every trade (used in a check) |
-| `ref_*` | Yahoo Finance, through `yfinance` | daily prices of the underlying shares and of SPY, QQQ and GLD |
-| `ext_*` | Yahoo Finance, through `yfinance` | hourly prices of the underlying shares with the extended session (`prepost=True`), for `stock_ext` |
-| `ctrl_*` | Yahoo Finance, through `yfinance` | hourly ES and NQ futures, Bitcoin and USDT |
-| `events.csv` | Yahoo Finance, through `yfinance` | earnings and ex-dividend dates |
-
-### Data licence and terms of use
-
-All data come from free, public endpoints that require no account. They are
-included in this repository only so that the results can be reproduced for
-academic assessment. They remain the property of their providers and are subject
-to their terms of use: [Bybit](https://www.bybit.com/en/terms-service/),
-[Kraken](https://www.kraken.com/legal) and
-[Yahoo](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html). They must
-not be redistributed for commercial use. `yfinance` is an unofficial tool that
-is not affiliated with Yahoo.
 
 ## Building the paper
 
-The paper uses the SIAM article class. Open the Overleaf template "Template for
-SIAM Journals" (Open as Template), upload the content of `paper/` and the
-`figures/` folder, and compile `main.tex`. Without the SIAM class files,
-`main.tex` falls back to the article class with the same text block, so that a
-draft compiles with any LaTeX installation (`pdflatex main.tex`, `bibtex main`,
-then `pdflatex` twice, from `paper/`).
+The paper uses the SIAM article class. Open the Overleaf template "Template for SIAM Journals" (Open as Template), upload the content of `paper/` and the `figures/` folder, and compile `main.tex`.
+Without the SIAM class files, `main.tex` falls back to the article class with the same text block, so that a draft compiles with any LaTeX installation.
 
-## Use of AI tools
+## Use of AI tools and of the course material
 
-Parts of the code and of the text were drafted with the help of Claude
-(Anthropic), at the author's request, and were then reviewed, tested and
-modified by the author. Each script says so in its header, and the use is
-declared in the appendix of the paper.
+The code was drafted with Claude (Anthropic) at the author's request, and Claude also helped with the text. The appendix of the paper declares this use.
+Three marks in the code show where an idea comes from:
+
+- `# Course, Lecture N`: the method follows the material of that lecture, named on the line
+- `# <- AI (Claude)`: a technique or a safeguard proposed by Claude that is not in the course, with the reason for it
+- `# <- TA`: a check asked by the teaching assistant

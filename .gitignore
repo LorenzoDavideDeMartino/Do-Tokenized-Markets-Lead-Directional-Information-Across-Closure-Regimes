@@ -5,20 +5,21 @@ __pycache__/
 .vscode/
 .DS_Store
 
-# Private material: course documents, drafts, old versions
+# Private material: course documents, proposal, working notes on the sources
 documents/
-archive/
-briefing_entretien_TA.docx
-nuvolos_upload.zip
 
-# Copyrighted source papers (PDF and extracted text)
+# Copyrighted source papers
 papers/
 
-# Trace of the literature review: verbatim extracts of copyrighted papers and
-# working notes. Kept locally, not published (review of 12 December 2026).
-paper/review/
+# Fresh prices and their results, written only when USE_LIVE_DATA is True (code/settings.py)
+data/live/
+results_live/
 
-# LaTeX build files
+# Written at each run
+run_log.txt
+
+# LaTeX build files (the submitted copy is paper/paper.pdf)
+paper/main.pdf
 *.aux
 *.bbl
 *.blg
@@ -29,12 +30,6 @@ paper/review/
 *.fdb_latexmk
 *.synctex.gz
 
-# Working notes for the author and Claude (not deliverables)
+# Working notes of the author (not deliverables)
 CLAUDE.md
 feuille_de_route.md
-
-# Generated at each run
-run_log.txt
-
-# LaTeX output (the submitted copy is paper/paper.pdf)
-paper/main.pdf
