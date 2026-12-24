@@ -19,7 +19,7 @@ errors in the permutation test, was confirmed on synthetic data before it was
 corrected.
 \item \emph{Literature.} It helped locate passages in the source articles and
 checked every citation against the PDF of the article. Each cited passage is
-logged with its page in the repository's citation log.
+logged with its page in a citation log kept by the author.
 \item \emph{Writing.} It drafted parts of the text of this paper from the
 author's notes and results, and the author revised them.
 \end{itemize}
@@ -40,6 +40,7 @@ terms of use of their providers.
 \section{Code repository}
 \label{sec:repository}
 
+\begin{sloppypar}
 The code, the data and this paper are in the public GitHub repository
 \repositoryurl. It follows the stages of Section~\ref{sec:implementation}.
 \texttt{data/brut/} holds the raw downloads, \texttt{code/} the five numbered
@@ -50,3 +51,4 @@ paper. \texttt{requirements.txt} lists the packages, \texttt{README.md}
 explains how to run each stage, and \texttt{PIPELINE.md} documents every
 transformation of the data. The command \texttt{python run\_all.py --analyse}
 rebuilds every number, table and figure of the paper from the raw files.
+\end{sloppypar}

@@ -5,6 +5,7 @@
 % fallback with the SIAM text block (article class, 10pt) is used, so that the
 % draft compiles anywhere and the page count stays close to the final one.
 % The final PDF must be compiled with the SIAM class.
+\PassOptionsToPackage{hyphens}{url}  % lets the long repository URL break at its hyphens
 \IfFileExists{siamart220329.cls}{%
   \documentclass{siamart220329}
   \newcommand{\siamclass}{1}
@@ -28,8 +29,8 @@
 \lstset{language=Python, basicstyle=\ttfamily\scriptsize, columns=fullflexible,
   keepspaces=true, frame=lines, numbers=left, numberstyle=\tiny, xleftmargin=1.5em,
   commentstyle=\itshape, showstringspaces=false, aboveskip=0.5em, belowskip=0.5em}
-% The URL of the public repository. TO BE FILLED IN once the repository exists.
-\newcommand{\repositoryurl}{\textbf{[repository URL to add]}}
+% The URL of the public repository.
+\newcommand{\repositoryurl}{\url{https://github.com/LorenzoDavideDeMartino/Do-Tokenized-Markets-Lead-Directional-Information-Across-Closure-Regimes}}
 \graphicspath{{../figures/}{figures/}}  % figures/ when the files are uploaded flat to Overleaf
 
 \newcommand{\Xext}{X^{\mathrm{ext}}}
