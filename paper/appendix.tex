@@ -9,22 +9,45 @@
 Claude (Anthropic), used through Claude Code, was used for the following tasks.
 \begin{itemize}
 \item \emph{Code.} It drafted the scripts of the repository
-(\texttt{code/*.py}, \texttt{run\_all.py}) and the notebook, at the author's
+(\texttt{code/*.py}, \texttt{run\_all.py}) and the four notebooks, at the author's
 request and under the author's decisions on the question, the data, the
 windows, the exclusions, the specifications and the methods. Each script
-states this in its header. The author reviewed, ran and checked every stage.
+states this in its header, and the mark \texttt{<- AI (Claude)} shows the
+techniques that it proposed and that are not in the course, such as the
+permutation and the bootstrap by date and the power simulation.
+\tocomplete{which parts the author reviewed, ran, changed or wrote}
 \item \emph{Review.} It reviewed the analysis step by step and reported errors,
 which the author decided how to correct. The main one, missing cells counted as
 errors in the permutation test, was confirmed on synthetic data before it was
 corrected.
+\item \emph{Analyses.} It proposed the complementary analyses of
+Section~\ref{sec:complements}, which the author approved before they were run.
 \item \emph{Literature.} It helped locate passages in the source articles and
 checked every citation against the PDF of the article. Each cited passage is
 logged with its page in a citation log kept by the author.
 \item \emph{Writing.} It drafted parts of the text of this paper from the
 author's notes and results, and the author revised them.
 \end{itemize}
+\tocomplete{the other AI tools used, with their tasks, or the statement that no other tool was used}
+
+
 All statistical results come from the code of the repository and can be
-regenerated with \texttt{python run\_all.py --analyse}.
+regenerated with \texttt{python run\_all.py}.
+
+\paragraph{Course material}
+\begin{sloppypar}
+The code follows the material of Advanced Data Analytics, and the mark
+\texttt{Course, Lecture N} names it where it is used. Lecture 4 gave the linear regression, the
+cross-validation, LASSO and ridge (\texttt{Stock\_prediction\_ML\_Lecture4},
+\texttt{ridge\_regression.py}). Lecture 6 gave the logistic regression, the nearest neighbours, the
+trees, bagging, AdaBoost and the quality measures (\texttt{auto\_class.py},
+\texttt{auto\_class\_knn.py}, \texttt{auto\_tree.py}, \texttt{bagging.py}, \texttt{AdaBoost.py},
+\texttt{CompQualityMeasures.py}). Lecture 7 gave the neural network, Lecture 9 the recap on
+classification, Lecture 10 the Gaussian process classifier and the log-loss
+(\texttt{scikit-gpc.py}), Lecture 11 the principal components (\texttt{PCA.py},
+\texttt{Principal\_ComponentAnalysis\_01}) and Lecture 12 the Gaussian mixture
+(\texttt{GMM\_scikit\_example.py}).
+\end{sloppypar}
 
 \paragraph{Other code}
 No code was copied from repositories, forums, textbooks or other students. The
@@ -43,12 +66,12 @@ terms of use of their providers.
 \begin{sloppypar}
 The code, the data and this paper are in the public GitHub repository
 \repositoryurl. It follows the stages of Section~\ref{sec:implementation}.
-\texttt{data/brut/} holds the raw downloads, \texttt{code/} the five numbered
-scripts with the shared modules \texttt{config.py} and \texttt{common.py},
-\texttt{resultats/} the panel and the result tables, \texttt{figures/} the
-figures, \texttt{notebooks/} a description of the data and \texttt{paper/} this
-paper. \texttt{requirements.txt} lists the packages, \texttt{README.md}
+\texttt{data/frozen/} holds the raw data of this paper, \texttt{code/} the six numbered
+scripts with the shared modules \texttt{settings.py} and \texttt{shared\_functions.py},
+\texttt{results/} the panel and the result tables, \texttt{figures/} the
+figures, \texttt{notebooks/} four notebooks that explain the steps with their
+results, and \texttt{paper/} this paper. \texttt{requirements.txt} lists the packages, \texttt{README.md}
 explains how to run each stage, and \texttt{PIPELINE.md} documents every
-transformation of the data. The command \texttt{python run\_all.py --analyse}
+transformation of the data and links the names of the code to the notation of this paper. The command \texttt{python run\_all.py}
 rebuilds every number, table and figure of the paper from the raw files.
 \end{sloppypar}

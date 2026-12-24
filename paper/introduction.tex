@@ -1,5 +1,5 @@
 % introduction.tex -- the introduction (Requirement 4.5, item 2).
-% Every number is read from resultats/ (see the results section).
+% Every number is read from results/ (see the results section).
 
 \section{Introduction}
 \label{sec:intro}
@@ -15,8 +15,7 @@ Whether the weekend price of a token carries information is an open question.
 French and Roll find that return variance per hour is much lower while
 exchanges are closed, which they attribute mainly to private information that
 affects prices only when informed investors trade~\cite{frenchroll1986}. Recent
-studies of tokenized stocks reach different conclusions, and they measure
-different things. The International Monetary Fund estimates, for five liquid
+studies of tokenized stocks reach different conclusions, and measure different things. The International Monetary Fund estimates, for five liquid
 tokens, that 87 to 99\% of the token's overnight return shows up in the stock's
 return over the first five minutes after the open~\cite{imf2026}. Lin finds,
 with daily prices, that the information-share bounds never put the token ahead
@@ -41,23 +40,20 @@ pure weekend (Friday 20:00 to Sunday 18:00, when E-mini S\&P 500 futures
 reopen~\cite{boyarchenko2023}). The data are hourly candles of ten xStocks
 traded on Bybit over 68 weekends from July 2025 to December 2026, matched to
 daily and hourly prices of the underlying shares, which gives 657
-token-weekends after exclusions. The target is the sign of the gap and
-not its size, since sign dynamics do not require predictable mean
-returns~\cite{christoffersen2006}.
+token-weekends after exclusions. The main target is the sign of the gap, since
+sign dynamics do not require predictable mean
+returns~\cite{christoffersen2006}, and its size is studied as a complement.
 
-Nested logistic regressions separate the two parts of the closure and ask
-whether the token adds anything to the public information available before the
-reopening. Significance comes from a permutation test that shuffles whole
-dates, and accuracy from a walk-forward evaluation against the majority class.
+Nested logistic regressions separate the two parts of the closure. Significance
+comes from a permutation test that shuffles whole dates, and accuracy from a
+walk-forward evaluation against the majority class.
 
 The answer is mostly negative. During the extended session the token relays
 the share. The pure-weekend return agrees with the sign of the gap in 56.3\% of
 the token-weekends ($p = 0.032$, or $0.064$ after adjusting for the three main
 windows), and out of sample the tokens add at most two points of accuracy to the
-public information available before the reopening.
+public information available before the reopening. A larger weekend return also goes
+with a larger gap, even when public information is held fixed, but this hardly
+improves a forecast.
 
-Section~\ref{sec:question} states the question and reviews the literature,
-Sections~\ref{sec:method} to~\ref{sec:implementation} give the methodology, the
-data and the implementation, Section~\ref{sec:results} reports the results and
-Section~\ref{sec:conclusion} concludes. The appendix declares the tools used and
-describes the code repository.
+The appendix declares the tools used and describes the code repository.

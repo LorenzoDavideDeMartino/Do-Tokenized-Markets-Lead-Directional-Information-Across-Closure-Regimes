@@ -4,41 +4,31 @@
 \label{sec:implementation}
 
 The code is written in Python 3.11 with pandas, numpy, scikit-learn 1.9 and
-matplotlib. It runs in five stages, from the download (\texttt{1\_collecte.py}) to the figures and tables of this paper (\texttt{5\_figures.py}), each reading what the previous one saved. One command,
-\texttt{python run\_all.py --analyse}, rebuilds every result from the raw files
-in about six minutes on a laptop.
+matplotlib. It runs in six stages, from the download to the figures and tables of this paper, each reading what the previous one saved. One command,
+\texttt{python run\_all.py}, rebuilds every result in about six minutes on a laptop, from raw files frozen on 11 December 2026 (15 December for the ETFs). A
+setting runs the same analysis on fresh prices and leaves the frozen files untouched.
 
-Every model uses scikit-learn, as in the course. The predictors are
-standardised with the mean and the standard deviation of the training data
-only. The logistic regressions of Section~\ref{sec:method} have an almost
+Every model uses scikit-learn, as in the course. The logistic regressions of Section~\ref{sec:method} have an almost
 negligible penalty ($C = 1000$), which only keeps the fit stable. All the other
 settings are chosen by five-fold cross-validation on the training weekends only,
 with folds made of whole dates (\texttt{GroupKFold}), so that the ten tokens of a
 weekend never sit on both sides of a split. The penalised regressions are tuned
-on the log-loss and the trees on the Brier score, because a pure leaf gives a
-probability of zero or one and an infinite log-loss.
+on the log-loss and the other models on the Brier score, since a pure leaf has an infinite log-loss.
 
-Every random draw uses the seed 20261220. The permutation and bootstrap procedures use 10{,}000 draws. The
-permutation test was checked on 40 synthetic panels of 66 dates and ten tokens
-with no signal. It rejected at the 5\% level in 3 of the 40 panels, close to
-the 2 expected. An earlier version that counted missing
-cells as errors rejected in 36 of 40, which is how the error was found and
-corrected. The data and the code are in the public repository described in
-Appendix~\ref{sec:repository}.
+Every random draw uses the seed 20261220, and the permutations and bootstraps use
+10{,}000 draws. The permutation test (Listing~\ref{lst:permutation}) was checked on the simulated samples of
+Section~\ref{sec:complements} without any link to the gaps. It rejects at the 5\% level in 5.8\% of
+the 1{,}000 samples, as expected. The repository is described in Appendix~\ref{sec:repository}.
 
-Listing~\ref{lst:permutation} shows the core of the permutation test, which
-shuffles whole rows of a table with one row per weekend and one column per
-token.
 
-\begin{lstlisting}[float=htb,label=lst:permutation,caption={Permutation test by date, \eqref{eq:pvalue} (abridged from \texttt{code/common.py}).}]
-x_table = data.pivot_table(index="friday", columns="token", values=x_col)
-y_table = data.pivot_table(index="friday", columns="token", values="gap")
-x_values, y_values = x_table.to_numpy().ravel(), y_table.to_numpy()
-observed = sign_agreement(x_values, y_values.ravel())
-draws = np.empty(N_DRAWS)
-for i in range(N_DRAWS):
-    shuffled_weekends = rng.permutation(len(y_table))   # whole weekends
-    draws[i] = sign_agreement(x_values, y_values[shuffled_weekends].ravel())
-p = ((draws >= observed).sum() + 1) / (N_DRAWS + 1)
+
+\begin{lstlisting}[float=htb,label=lst:permutation,caption={Permutation test by date, \eqref{eq:pvalue} (abridged from \texttt{code/shared\_functions.py}).}]
+signal = one_row_per_weekend(sample, signal_column).to_numpy()
+outcome = one_row_per_weekend(sample, "reopening_gap").to_numpy()
+observed = sign_agreement(signal.ravel(), outcome.ravel())
+shuffled = np.empty(NUMBER_OF_DRAWS)
+for draw in range(NUMBER_OF_DRAWS):
+    weekend_order = random_generator.permutation(len(outcome))   # whole weekends
+    shuffled[draw] = sign_agreement(signal.ravel(), outcome[weekend_order].ravel())
+p_value = ((shuffled >= observed).sum() + 1) / (NUMBER_OF_DRAWS + 1)
 \end{lstlisting}
-

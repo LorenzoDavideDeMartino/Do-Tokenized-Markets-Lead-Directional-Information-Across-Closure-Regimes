@@ -1,6 +1,6 @@
 % data.tex -- Section 5 of the paper (Requirement 4.5: the data set, its source,
-% and how it was cleaned). Every number is read from resultats/panel.csv by
-% code/2_panel.py and code/3_analyse.py.
+% and how it was cleaned). Every number is read from results/panel.csv by
+% code/2_build_panel.py and code/3_test_token_signal.py.
 
 \section{Data}
 \label{sec:data}
@@ -17,30 +17,28 @@ USDT, and the dates of earnings releases and ex-dividend dates.
 
 \subsection{Windows and variables}
 
-All times are New York times. An hourly candle is stamped with the time at
-which it opens, so the price at time $t$ is the close of the last candle with
-trades that ends at or before $t$. The Sunday boundaries follow daylight saving time.
+All times are New York times. The price at time $t$ is the close of the last
+hourly candle with trades that ends at or before $t$.
 Table~\ref{tab:variables} lists the variables.
 
 \begin{table}[!htbp]
 \footnotesize
-\caption{Variables. Returns are simple returns over the window. Every window ends
-before the reopening, except the two descriptive ones.}
+\caption{Variables. Returns are simple returns over the window.}
 \label{tab:variables}
 \begin{center}
-\begin{tabular}{p{0.15\linewidth}p{0.42\linewidth}p{0.28\linewidth}}
+\begin{tabular}{p{0.17\linewidth}p{0.55\linewidth}l}
 \toprule
 Variable & Definition & Role \\
 \midrule
-$y$ & Sign of the gap, open of the reopening day over the Friday close & Target \\
+$y$ & Sign of the gap, reopening open over Friday's close & Target \\
 $\Xext$ & Token, Friday 16:00 to 20:00 & Main predictor \\
 $\Xwe$ & Token, Friday 20:00 to Sunday 18:00 & Main predictor \\
 $X^{\mathrm{tot}}$ & Token, Friday 16:00 to Sunday 20:00 & Pooled window \\
 $\Xsun$ & Token, Sunday 18:00 to 20:00, after the futures reopen & Robustness \\
-\texttt{stock\_ext} & The share itself, last regular bar to the last after-hours bar closed by 20:00 & Robustness \\
-\texttt{btc\_we}, \texttt{usdt\_we} & Bitcoin and USDT, Friday 20:00 to Sunday 18:00 & Controls \\
-\texttt{es\_sun}, \texttt{nq\_sun} & ES and NQ futures, Sunday 18:00 to 20:00 & Public information \\
-$X^{\mathrm{late}}$, $X^{\mathrm{pre}}$ & Token, Sunday 20:00 to 04:00 and 04:00 to 09:00 on the reopening day & Descriptive only \\
+Share after hours & The share, Friday 16:00 to its last bar before 20:00 & Robustness \\
+Bitcoin, USDT & Their returns, Friday 20:00 to Sunday 18:00 & Controls \\
+ES, NQ & Returns of the two futures, Sunday 18:00 to 20:00 & Public information \\
+$X^{\mathrm{late}}$, $X^{\mathrm{pre}}$ & Token, Sunday 20:00 to 04:00, then 04:00 to 09:00 & Descriptive only \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -57,27 +55,20 @@ of exactly zero has no sign (4 observations). On the two Fridays after
 Thanksgiving the exchange closed at 13:00, so the extended-session window does
 not exist (18 observations). The first ten sessions after a token was listed
 are dropped while its market was being set up (12 observations). The five long
-weekends that reopen on a Tuesday are kept (49 observations), since the closure
-is then longer but of the same nature.
+weekends that reopen on a Tuesday are kept (49 observations).
 
 A token window counts only if at least three of its candles have trades. Over
 the 46 hourly candles of the pure weekend, the median number with trades ranges
-from 25 for MCDx to 46 for CRCLx. Thin trading leaves stale prices. In 460 of
-the 657 token-weekends both ends of the pure weekend are priced by a trade in
-the last hour, and Section~\ref{sec:results} checks the result on these
-weekends alone. The after-hours bars of Yahoo Finance are
-also thin, so \texttt{stock\_ext} ends at the last bar that exists.
+from 25 for MCDx to 46 for CRCLx. In 460 of
+the 657 token-weekends both ends of the pure weekend are priced by a trade in the last hour (see Section~\ref{sec:results}). 
 
 In the final sample, 52.7\% of the gaps are positive. The median absolute gap is
 0.94\%, against 0.44\% for the pure-weekend return of the token and 0.26\% for
 its extended-session return. The extended-session returns of the token and of
-the share have a correlation of 0.87, which already suggests that the token
-follows the share during that session.
+the share have a correlation of 0.87.
 
 \subsection{Departures from the proposal}
 
-The approved proposal added three tokenized funds traded on Kraken, SPYx, QQQx and GLDx, to widen the assets beyond technology. Their hourly candles are rebuilt from Kraken's trade history, since its candle API keeps only 720 hours. They trade at weekends only since December 2025, in small amounts and in US dollars, so their 121 observations on 45 weekends serve as a check
+The approved proposal added three tokenized funds traded on Kraken, SPYx, QQQx and GLDx, to widen the assets beyond technology. Their hourly candles are rebuilt from Kraken's trade history. They trade at weekends only since December 2025, in small amounts and in US dollars, so their 121 observations on 45 weekends serve as a check
 (Section~\ref{sec:results}) and the main analysis keeps one venue. The proposal
-also compared weekends with weekday nights, but the index futures trade through
-every weekday night, which then has no window without a conventional price of
-market risk.
+also compared weekends with weekday nights, but the index futures trade every weekday night.

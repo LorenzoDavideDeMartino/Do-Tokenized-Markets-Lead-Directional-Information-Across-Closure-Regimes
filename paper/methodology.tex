@@ -5,7 +5,7 @@
 
 \subsection{Two measures}
 
-The paper uses two measures, which answer different questions. The \emph{sign
+The \emph{sign
 agreement} of a window $w$ is the share of token-weekends in which the token's
 return $X^{w}_{i,t}$ over that window has the same sign as the gap,
 \begin{equation}
@@ -14,8 +14,7 @@ return $X^{w}_{i,t}$ over that window has the same sign as the gap,
 \mathbf{1}\bigl\{\mathbf{1}\{X^{w}_{i,t} > 0\} = y_{i,t}\bigr\},
 \end{equation}
 with $y_{i,t}$ from \eqref{eq:target} and $S$ the token-weekends at which the
-return and the gap exist and differ from zero. Nothing is estimated, so the measure cannot overfit, and it asks whether
-the direction of the token carries information. The \emph{model accuracy} is
+return and the gap exist and differ from zero. Nothing is estimated, so the measure cannot overfit. The \emph{model accuracy} is
 the share of correctly predicted signs of a logistic regression learned on past
 weekends,
 \begin{equation}
@@ -24,8 +23,7 @@ weekends,
 \end{equation}
 where $z_{i,t}$ holds the predictors of a specification, standardised with the
 training data, and the predicted sign $\hat y_{i,t}$ is 1 when this probability
-exceeds one half. It asks whether a model fitted on the past forecasts better
-than a simple rule.
+exceeds one half. 
 
 \subsection{Inference by date}
 \label{sec:inference}
@@ -63,7 +61,7 @@ whether the token adds anything to the share's own price. H uses only the public
 information available before the reopening (Bitcoin, USDT, the futures and the
 share after hours), and I adds the three token windows to H, so I minus H
 measures what the tokens add to it. H and I were added after the other results
-had been read and are reported as such.
+had been read, so their comparison is a check.
 
 \subsection{Out-of-sample evaluation}
 
@@ -76,11 +74,9 @@ that keeps the last 20\% of weekends for testing (135 observations on 14
 dates) is also reported. It is not a sealed hold-out, because the
 specifications were chosen with all the weekends in view, and as Harvey et al.\
 write of such splits, this ``is not genuine out-of-sample testing as all the
-data are observable to researchers''~\cite[p.~7]{harvey2016}. It is therefore
-read as a description.
+data are observable to researchers''~\cite[p.~7]{harvey2016}. 
 
-Over the $N$ predicted token-weekends, the accuracy of a model $m$ and the
-difference between two models are
+Over the $N$ predictions, the accuracy of a model $m$ and the difference between two models are
 \begin{equation}
 \label{eq:accuracy}
 \mathrm{Acc}(m) = \frac{1}{N} \sum_{(i,t)} \mathbf{1}\{\hat y^{\,m}_{i,t} = y_{i,t}\},
@@ -88,33 +84,42 @@ difference between two models are
 \end{equation}
 and the edge of a specification is its difference with the majority class.
 The uncertainty of $\Delta_{m,m'}$ is measured by a bootstrap that draws whole dates with replacement, 10{,}000 times, keeping
-the forecasts fixed. The interval describes the uncertainty of the evaluation,
-not of the fitted model.
+the forecasts fixed.
 
 \subsection{Methods of the course}
 \label{sec:methods-course}
 
-Each method answers one question, under the protocol above, on the eight
-predictors of specification I. LASSO and ridge ask which predictors survive a
+Every method uses the eight predictors of specification I and the protocol above. LASSO and ridge ask which predictors survive a
 penalty chosen by cross-validation, and the share of walk-forward windows in
-which LASSO keeps a predictor measures its stability. A shallow tree and
-AdaBoost on stumps ask whether the relation is non-linear.  Gaussian process
+which LASSO keeps a predictor measures its stability. A shallow tree, bagged
+trees, AdaBoost on stumps, $k$ nearest neighbours and a neural network with one
+hidden layer of eight neurons ask whether the relation is non-linear. Gaussian process
 classification with a radial basis kernel is judged on its probabilities, with
 the Brier score and the log-loss. A principal component analysis of the weekend
 returns of the ten tokens, one row per date, separates the common move from the
-part specific to each token. The Gaussian mixture model of the proposal was
-dropped, since a regime of about 25 weekends leaves an accuracy margin of about
-ten points.
+part specific to each token. A Gaussian mixture looks for types
+of weekends (Bitcoin return, mean token return, spread between tokens).
 
 \subsection{Rival explanations and checks}
 
 If the token only reflects the common mood of the weekend, its specific part
 should not agree with the specific part of the gap. Each weekend, the mean over
-the ten tokens is taken out of the token returns and of the gaps, and the two
-specific parts are compared by permutation across dates. If the gap is a move
+the ten tokens is therefore taken out of the token returns and of the gaps before the permutation test. If the gap is a move
 without information, it should reverse during the reopening day, which the
-share of days with an open-to-close return against the gap measures. Three checks, added after the main results had been read, follow the comments made when the proposal was approved. Specifications B, C, H and I are fitted
-again with one dummy per token (token fixed effects). Since stale prices can
-look like predictability, the pure-weekend agreement is recomputed on the
-weekends whose two prices come from a trade in the last hour, and by thirds of
-the value traded. The three ETF tokens are tested alone and with the ten tokens.
+share of days with an open-to-close return against the gap measures. Three checks, added after the main results had been read, follow the comments made when the proposal was approved: one dummy per token in B, C, H and I (token fixed effects), the pure-weekend agreement on fresh prices and by thirds of the value traded, since stale prices can look like predictability, and three ETF tokens.
+
+\subsection{Complementary analyses}
+\label{sec:complements}
+
+Bagging, the nearest neighbours, the neural network, the mixture and the analyses below were added once all other results were known. Their design was written down before they were run. First, the size of the gap $g_{i,t}$ replaces its sign in a linear regression
+\begin{equation}
+\label{eq:size}
+g_{i,t} = \alpha + \gamma^{\top} z_{i,t} + \varepsilon_{i,t},
+\end{equation}
+where $z_{i,t}$ is not standardised, so a slope of 1 is a full pass-through. Its intervals come from the bootstrap over
+dates. Out of sample, $R^2 = 1 - \sum (g_{i,t} - \hat g_{i,t})^2 / \sum (g_{i,t} - \bar g_{t})^2$, where $\bar g_{t}$ is
+the average gap of the weekends before $t$. Second, the errors of the
+logistic regression are described with its confusion matrix and by size of the
+gap. Third, a simulation measures the power of the permutation test. Artificial
+tokens add a known multiple of the real gap to the token returns of
+another weekend, in 1{,}000 samples for each strength of the link.
