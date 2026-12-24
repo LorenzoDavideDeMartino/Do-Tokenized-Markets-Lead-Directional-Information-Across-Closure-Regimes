@@ -1,7 +1,7 @@
 # Analysis plan
 
 **Project**: Do Tokenized Markets Lead? Directional Information Across Closure Regimes
-**Author**: Lorenzo De Martino Davide
+**Author**: Lorenzo Davide De Martino
 
 ## Status of this document
 
