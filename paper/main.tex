@@ -35,6 +35,9 @@
 
 % Visible mark for what only the author can fill in. No such mark may remain in the submitted version.
 
+% The main parts start on a new page. To let them follow each other instead, replace \clearpage by nothing here.
+\newcommand{\newpart}{\clearpage}
+
 \newcommand{\Xext}{X^{\mathrm{ext}}}
 \newcommand{\Xwe}{X^{\mathrm{we}}}
 \newcommand{\Xsun}{X^{\mathrm{sun}}}
@@ -45,20 +48,32 @@
 \headers{Do Tokenized Markets Lead?}{L. D. De Martino}
 
 \begin{document}
+% Less white space around the formulas, the tables and the figure.
+\setlength{\intextsep}{8pt plus 2pt}\setlength{\textfloatsep}{8pt plus 2pt}\setlength{\floatsep}{8pt plus 2pt}
+\setlength{\abovecaptionskip}{3pt}\setlength{\belowcaptionskip}{4pt}
+\setlength{\abovedisplayskip}{4pt plus 2pt}\setlength{\belowdisplayskip}{4pt plus 2pt}
+\setlength{\abovedisplayshortskip}{2pt plus 2pt}\setlength{\belowdisplayshortskip}{3pt plus 2pt}
+
 \maketitle
 
 \input{abstract}
+\newpart
 \input{introduction}
+\newpart
 \input{literature}
+\newpart
 \input{methodology}
 \input{data}
 \input{implementation}
+\newpart
 \input{results}
 \input{conclusion}
 
+\newpart
 \IfFileExists{siamplain.bst}{\bibliographystyle{siamplain}}{\bibliographystyle{plain}}
 \bibliography{references}
 
+\newpart
 \appendix
 \input{appendix}
 

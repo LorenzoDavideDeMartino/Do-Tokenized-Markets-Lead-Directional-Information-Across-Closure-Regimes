@@ -3,9 +3,10 @@
 % Sources of the numbers in the text, all in results/:
 %   6.1 sign_agreement_by_window.csv, sign_agreement_by_token.csv
 %   6.2, 6.3 logistic_accuracy_test_part.csv (coefficients), logistic_accuracy_walk_forward.csv, logistic_accuracy_differences.csv,
-%            check_weekend_agreement_over_time.csv, check_gain_of_the_tokens.csv
-%   6.4 pass_through_slopes.csv, pass_through_own_bitcoin_slopes.csv, pass_through_out_of_sample.csv
-%   6.5 check_token_fixed_effects.csv, check_liquidity.csv, check_weekend_agreement_over_time.csv, check_etf_tokens.csv
+%            check_weekend_agreement_over_time.csv, check_gain_of_the_tokens.csv, sample_description.csv
+%   6.4 pass_through_slopes.csv, pass_through_own_bitcoin_slopes.csv, pass_through_out_of_sample.csv, check_without_largest_weekend.csv
+%   6.5 check_token_fixed_effects.csv, check_liquidity.csv, check_weekend_agreement_over_time.csv, check_etf_tokens.csv,
+%       check_gain_of_the_tokens.csv, check_without_largest_weekend.csv
 %   6.6 rival_explanations.csv, pca_explained_variance.csv, pca_tests.csv
 %   6.7 course_methods_accuracy.csv, course_methods_probability_scores.csv, lasso_and_ridge_coefficients.csv, weekend_types_bic.csv, weekend_types.csv
 %   6.8 classification_scores.csv, logistic_errors_by_group.csv, power_of_permutation_test.csv, sign_agreement_by_move_size.csv
@@ -13,130 +14,207 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{Sign agreement by window}
+The results come in three steps. Sections~\ref{sec:windows} to~\ref{sec:public} answer the
+main question, on the direction of the gap. Section~\ref{sec:size} looks at its size.
+Sections~\ref{sec:checks} to~\ref{sec:errors} test how solid these answers are.
 
-Figure~\ref{fig:permutation} reports the sign agreement of each window with the
-gap. The pure-weekend return agrees with the gap in 56.3\% of the 657
-token-weekends, against 50.9\% under the null ($p = 0.032$), and the
-extended-session return in 54.1\% ($p = 0.056$). After the Holm adjustment over
-the three main windows, neither is significant at 5\% ($p = 0.064$ for both).
-Only the pooled window to Sunday 20:00 is (63.7\%, adjusted $p = 0.0003$), and
-its edge comes mostly from the two hours after the futures reopen (60.0\% for
-that window alone). Public information does at least as well as the tokens.
-Bitcoin over the weekend agrees with the gap in 61.8\% and the ES futures, from Friday's last price to
-Sunday 20:00, in 63.7\%, both with $p \le 0.002$. No single
-token is significant once the ten are tested together (the best, NVDAx, has an
-adjusted $p$-value of 0.195).
+\subsection{Does the token have the sign of the gap?}
+\label{sec:windows}
 
-\begin{figure}[!tb]
+Figure~\ref{fig:permutation} shows the sign agreement of each window. Each line starts at the
+agreement expected by chance and ends at the one observed. The longer the line, the stronger
+the link.
+
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.82\linewidth]{fig_permutation}
-\caption{Sign agreement, from the null mean (start of the line) to the data (dot).}
+\includegraphics[width=0.78\linewidth]{fig_permutation}
+\caption{Sign agreement with the gap, from chance (start) to the data (dot).}
 \label{fig:permutation}
 \end{figure}
 
-\subsection{Extended session or pure weekend}
+The pure-weekend return has the sign of the gap in 56.3\% of the cases, against 50.9\%
+expected by chance. Only 3.2\% of the shuffles do at least as well ($p = 0.032$). The
+extended-session return reaches 54.1\% ($p = 0.056$). But three windows were tested, and Holm's
+adjustment takes this into account. Both $p$-values then become 0.064. The evidence for the two
+windows of the question is therefore weak.
 
-Table~\ref{tab:specs} reports the nested specifications. None of A to D beats
-the majority class out of sample, and the intervals of E to I also contain zero. The pure-weekend return alone (B) stays at 50.3\%
-because its link with the gap is not stable. Its sign agreement is 62.0\% in the first 34 weekends and 50.6\% in the 34 predicted ones
-(an exploratory split). In the walk-forward, adding the weekend return
-to the extended-session return changes the accuracy by $-0.3$ points, with a 95\%
-interval from $-9.7$ to $+9.7$, so the data cannot tell whether the weekend adds
-anything. 
-On the first 54 weekends, the coefficient of the token's extended-session return, 0.17 alone, falls to
-$-0.03$ once the share's own after-hours return enters, while that of the
-pure-weekend return hardly moves (0.44 in C, 0.42 in G). During the extended
-session, the token relays the share. No additional information is detected, but these two returns are too correlated to exclude a small one.
+The pooled window, up to Sunday 20:00, is clearly significant (63.7\%, adjusted $p = 0.0003$).
+This does not mean that the weekend predicts the gap. The two hours after the futures reopen
+already reach 60.0\% alone. In general, the agreement grows as the window gets closer to the
+open, up to 65.8\% between 04:00 and 09:00 on the reopening day. More markets are open at that
+time, and the token can follow them.
 
-\begin{table}[!tb]
-\footnotesize
+Public information does at least as well as the tokens. Bitcoin agrees with the gap in 61.8\%
+of the cases over the pure weekend. The S\&P 500 futures agree in 63.7\% up to Sunday 20:00. Over
+the same hours, Bitcoin alone thus predicts the sign of the gaps better than the tokens do.
+
+No single token stands out. The best one, NVDAx, reaches 63.6\%. But the best of ten tokens is
+often high by luck alone, and its adjusted $p$-value is 0.195.
+
+\subsection{Friday evening or the weekend?}
+\label{sec:nested}
+
+Table~\ref{tab:specs} gives the accuracy of the nested regressions. Three facts answer the
+question.
+
+\begin{table}[!htbp]
+\scriptsize
 \caption{Accuracy of the logistic specifications, and edge over the majority class.}
 \label{tab:specs}
-\begin{center}
+\centering
 \input{tables/tab_specs}
-\end{center}
 \end{table}
 
-\subsection{Tokens and public information}
+\emph{The token returns alone do not forecast.} Specifications A, B and C stay between 50.3\% and
+50.9\% in the walk-forward, below the 51.5\% of the majority class. The 95\% intervals of all nine
+specifications contain zero. With 34 predicted weekends, an edge of ten points is not enough to be
+certain.
+
+\emph{The two parts of the closure cannot be ranked.} Adding the weekend to the extended session (C
+against A) changes the accuracy by $-0.3$ points, but the interval goes from $-9.7$ to $+9.7$. The
+data cannot tell whether the weekend adds something.
+
+\emph{On Friday evening, the token relays the share.} On the first 54 weekends, the coefficient
+of the token's extended-session return is 0.17 alone. It falls to $-0.03$ once the share's own after-hours return
+enters. The correlation between the two returns is 0.87. The token repeats a move that is already
+visible on the share. The coefficient of the pure-weekend return hardly changes (0.44 in C, 0.42 in
+G), because the share does not trade at that time.
+
+Why does the weekend agree with the gap in 56.3\% of the cases, while its regression does not beat
+the majority class? The link is not stable. The agreement is 62.0\% in the first 34 weekends and
+50.6\% in the last 34, which are the ones that the walk-forward predicts. The market may have become
+more efficient, or the first half may have been lucky. The data cannot separate the two, and this
+split was made after the results had been read.
+
+\subsection{Do the tokens add to public information?}
 \label{sec:public}
 
-Specification H, public information only, reaches 59.4\% in the walk-forward.
-Adding the three token windows (I) raises it to 61.5\%, a gain of 2.1 points (interval 0.0 to 4.8).
-This gain is fragile. It falls to 0.3 points ($-2.6$ to $+3.0$) without the seven weekends that have no
-futures price, to 0.3 ($-2.1$ to $+3.0$) with Bitcoin until Sunday 20:00, and to 1.8 ($-0.9$ to $+4.6$) when the
-token stops with the share on Friday.
+This is the most demanding test. An investor who waits for the open can already see Bitcoin, the
+futures and the share after hours. With these series only, specification H reaches 59.4\%. Adding the
+three token windows (I) raises the accuracy to 61.5\%. The gain is 2.1 points, or seven more correct
+predictions out of 330. Its interval goes from 0.0 to 4.8, so it is at the limit of what can be told
+from zero.
+
+This gain is also fragile. On seven Sunday evenings, the futures have no price in the data, so
+public information is weaker than it was in reality. Without these weekends, the gain falls to 0.3
+points. It also falls to 0.3 when Bitcoin is followed until Sunday 20:00, as the futures are. A part
+of the gain may therefore come from holes in the public data, not from the tokens.
 
 \subsection{Size of the gap}
 \label{sec:size}
 
-The sign ignores how far the share moves. In regression \eqref{eq:size} with
-$\Xwe$ alone, a weekend gain of 1\% goes with a gap 0.69\% higher (interval 0.22
-to 1.29), close to the 0.7 to 0.9\% that Li and Yuan find for perpetual
-futures~\cite{liyuan2026}. Without the 1\% largest gaps the slope is 0.50 (0.24
-to 0.76), an exclusion that also pulls it towards zero. With the seven other
-predictors of specification I, it is still 0.45 (0.16 to 0.80). Part of this link reflects different exposures to Bitcoin, since the
-slope is 0.26 (0.01 to 0.60) when each share has its own constant and its own Bitcoin slope. The weekend
-return is therefore related to the size of the gap beyond these
-series, by an uncertain amount and with little use for a forecast. In the walk-forward, the $R^2$ is 31.0\% with public information
-(4.3 to 38.2) and 31.8\% with the tokens as well.
+The sign treats a gap of 0.1\% and a gap of 10\% in the same way. Table~\ref{tab:size} uses the size.
+In the left columns, a pure-weekend gain of 1\% goes with a gap 0.69\% higher. This is close to the
+0.7 to 0.9\% found for perpetual futures~\cite{liyuan2026}. The slope falls to 0.45 with the seven
+other predictors. It falls to 0.26 when each share also has its own constant and its own link with
+Bitcoin. A part of the first slope is therefore a common move with the crypto market.
 
-\subsection{Checks}
-
-With token fixed effects, the walk-forward gain of the tokens falls from 2.1 to
-1.2 points (interval $-1.8$ to $+4.0$). Stale prices do not create
-the pure-weekend agreement. On the 460 token-weekends whose two prices come from
-a trade in the last hour it is 56.8\% ($p = 0.091$), in each third of the
-value traded it stays between 55.7\% and 57.5\%, and without the seven weekends that have no futures price it is 55.7\% ($p = 0.055$). The three ETF tokens
-agree with the gap of their fund in 57.9\% of 121 cases ($p = 0.048$), and the
-thirteen tokens together in 56.5\% of 778 cases ($p = 0.021$). 
-
-\subsection{Common mood or token-specific information}
-
-Without the mean over the ten tokens, the token-specific part still agrees with the share-specific gap in 57.1\%
-of the cases ($p = 0.0006$). This result is fragile. The first principal
-component of the weekend returns explains 48.5\% of their variance and has a
-correlation of 0.74 with Bitcoin. When each token's own exposure to it is
-removed instead of the equal-weighted mean, the remaining part agrees with the
-share-specific gap in only 52.7\% ($p = 0.13$). Part of the token-specific
-agreement therefore reflects different exposures to the market, not news about the firm. The gaps do not reverse during the reopening day
-(49.9\% of the days).
-
-\subsection{Methods of the course}
-
-Table~\ref{tab:methods} compares the methods on the eight predictors of
-specification I. In the walk-forward, ridge reaches 63.0\% and LASSO 62.4\%,
-against 61.5\% without penalty, and no difference is significant (ridge minus
-logistic $+1.5$ points, interval $-0.6$ to $+3.9$). LASSO keeps the pure-weekend return in 74\% of the 34
-windows and the extended-session return in none, in line with specification G. No non-linear model does clearly better. The tree has a single split, on
-Bitcoin, and does no better than the majority class, and bagging and AdaBoost
-stay below 57\%. The nearest neighbours, the neural network and the Gaussian
-process match the logistic regression in accuracy, and none has a better Brier
-score. With 68 weekends, flexibility mostly fits noise. The mixture finds no
-usable types of weekends, as the Bayesian information criterion prefers groups of 58, 8
-and 2 weekends.
-
-\begin{table}[!tb]
-\footnotesize
-\caption{Methods of the course (for the two scores, lower is better).}
-\label{tab:methods}
-\begin{center}
-\input{tables/tab_methods}
-\end{center}
+\begin{table}[!htbp]
+\scriptsize
+\caption{Size of the gap, with 95\% intervals. The $R^2$ is measured in the walk-forward.}
+\label{tab:size}
+\centering
+\input{tables/tab_size}
 \end{table}
 
-\subsection{Errors and power}
+The right columns answer a doubt about these numbers. A regression minimises \emph{squared} errors, so
+one date with very large gaps can decide the result. The weekend of 20 November 2026 is such a date.
+Nine of the ten shares opened higher, and NVDA opened 33\% higher. The jump is not an error in the
+data, since the token shows it as well. The weekend therefore stays in the sample. But a result that
+needs one weekend is not a general result, so I computed everything again without it. This check was
+decided after the results had been read. It measures how sensitive they are.
+
+The answer is clear. The slope alone falls from 0.69 to 0.43, and the most careful slope is no longer
+different from zero. The $R^2$ of public information falls from 31.0\% to 14.7\%. The direction is
+not affected in this way, because the sign of a gap counts once whatever its size. The agreement of
+the pure weekend is 55.6\% without this weekend ($p = 0.043$).
+
+Two conclusions follow. The weekend return is related to the size of the gap, but the strength of this
+link is uncertain. And the tokens hardly improve the forecast. The $R^2$ rises from 31.0\% to 31.8\%
+with all the weekends, and from 14.7\% to 19.4\% without the extreme one, with wide intervals in both
+cases.
+
+\subsection{Checks of the main results}
+\label{sec:checks}
+
+Table~\ref{tab:checks} repeats the two main results with other choices.
+
+\begin{table}[!htbp]
+\scriptsize
+\caption{Checks of the pure-weekend agreement and of the gain of the tokens.}
+\label{tab:checks}
+\centering
+\input{tables/tab_checks}
+\end{table}
+
+\emph{Old prices do not create the agreement.} If a token does not trade, its last price is old, and
+an old price can look like a prediction. This is not the case here. The agreement is 56.8\% when both
+prices are less than one hour old. It is the same in the least and in the most traded third. The
+$p$-values are higher because these samples are smaller, not because the agreement falls.
+
+\emph{Other assets give the same picture.} The three ETF tokens agree with the gap of their fund in
+57.9\% of the cases, and the thirteen tokens together in 56.5\%.
+
+\emph{Time matters most.} The agreement disappears in the second half of the sample. No other check
+changes it by more than two points.
+
+\emph{The gain of the tokens stays between 0.3 and 2.7 points.} It is never negative, but its interval
+excludes zero in only one of the six rows. It is a small gain at best.
+
+\subsection{News about the firm or common mood?}
+
+A token may agree with the gap for a simple reason. On a good weekend for all markets, every token
+rises and every share opens higher. To test this, I remove the average of the ten tokens and of the ten
+gaps. The part specific to each token still agrees with the specific part of the gap in 57.1\% of the
+cases ($p = 0.0006$). At first sight, this is news about the firm.
+
+A principal component analysis shows that it is not so simple. The first component is the common mood.
+It explains 48.5\% of the variance of the weekend returns and has a correlation of 0.74 with Bitcoin.
+But the tokens do not react to this mood with the same strength. When Bitcoin rises, Coinbase rises more than
+McDonald's, both as a token and as a share. Removing a simple average leaves this difference in the
+data. When each token's own sensitivity is removed, the agreement falls to 52.7\% ($p = 0.13$). A
+large part of the specific agreement is thus a difference in sensitivity, not news about the firm.
+
+The gap is not an overreaction either. The share moves against its gap during the reopening day in
+49.9\% of the cases, which is a coin flip.
+
+\subsection{Do more flexible methods find more?}
+
+Table~\ref{tab:methods} compares the methods of the course on the eight predictors of
+specification I.
+
+\begin{table}[!htbp]
+\scriptsize
+\caption{Methods of the course (for the two scores, lower is better).}
+\label{tab:methods}
+\centering
+\input{tables/tab_methods}
+\end{table}
+
+\emph{A penalty helps a little.} Ridge has the best accuracy (63.0\%) and the best scores. But its gain
+over the logistic regression is 1.5 points, with an interval from $-0.6$ to $+3.9$. The best of nine
+methods is also partly lucky. LASSO is useful for another reason, since it removes weak predictors. It
+keeps the pure-weekend return in 74\% of the 34 windows and the extended-session return in none. This
+agrees with Section~\ref{sec:nested}: on Friday evening, the token has nothing to add.
+
+\emph{Flexibility does not help.} The tree uses a single rule, on Bitcoin, and does no better than the
+majority class. Bagging and AdaBoost stay below 57\%. The nearest neighbours, the neural network and
+the Gaussian process reach the accuracy of the logistic regression, but no better Brier score. With so
+few weekends, a flexible model mostly learns noise. The mixture finds no useful types of weekends
+either. It makes groups of 58, 8 and 2 weekends, so almost all of them are in one group.
+
+\subsection{Where does the model fail, and what could it miss?}
 \label{sec:errors}
 
-On the 330 walk-forward predictions, the logistic regression on the eight
-predictors finds 125 of the 175 rises but only 78 of the 155 falls (precision
-61.9\%, recall 71.4\%, area under the ROC curve 0.695). It is right for 50.9\% of the
-smallest third of the gaps and 70.9\% of the largest, so most errors come when
-there is little to predict. Likewise, the pure-weekend agreement is about
-50\% in the three smallest fifths of the token's moves, then 61.5\% and 67.2\%
-(an exploratory split).
+\emph{The model is too optimistic.} It finds 125 of the 175 rises, but only 78 of the 155 falls. It
+learned on weekends in which most gaps were positive.
 
-With 68 weekends, the permutation test finds a
-sign agreement of 58.1\% in 83\% of the simulated samples, but one of 56.4\%,
-close to that of the pure weekend, in only 62\%. A window that is not significant may
-therefore still carry a weak signal.
+\emph{Its errors are mostly on small gaps.} It is right in 50.9\% of the cases for the smallest third of
+the gaps and in 70.9\% for the largest. A gap close to zero is almost a coin flip, and a mistake there
+matters little. The size of the token's move shows the same pattern. The pure-weekend agreement is about
+50\% for the three smallest fifths of the moves, and 67.2\% for the largest. This last split is
+exploratory.
+
+\emph{A weak link could stay hidden.} The simulation tells what 68 weekends can detect. A true
+agreement of 58.1\% is found in 83\% of the samples. One of 56.4\%, close to that of the pure weekend,
+is found in only 62\%. The absence of significance is therefore not a proof that there is no link.

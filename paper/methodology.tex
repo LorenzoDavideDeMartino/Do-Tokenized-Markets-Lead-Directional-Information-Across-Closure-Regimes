@@ -3,123 +3,118 @@
 \section{Methodology}
 \label{sec:method}
 
-\subsection{Two measures}
+\subsection{The two windows and the target}
 
-The \emph{sign
-agreement} of a window $w$ is the share of token-weekends in which the token's
-return $X^{w}_{i,t}$ over that window has the same sign as the gap,
-\begin{equation}
-\label{eq:agreement}
-\mathrm{SA}(X^{w}) = \frac{1}{|S|} \sum_{(i,t) \in S}
-\mathbf{1}\bigl\{\mathbf{1}\{X^{w}_{i,t} > 0\} = y_{i,t}\bigr\},
-\end{equation}
-with $y_{i,t}$ from \eqref{eq:target} and $S$ the token-weekends at which the
-return and the gap exist and differ from zero. Nothing is estimated, so the measure cannot overfit. The \emph{model accuracy} is
-the share of correctly predicted signs of a logistic regression learned on past
-weekends,
-\begin{equation}
-\label{eq:logit}
-\Pr(y_{i,t} = 1 \mid z_{i,t}) = \frac{1}{1 + \exp(-\beta_0 - \beta^{\top} z_{i,t})},
-\end{equation}
-where $z_{i,t}$ holds the predictors of a specification, standardised with the
-training data, and the predicted sign $\hat y_{i,t}$ is 1 when this probability
-exceeds one half. 
+Let $R_{i,t}[a,b]$ be the return of token $i$ between two times $a$ and $b$ of the
+weekend that starts on Friday $t$. The two windows and the target are
+\begin{gather}
+\Xext_{i,t} = R_{i,t}[\text{Fri } 16{:}00,\ \text{Fri } 20{:}00], \qquad
+\Xwe_{i,t}  = R_{i,t}[\text{Fri } 20{:}00,\ \text{Sun } 18{:}00], \\
+\label{eq:target}
+y_{i,t} = \mathbf{1}\{g_{i,t} > 0\}, \qquad
+g_{i,t} = \mathrm{Open}_{i,t+1} / \mathrm{Close}_{i,t} - 1,
+\end{gather}
+where $\mathrm{Close}_{i,t}$ is the share's Friday close at 16:00 and $t+1$ is the
+next trading day. The share still trades during the first window. The second window
+ends when the E-mini S\&P 500 futures reopen, on Sunday at
+18:00~\cite{boyarchenko2023}. After that time, a token can copy the futures. A third
+window, $X^{\mathrm{tot}}$, goes from Friday 16:00 to Sunday 20:00 for comparison.
 
-\subsection{Inference by date}
+\subsection{Sign agreement and permutation test}
 \label{sec:inference}
 
-The ten tokens share the same weekends and move together, so the 657
-observations are not independent and the effective sample is closer to the 68
-weekends. Significance therefore comes from a permutation test that shuffles
-the gaps across dates as whole blocks, keeping the ten gaps of a weekend
-together~\cite{harvey2016}. Under the null hypothesis that the token carries no
-information about the gap, any assignment of weekends is equally likely. If $\pi_b$ is the $b$-th random permutation of the dates and
-$\mathrm{SA}^{(b)}$ the sign agreement \eqref{eq:agreement} computed with the
-gaps of weekend $\pi_b(t)$ in place of those of weekend $t$, the $p$-value is
+The \emph{sign agreement} of a window is the share of
+token-weekends in which the token and the gap have the same sign. Rows with a zero
+return are left out. Nothing is estimated, so this measure cannot overfit.
+
+Is an agreement of 56\% more than luck? The ten tokens move together, so the
+effective sample is closer to 68 weekends than to 657 rows. I therefore use a permutation
+test. Each shuffle gives every weekend the
+ten gaps of another weekend, all together. This keeps the link between the
+tokens~\cite{harvey2016} and breaks the link between the token and its gap. If $k$ of
+the $n = 10{,}000$ shuffles do at least as well as the real data, the $p$-value is
 \begin{equation}
 \label{eq:pvalue}
-p = \frac{k + 1}{n + 1}, \qquad k = \#\bigl\{b \le n : \mathrm{SA}^{(b)} \ge \mathrm{SA}\bigr\},
+p = (k + 1) / (n + 1).
 \end{equation}
-with $n = 10{,}000$ permutations, so it is never zero.
 
-The analysis plan names three main windows, $\Xext$, $\Xwe$ and the pooled
-$X^{\mathrm{tot}}$. Their $p$-values are adjusted with the sequential method of
-Holm, which controls the family-wise error rate~\cite{harvey2016}. When the
-ten tokens are tested one by one, the adjusted $p$-value of a token is the share
-of permutations in which the highest sign agreement among the ten tokens is at
-least that token's own agreement (the maximum statistic).
+The analysis plan names three main windows, $\Xext$, $\Xwe$ and $X^{\mathrm{tot}}$.
+Since luck has three chances, their $p$-values are
+adjusted with the method of Holm~\cite{harvey2016}. When the ten tokens are tested one
+by one, each is compared with the best of the ten in every shuffle.
 
-\subsection{Nested specifications}
+\subsection{Nested logistic regressions}
 
-The identification rests on nested logistic regressions of the sign of the
-gap. A uses $\Xext$, B uses $\Xwe$ and C both. D adds the weekend returns of
-Bitcoin and USDT, and E adds the token's Sunday-evening return and the
-ES and NQ futures. If the weekend return keeps an edge once the
-extended-session return enters (C against A), the weekend adds information. F
-uses the share's own after-hours return alone and G adds it to C, which asks
-whether the token adds anything to the share's own price. H uses only the public
-information available before the reopening (Bitcoin, USDT, the futures and the
-share after hours), and I adds the three token windows to H, so I minus H
-measures what the tokens add to it. H and I were added after the other results
-had been read, so their comparison is a check.
+The second measure is the accuracy of a logistic regression that predicts the sign
+of the gap,
+\begin{equation}
+\label{eq:logit}
+\Pr(y_{i,t} = 1 \mid z_{i,t}) = 1 / \bigl(1 + \exp(-\beta_0 - \beta^{\top} z_{i,t})\bigr),
+\end{equation}
+where $z_{i,t}$ holds standardised predictors. The model announces a rise when this
+probability is above one half. Table~\ref{tab:specifications} lists nine sets of
+predictors. Comparing two sets shows what one group of variables adds. H and I were added after the other results had been read, so their
+comparison is a check.
+
+\begin{table}[!htbp]
+\scriptsize
+\caption{Predictors of each specification.}
+\label{tab:specifications}
+\centering
+\begin{tabular}{lll}
+\toprule
+Spec. & Predictors & Question \\
+\midrule
+A, B, C & $\Xext$ alone, $\Xwe$ alone, both & C against A: does the weekend add? \\
+D & C, Bitcoin and USDT & Is it only the crypto market? \\
+E & D, the token on Sunday evening, the futures & What does Sunday evening add? \\
+F, G & Share after hours alone, then with C & G against F: does the token add? \\
+H & Bitcoin, USDT, futures, share after hours & What does public information predict? \\
+I & H and the three token windows & I against H: do the tokens add to it? \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Out-of-sample evaluation}
 
-Every model is compared with the majority class learned on the same training
-weekends and scored on exactly the same predicted observations. The main
-out-of-sample measure is a walk-forward evaluation. The model is trained on all
-weekends before a date, predicts that date, and moves forward one weekend at a
-time from the 35th weekend on, which gives 330 predictions on 34 dates. A split
-that keeps the last 20\% of weekends for testing (135 observations on 14
-dates) is also reported. It is not a sealed hold-out, because the
-specifications were chosen with all the weekends in view, and as Harvey et al.\
-write of such splits, this ``is not genuine out-of-sample testing as all the
-data are observable to researchers''~\cite[p.~7]{harvey2016}. 
+In the \emph{walk-forward},
+the model learns on all the past weekends, predicts the next one, and moves forward by
+one weekend. It starts at the 35th weekend and gives 330 predictions.
+The benchmark is the majority class, which always announces the most frequent sign of
+the same past weekends. The \emph{edge} is the accuracy of the model minus that of the
+majority class. A 95\% interval for each difference comes from a bootstrap that draws
+whole weekends with replacement, 10{,}000 times, with the forecasts fixed.
 
-Over the $N$ predictions, the accuracy of a model $m$ and the difference between two models are
-\begin{equation}
-\label{eq:accuracy}
-\mathrm{Acc}(m) = \frac{1}{N} \sum_{(i,t)} \mathbf{1}\{\hat y^{\,m}_{i,t} = y_{i,t}\},
-\qquad \Delta_{m,m'} = \mathrm{Acc}(m) - \mathrm{Acc}(m'),
-\end{equation}
-and the edge of a specification is its difference with the majority class.
-The uncertainty of $\Delta_{m,m'}$ is measured by a bootstrap that draws whole dates with replacement, 10{,}000 times, keeping
-the forecasts fixed.
+A split that tests on the last 20\% of weekends (135 observations, 14 weekends) is also
+reported. It is not a sealed test, because all the weekends had been seen. Such a split ``is not genuine out-of-sample testing
+as all the data are observable to researchers''~\cite[p.~11]{harvey2016}.
 
 \subsection{Methods of the course}
 \label{sec:methods-course}
 
-Every method uses the eight predictors of specification I and the protocol above. LASSO and ridge ask which predictors survive a
-penalty chosen by cross-validation, and the share of walk-forward windows in
-which LASSO keeps a predictor measures its stability. A shallow tree, bagged
-trees, AdaBoost on stumps, $k$ nearest neighbours and a neural network with one
-hidden layer of eight neurons ask whether the relation is non-linear. Gaussian process
-classification with a radial basis kernel is judged on its probabilities, with
-the Brier score and the log-loss. A principal component analysis of the weekend
-returns of the ten tokens, one row per date, separates the common move from the
-part specific to each token. A Gaussian mixture looks for types
-of weekends (Bitcoin return, mean token return, spread between tokens).
+The other methods use the predictors of specification I and the same protocol.
+LASSO and ridge add a penalty that shrinks weak predictors. A tree, bagged trees,
+AdaBoost, the $k$ nearest neighbours and a small neural network (one layer of eight
+neurons) can find relations that are not linear. A Gaussian process gives
+probabilities, which the Brier score and the log-loss evaluate for every model. A
+principal component analysis separates the common move of the ten tokens from the part
+specific to each. A Gaussian mixture looks for types of weekends.
 
-\subsection{Rival explanations and checks}
-
-If the token only reflects the common mood of the weekend, its specific part
-should not agree with the specific part of the gap. Each weekend, the mean over
-the ten tokens is therefore taken out of the token returns and of the gaps before the permutation test. If the gap is a move
-without information, it should reverse during the reopening day, which the
-share of days with an open-to-close return against the gap measures. Three checks, added after the main results had been read, follow the comments made when the proposal was approved: one dummy per token in B, C, H and I (token fixed effects), the pure-weekend agreement on fresh prices and by thirds of the value traded, since stale prices can look like predictability, and three ETF tokens. After an independent review of the paper, H and I were also compared with other choices for the public series, and the pure-weekend agreement was computed on each half of the sample.
-
-\subsection{Complementary analyses}
+\subsection{Size of the gap, checks and power}
 \label{sec:complements}
 
-Bagging, the nearest neighbours, the neural network, the mixture and the analyses below were added once all other results were known. Their design was written down before they were run. First, the size of the gap $g_{i,t}$ replaces its sign in a linear regression
+A linear regression replaces the sign by the size of the gap,
 \begin{equation}
 \label{eq:size}
-g_{i,t} = \alpha + \gamma^{\top} z_{i,t} + \varepsilon_{i,t},
+g_{i,t} = \alpha + \gamma^{\top} z_{i,t} + \varepsilon_{i,t}.
 \end{equation}
-where $z_{i,t}$ is not standardised, so a slope of 1 is a full pass-through. Its intervals come from the bootstrap over
-dates. Out of sample, $R^2 = 1 - \sum (g_{i,t} - \hat g_{i,t})^2 / \sum (g_{i,t} - \bar g_{t})^2$, where $\bar g_{t}$ is
-the average gap of the weekends before $t$. Second, the errors of the
-logistic regression are described with its confusion matrix and by size of the
-gap. Third, a simulation measures the power of the permutation test. Artificial
-tokens add a known multiple of the real gap to the token returns of
-another weekend, in 1{,}000 samples for each strength of the link.
+Here $z_{i,t}$ is not standardised, so a slope of 1 means that the whole move passes
+into the gap. The out-of-sample $R^2$ compares the squared errors of the forecast with
+those of the average past gap.
+
+Checks then change one choice at a time. Three of them answer comments on the proposal: a
+constant for each token, the liquidity of the tokens, and three ETF tokens. Finally, a
+simulation measures the power of the permutation test. It builds artificial tokens with a
+known link to the gaps, and counts how often the test finds it in 1{,}000 samples. This
+section, the checks, bagging, the nearest neighbours, the neural network and the mixture were
+added after the main results had been read.
