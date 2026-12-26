@@ -86,7 +86,7 @@ Each stage is a separate script that reads what the previous one wrote. It can b
 | 2 | `code/2_build_panel.py` | turns the raw prices into one row per token and weekend | `results/panel.csv` |
 | 3 | `code/3_test_token_signal.py` | sign agreement, permutation tests, nested logistic regressions, checks | twelve tables in `results/` |
 | 4 | `code/4_compare_course_methods.py` | the other methods of the course on the same splits | tables in `results/` |
-| 5 | `code/5_complementary_analyses.py` | where the models are wrong, size of the gap, power of the test, types of weekends | eight tables in `results/` |
+| 5 | `code/5_complementary_analyses.py` | where the models are wrong, size of the gap, power of the test, types of weekends | nine tables in `results/` |
 | 6 | `code/6_make_figures_and_tables.py` | figures and tables of the paper | `figures/`, `paper/tables/` |
 
 **[`PIPELINE.md`](PIPELINE.md) describes every transformation of the data, step by step, with the name of each result file.**

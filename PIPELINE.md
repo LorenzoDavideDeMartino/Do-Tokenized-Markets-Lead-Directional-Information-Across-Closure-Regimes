@@ -107,7 +107,7 @@ The outcome `gap_is_positive` is 1 in 52.7% of the rows.
    - ETF tokens -> `check_etf_tokens.csv`. The same test on the thirteen assets together, the three ETF tokens together and each one alone.
 
 10. **Checks added after an independent review** (24 December 2026).
-   - Gain of the tokens -> `check_gain_of_the_tokens.csv`. H and I in the walk-forward again, with one data choice changed at a time: without the weekends that have no futures price, with Bitcoin also followed from Sunday 18:00 to 20:00, and with the token stopped on Friday at the last price of the share.
+   - Gain of the tokens -> `check_gain_of_the_tokens.csv`. H and I in the walk-forward again, with one data choice changed at a time: without the weekends that have no futures price, with Bitcoin also followed from Sunday 18:00 to 20:00, with the token stopped on Friday at the last price of the share, and without the weekend that has the largest gaps (added on 26 December 2026).
    - Pure weekend over time -> `check_weekend_agreement_over_time.csv`. The permutation test on the first 34 weekends, on the last 34 (those predicted in the walk-forward) and without the weekends that have no futures price. The cut in two halves is exploratory.
 11. **The sample in numbers** -> `sample_description.csv`. The medians, the correlation and the counts quoted in the data section of the paper.
 
@@ -131,12 +131,13 @@ Decided on 24 December 2026, after the results above had been read, and written 
 2. **Errors of the logistic regression** -> `logistic_errors_by_group.csv`. Accuracy of the model with eight predictors by size of the gap (thirds), by direction, by confidence (thirds of the distance between the probability and 50%) and by token, with a bootstrap interval over weekends.
 3. **Size of the gap** -> `pass_through_slopes.csv`. Linear regressions of the gap (not of its sign) on the token returns, then with public information, on all rows and without the 1% largest gaps. The intervals come from the bootstrap over weekends: each sample of weekends gives new slopes. In `pass_through_own_bitcoin_slopes.csv`, each share also has its own constant and its own Bitcoin slope (added after the independent review).
 4. **Size of the gap, out of sample** -> `pass_through_out_of_sample.csv`. In the walk-forward, 1 - (sum of squared errors of the regression) / (sum of squared errors of the average past gap).
-5. **Power of the permutation test** -> `power_of_permutation_test.csv`. For each strength b, 1000 artificial samples: signal = b x real gap + real token returns of another weekend, both in standard deviations. The table gives the average sign agreement and the share of samples in which the permutation test (1000 shuffles) has a p-value below 5%.
-6. **Types of weekends** -> `weekend_types_bic.csv`, `weekend_types.csv`. Gaussian mixtures with 1 to 5 groups on three standardised numbers per weekend (Bitcoin return, average token return, spread between tokens). The BIC chooses the number of groups, then the table describes each group and its sign agreement.
+5. **Without the weekend that has the largest gaps** -> `check_without_largest_weekend.csv`. A regression minimises squared errors, so one date with very large gaps can decide the slope and the R squared. The weekend of 20 November 2026 is such a date (NVDA opened 33% higher). The sign agreement, the slopes and the out-of-sample R squared are computed with all the weekends, then without this one. The date is found by the code: it has the largest average size of the gaps. Added on 26 December 2026, after all the results had been read.
+6. **Power of the permutation test** -> `power_of_permutation_test.csv`. For each strength b, 1000 artificial samples: signal = b x real gap + real token returns of another weekend, both in standard deviations. The table gives the average sign agreement and the share of samples in which the permutation test (1000 shuffles) has a p-value below 5%.
+7. **Types of weekends** -> `weekend_types_bic.csv`, `weekend_types.csv`. Gaussian mixtures with 1 to 5 groups on three standardised numbers per weekend (Bitcoin return, average token return, spread between tokens). The BIC chooses the number of groups, then the table describes each group and its sign agreement.
 
 ## Stage 6. Figures and tables (`code/6_make_figures_and_tables.py`)
 
-Reads the files above and writes `figures/fig_permutation.pdf` (Figure 1 of the paper), `figures/fig_edges.pdf` and `figures/fig_size.pdf` (recording only), `paper/tables/tab_specs.tex` and `paper/tables/tab_methods.tex`. No number of these figures and tables is typed by hand.
+Reads the files above and writes `figures/fig_permutation.pdf` (Figure 1 of the paper), `figures/fig_edges.pdf` and `figures/fig_size.pdf` (recording only), and the four tables `tab_specs.tex`, `tab_size.tex`, `tab_checks.tex` and `tab_methods.tex` in `paper/tables/`. No number of these figures and tables is typed by hand.
 
 ## Randomness
 

@@ -5,7 +5,7 @@
 #   Step 3. What could this sample detect? Power of the permutation test with 68 weekends, by simulation.
 #   Step 4. Are there types of weekends? Gaussian mixture on the weekends, with the number of groups chosen by the BIC.
 #
-# Reads results/panel.csv and results/course_methods_forecasts.csv, and writes eight tables in results/ (see main(), at the end).
+# Reads results/panel.csv and results/course_methods_forecasts.csv, and writes nine tables in results/ (see main(), at the end).
 
 import numpy as np
 import pandas as pd
@@ -17,7 +17,7 @@ from sklearn.preprocessing import StandardScaler
 
 from settings import RESULTS_FOLDER, RANDOM_SEED, NUMBER_OF_CORES
 from shared_functions import (load_clean_sample, train_test_splits, split_rows, one_row_per_weekend, permutation_p_value, permutation_test_by_weekend,
-                              draw_weekends)
+                              draw_weekends, weekend_with_the_largest_gaps)
 
 OUTCOME = "gap_is_positive"
 PUBLIC_INFORMATION = ["bitcoin_return_weekend", "usdt_return_weekend", "sp500_futures_return_sunday", "nasdaq_futures_return_sunday",
@@ -141,6 +141,31 @@ def out_of_sample_r_squared(sample):
     return pd.DataFrame(table)
 
 
+def check_without_the_largest_weekend(sample):
+    # Why this check: a regression minimises squared errors, so one date with very large gaps can decide the slope and the R squared alone.
+    # The weekend of 20 November 2026 is such a date: almost every share jumped, and NVDA opened 33% higher. A sign counts as one answer only,
+    # whatever the size of the gap, so the sign agreement should hardly move. We compute everything again without this weekend.
+    # Added after all the results had been read: it measures how sensitive they are, it is not a new test.      # <- AI (Claude)
+    largest_weekend = weekend_with_the_largest_gaps(sample)
+    table = []
+    for sample_name, rows in (("all weekends", sample), (f"without {largest_weekend}", sample[sample["friday"] != largest_weekend])):
+        test = permutation_test_by_weekend(rows, "token_return_weekend")
+        table.append({"sample": sample_name, "measure": "sign agreement (%)", "value": round(100 * test["observed"], 1), "p_value": round(test["p_value"], 4),
+                      "rows": len(rows)})
+
+        slopes = pass_through_table(rows)
+        slopes = slopes[(slopes["sample"] == "all rows") & (slopes["predictor"] == "token_return_weekend")].set_index("regression")
+        slopes.loc["own Bitcoin slopes"] = pass_through_with_own_bitcoin_slopes(rows).set_index("predictor").loc["token_return_weekend"]
+        for regression, slope in slopes.iterrows():
+            table.append({"sample": sample_name, "measure": f"slope, {regression}", "value": slope["slope"],
+                          "interval_low": slope["interval_low"], "interval_high": slope["interval_high"]})
+
+        for _, score in out_of_sample_r_squared(rows).iterrows():
+            table.append({"sample": sample_name, "measure": f"out-of-sample R squared (%), {score['regression']}", "value": score["out_of_sample_r_squared_%"],
+                          "interval_low": score["interval_low_%"], "interval_high": score["interval_high_%"]})
+    return pd.DataFrame(table)[["sample", "measure", "value", "interval_low", "interval_high", "p_value", "rows"]]
+
+
 def simulate_one_strength(strength, returns, gaps, simulations=1000, shuffles=1000):
     # Builds artificial tokens with a known link to the gaps, and counts how often the permutation test finds this link at the 5% level.
     random_generator = np.random.default_rng(RANDOM_SEED)
@@ -219,6 +244,8 @@ def main():
     show_and_save(pass_through_table(sample), "Step 2. Slopes of the size of the gap", "pass_through_slopes.csv")
     show_and_save(pass_through_with_own_bitcoin_slopes(sample), "Step 2. The same slopes when each share has its own link with Bitcoin", "pass_through_own_bitcoin_slopes.csv")
     show_and_save(out_of_sample_r_squared(sample), "Step 2. Out-of-sample R squared of the size of the gap", "pass_through_out_of_sample.csv")
+    show_and_save(check_without_the_largest_weekend(sample), "Step 2. The same results without the weekend that has the largest gaps",
+                  "check_without_largest_weekend.csv")
     show_and_save(power_of_the_test(sample), "Step 3. What the permutation test can detect", "power_of_permutation_test.csv")
     bic_table, group_table = types_of_weekends(sample)
     show_and_save(bic_table, "Step 4. Number of types of weekends", "weekend_types_bic.csv")

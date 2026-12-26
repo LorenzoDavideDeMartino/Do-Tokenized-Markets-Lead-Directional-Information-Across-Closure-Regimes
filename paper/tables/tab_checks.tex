@@ -1,0 +1,26 @@
+% Written by code/6_make_figures_and_tables.py from results/. Do not edit by hand.
+\begin{tabular}{lrrl}
+\toprule
+Sign agreement of $X^{\mathrm{we}}$ & Observations & Agreement (\%) & $p$ \\
+\midrule
+All observations & 657 & 56.3 & 0.032 \\
+First 34 weekends & 327 & 62.0 & 0.003 \\
+Last 34 weekends & 330 & 50.6 & 0.517 \\
+Two prices less than one hour old & 460 & 56.8 & 0.091 \\
+Least traded third of each token & 215 & 55.7 & 0.149 \\
+Most traded third of each token & 222 & 55.7 & 0.237 \\
+Without the 7 weekends with no futures price & 588 & 55.7 & 0.055 \\
+Three ETF tokens & 121 & 57.9 & 0.048 \\
+Thirteen tokens & 778 & 56.5 & 0.021 \\
+Without 20 November 2026 & 647 & 55.6 & 0.043 \\
+\midrule
+Gain of the tokens, I $-$ H, walk-forward & Predictions & Gain (points) & 95\% interval \\
+\midrule
+As in Table~\ref{tab:specs} & 330 & +2.1 & [+0.0, +4.8] \\
+One constant per token & 330 & +1.2 & [$-$1.8, +4.0] \\
+Without the 7 weekends with no futures price & 300 & +0.3 & [$-$2.6, +3.0] \\
+Bitcoin until Sunday 20:00 & 330 & +0.3 & [$-$2.1, +3.0] \\
+Token stopped with the share on Friday & 330 & +1.8 & [$-$0.9, +4.6] \\
+Without 20 November 2026 & 329 & +2.7 & [+0.3, +5.7] \\
+\bottomrule
+\end{tabular}

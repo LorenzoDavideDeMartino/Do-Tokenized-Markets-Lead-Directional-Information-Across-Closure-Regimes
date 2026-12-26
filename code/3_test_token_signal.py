@@ -16,7 +16,7 @@ import pandas as pd
 from settings import RESULTS_FOLDER, RANDOM_SEED, NUMBER_OF_DRAWS
 from shared_functions import (load_clean_sample, make_logistic_regression, majority_class, train_test_splits, split_rows, accuracy,
                               sign_agreement, permutation_p_value, one_row_per_weekend, permutation_test_by_weekend,
-                              bootstrap_accuracy_differences)
+                              bootstrap_accuracy_differences, weekend_with_the_largest_gaps)
 
 # The windows and benchmarks of step 1, with their role. Only the three main windows are adjusted for multiple testing.
 ROLE_OF_WINDOW = {
@@ -237,12 +237,14 @@ def check_gain_of_the_tokens(sample):
     # How solid is the gain of the tokens over public information (I - H)? We change one data choice at a time.     # <- AI (Claude): independent review
     H, I = SPECIFICATIONS["H"], SPECIFICATIONS["I"]
     bitcoin_sunday = ["bitcoin_return_sunday_evening"]
+    without_largest_weekend = sample[sample["friday"] != weekend_with_the_largest_gaps(sample)]      # 20 November 2026, explained in stage 5
     token_stops_with_share = sample.assign(token_return_extended_session=sample["token_return_until_share_stops"])
     choices = [
         ("as in the paper", sample, H, I),
         ("without the weekends that have no futures price", sample[~sample["futures_prices_missing"]], H, I),
         ("Bitcoin also followed until Sunday 20:00", sample, H + bitcoin_sunday, I + bitcoin_sunday),
         ("Friday evening: the token stops at the last price of the share", token_stops_with_share, H, I),
+        ("without the weekend that has the largest gaps", without_largest_weekend, H, I),
     ]
     table = []
     for label, rows, public_information, with_tokens in choices:

@@ -84,6 +84,11 @@ def permutation_p_value(shuffled_values, observed_value):
     return float((at_least_as_high + 1) / (len(shuffled_values) + 1))
 
 
+def weekend_with_the_largest_gaps(sample):
+    # The Friday whose gaps are the largest on average, all shares together. Two checks compute the results again without it.
+    return sample["reopening_gap"].abs().groupby(sample["friday"]).mean().idxmax()
+
+
 def one_row_per_weekend(sample, column):
     # A table with one row per weekend and one column per token.
     return sample.pivot_table(index="friday", columns="token", values=column)
