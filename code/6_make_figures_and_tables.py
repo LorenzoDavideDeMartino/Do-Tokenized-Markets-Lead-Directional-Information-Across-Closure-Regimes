@@ -1,11 +1,9 @@
-# Stage 6: the figures and tables of the paper, read from results/.
-#
-# Nothing is computed here. The results are read from the files, so none of them is copied by hand (Requirement 4.11).
+# Stage 6: the figure and the tables of the paper, read from results/.
+# Claude has been used extensively in this section.
+# Nothing is computed here. The results are read from the files, so none of them is copied by hand.
 # Only the labels are typed, for example "All 68 weekends" and the date of the largest weekend. Check them if you use live data.
 #
 #   figures/fig_permutation.pdf    sign agreement of each window (Figure 1 of the paper)
-#   figures/fig_edges.pdf          walk-forward accuracy of each model against the majority class (recording only)
-#   figures/fig_size.pdf           sign agreement by size of the token's move (recording only)
 #   paper/tables/tab_specs.tex     accuracy of the logistic regressions A to I
 #   paper/tables/tab_size.tex      size of the gap, with and without the weekend that has the largest gaps
 #   paper/tables/tab_checks.tex    every check of the pure-weekend agreement and of the gain of the tokens
@@ -13,12 +11,10 @@
 
 import os
 import re
-
 import matplotlib
+matplotlib.use("Agg")  # draws into files, without opening a window
 
-matplotlib.use("Agg")       # draws into files, without opening a window
 import matplotlib.pyplot as plt
-import pandas as pd
 
 from settings import FIGURES_FOLDER, TABLES_FOLDER
 from shared_functions import read_results
@@ -26,7 +22,7 @@ from shared_functions import read_results
 os.makedirs(FIGURES_FOLDER, exist_ok=True)
 os.makedirs(TABLES_FOLDER, exist_ok=True)
 
-# Two colours that colour-blind readers can tell apart. Blue is for the tokens and the models, orange for public information.
+# Two colours that colour-blind readers can tell apart. Blue is for the tokens and the models, orange for public information
 TOKEN_COLOUR = "#257de0"
 PUBLIC_COLOUR = "#f47230"
 TEXT_COLOUR = "#191919"
@@ -37,8 +33,7 @@ plt.rcParams.update({
     "font.family": "serif", "font.size": 9, "axes.edgecolor": AXIS_COLOUR, "axes.labelcolor": TEXT_COLOUR,
     "xtick.color": AXIS_COLOUR, "ytick.color": AXIS_COLOUR, "axes.spines.top": False, "axes.spines.right": False,
     "axes.grid": True, "grid.color": GRID_COLOUR, "grid.linewidth": 0.6, "axes.axisbelow": True,
-    "legend.frameon": False, "savefig.bbox": "tight",
-})
+    "legend.frameon": False, "savefig.bbox": "tight"})
 
 # The short notation of the paper, in the order of Figure 1 (from Friday evening to Monday morning, then public information).
 LABEL_OF_WINDOW = {
@@ -60,7 +55,7 @@ LABEL_OF_MODEL = {"majority": "Majority class", "logistic": "Logistic", "lasso":
 
 def save_figure(figure, name):
     # Writes the figure as a PDF.
-    figure.savefig(f"{FIGURES_FOLDER}/{name}.pdf", metadata={"CreationDate": None})      # no date, so that two runs write the same file
+    figure.savefig(f"{FIGURES_FOLDER}/{name}.pdf", metadata={"CreationDate": None})  # no date, so that two runs write the same file
     plt.close(figure)
 
 
@@ -83,46 +78,6 @@ def draw_sign_agreement():
     axis.plot([], [], "o-", color=PUBLIC_COLOUR, label="Public information")
     axis.legend(loc="upper right", fontsize=8)
     save_figure(figure, "fig_permutation")
-
-
-def draw_edges_over_majority():
-    # The accuracy of each model minus the one of the majority class in the walk-forward, with its 95% interval.
-    def edges(file_name):
-        table = read_results(file_name)
-        return table[(table["evaluation"] == "walk-forward") & table["comparison"].str.endswith("- majority")]
-
-    logistic_edges = edges("logistic_accuracy_differences.csv")
-    method_edges = edges("course_methods_accuracy.csv")
-    labels = [f"Spec. {comparison[0]}" for comparison in logistic_edges["comparison"]]
-    labels += [LABEL_OF_MODEL[comparison.split(" ")[0]] + " (8 var.)" for comparison in method_edges["comparison"]]
-    all_edges = pd.concat([logistic_edges, method_edges])
-
-    figure, axis = plt.subplots(figsize=(5.1, 3.6))
-    heights = list(range(len(all_edges)))[::-1]
-    for height, (_, edge) in zip(heights, all_edges.iterrows()):
-        axis.plot([edge["interval_low"], edge["interval_high"]], [height, height], color=TOKEN_COLOUR, lw=2, solid_capstyle="round")
-        axis.plot(edge["points"], height, "o", color=TOKEN_COLOUR, ms=6, mec="white", mew=1)
-    axis.axvline(0, color=AXIS_COLOUR, lw=0.8, ls=":")      # no better than the majority class
-    axis.set_yticks(heights, labels)
-    axis.set_xlabel("Walk-forward edge over the majority class (points)")
-    save_figure(figure, "fig_edges")
-
-
-def draw_agreement_by_size():
-    # Do larger moves of the token agree more often with the gap? Blue is the pure weekend, orange is Friday evening.
-    by_size = read_results("sign_agreement_by_move_size.csv")
-    figure, axis = plt.subplots(figsize=(5.1, 2.6))
-    for window, colour, label in (("token_return_weekend", TOKEN_COLOUR, r"$X^{we}$"),
-                                  ("token_return_extended_session", PUBLIC_COLOUR, r"$X^{ext}$")):
-        rows = by_size[by_size["window"] == window]
-        axis.plot(rows["fifth_of_size"], rows["sign_agreement_%"], "o-", color=colour, lw=2, ms=6, mec="white", mew=1, label=label)
-    axis.axhline(50, color=AXIS_COLOUR, lw=0.8, ls=":")
-    axis.set_xticks([1, 2, 3, 4, 5], ["1 (smallest)", "2", "3", "4", "5 (largest)"])
-    axis.set_xlabel("Fifth of the size of the token's move")
-    axis.set_ylabel("Sign agreement (%)")
-    axis.set_xlim(0.7, 5.3)
-    axis.legend(loc="upper left", fontsize=7)
-    save_figure(figure, "fig_size")
 
 
 def write_table(name, lines):
@@ -164,7 +119,7 @@ def write_specification_table():
 
 
 def write_size_table():
-    # Two columns: all the weekends, and the same results without the weekend that has the largest gaps.
+    # Two columns: all the weekends, and the same results without the weekend that has the largest gaps
     table = read_results("check_without_largest_weekend.csv")
     label_of_measure = {
         "slope, weekend only": r"Slope of $X^{\mathrm{we}}$, alone",
@@ -185,7 +140,7 @@ def write_size_table():
 
 
 def write_check_table():
-    # First part: the sign agreement of the pure weekend on other samples. Second part: the gain I - H with other choices.
+    # First part: the sign agreement of the pure weekend on other samples. Second part: the gain I - H with other choices
     liquidity = read_results("check_liquidity.csv").set_index("sample")
     over_time = read_results("check_weekend_agreement_over_time.csv").set_index("sample")
     etf_tokens = read_results("check_etf_tokens.csv").set_index("sample")
@@ -240,10 +195,8 @@ def write_method_table():
 
 if __name__ == "__main__":
     draw_sign_agreement()
-    draw_edges_over_majority()
-    draw_agreement_by_size()
     write_specification_table()
     write_size_table()
     write_check_table()
     write_method_table()
-    print(f"Written: the figures in {FIGURES_FOLDER}/ and the tables in {TABLES_FOLDER}/")
+    print(f"Written: the figure in {FIGURES_FOLDER}/ and the tables in {TABLES_FOLDER}/")

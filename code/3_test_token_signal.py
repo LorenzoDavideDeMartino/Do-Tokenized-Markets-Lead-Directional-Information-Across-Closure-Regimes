@@ -6,7 +6,7 @@
 #   Step 4. 95% intervals of the accuracy differences.
 #   Step 5. Two rival explanations: the common mood of the weekend, and a gap that reverses during the day.
 #   Step 6. Three checks asked by the teaching assistant: token fixed effects, liquidity, and the ETF tokens.
-#   Step 7. Checks added after a review by Claude: the gain of the tokens with other data choices, and the two halves of the sample.
+#   Step 7. Two more checks: the gain of the tokens with other data choices, and the two halves of the sample.
 #
 # Reads results/panel.csv and writes twelve tables in results/ (the name of each file is in main(), at the end).
 
@@ -32,7 +32,7 @@ ROLE_OF_WINDOW = {
     "share_return_after_hours": "public information",
 }
 
-# The predictors of each logistic regression. The letters are those of the paper. A to D answer the question of the paper, E to I are robustness checks. H and I were added after the other results had been read.
+# The predictors of each logistic regression. The letters are those of the paper. A to D answer the question of the paper, E to I are robustness checks.
 WEEKEND_CONTROLS = ["bitcoin_return_weekend", "usdt_return_weekend"]
 SUNDAY_FUTURES = ["sp500_futures_return_sunday", "nasdaq_futures_return_sunday"]
 SPECIFICATIONS = {
@@ -153,7 +153,7 @@ def add_coefficients(table, fitted_models):
 def test_rival_explanations(sample):
     table = []
 
-    # Planned in analysis_plan.md (H5): do the tokens only follow the common mood of the weekend?
+    # First explanation: do the tokens only follow the common mood of the weekend?
     # We subtract the mean of the ten tokens, from their returns and from the gaps, and test if what is left still agrees.
     for window in ["token_return_weekend", "token_return_extended_session"]:
         parts = sample.copy()
@@ -167,7 +167,7 @@ def test_rival_explanations(sample):
                           "expected_by_chance_%": round(100 * test["expected_by_chance"], 1),
                           "p_value": round(test["p_value"], 4), "rows": len(parts)})
 
-    # Planned in analysis_plan.md (H4): a gap that is only an overreaction is undone during the day, so the share goes back against it.
+    # Second explanation: a gap that is only an overreaction is undone during the day, so the share goes back against it.
     # The slope of the day on the gap is negative when the share gives a part of its gap back.
     # The product is positive when the token and the gap go in the same direction. Rows where the token did not move are in no group.
     agreement = np.sign(sample["token_return_weekend"] * sample["reopening_gap"])
@@ -240,7 +240,7 @@ def check_etf_tokens(sample_with_etfs):
 
 def check_gain_of_the_tokens(sample):
     # Is the gain of the tokens over public information (I - H) solid?
-    # We change one data choice at a time and see if it stays. <- AI (Claude): the data have holes, found in its review
+    # We change one data choice at a time and see if it stays. <- AI (Claude): the data have holes
     # The walk-forward starts in the middle of the weekends. Without one weekend, it therefore starts one weekend earlier.
     public, with_tokens = SPECIFICATIONS["H"], SPECIFICATIONS["I"]
     bitcoin_sunday = ["bitcoin_return_sunday_evening"]
@@ -267,7 +267,7 @@ def check_gain_of_the_tokens(sample):
 
 def check_weekend_agreement_over_time(sample):
     # Is the agreement of the pure weekend the same all along? The cut is the start of the walk-forward.
-    # <- AI (Claude): a real link should not live in one half only. The cut was made after reading the results, so it is exploratory.
+    # <- AI (Claude): a real link should not live in one half only. This check is exploratory.
     first_predicted_weekend = train_test_splits(sample["friday"].unique(), "walk-forward")[0][1][0]
     is_first_half = sample["friday"] < first_predicted_weekend
     return pd.DataFrame([

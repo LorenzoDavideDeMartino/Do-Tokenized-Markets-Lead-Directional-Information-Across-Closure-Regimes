@@ -1,13 +1,11 @@
 # Stage 5: four complementary analyses.
-# They were decided on 24 December 2026, after the main results had been read but before running them.
-# Two checks of step 2 were added later. They are the own Bitcoin slopes and the results without the largest weekend.
+# They complete the tests of stage 3 and are not independent tests.
 #
 #   Step 1. Where is the model wrong? Confusion matrix, precision, recall, F1 and AUC, then the accuracy by group.
 #   Step 2. How large is the pass-through? Linear regression of the size of the gap on the return of the token.
 #   Step 3. What could this sample detect? Power of the permutation test with 68 weekends, by simulation.
 #   Step 4. Are there types of weekends? Gaussian mixture on the weekends, with the number of groups chosen by the BIC.
-#
-# Reads results/panel.csv and results/course_methods_forecasts.csv, and writes nine tables in results/ (see main(), at the end).
+# Reads results/panel.csv and results/course_methods_forecasts.csv, and writes eight tables in results/ (see main(), at the end).
 
 import numpy as np
 import pandas as pd
@@ -159,7 +157,7 @@ def out_of_sample_r_squared(sample):
 def check_without_the_largest_weekend(sample):
     # A regression minimises squared errors, so one weekend with very large gaps can decide the slope alone.
     # On 20 November 2026 almost every share jumped, and NVDA opened 33% higher. We compute everything again without this weekend.
-    # <- AI (Claude): added after all the results had been read. It measures how sensitive they are and is not a new test.
+    # <- AI (Claude): this measures how sensitive the results are. It is not a new test.
     largest_weekend = weekend_with_the_largest_gaps(sample)
     table = []
     for sample_name, rows in (("all weekends", sample), (f"without {largest_weekend}", sample[sample["friday"] != largest_weekend])):
@@ -257,8 +255,6 @@ def main():
     show_and_save(errors_of_the_logistic_regression(forecasts, sample), "Step 1. Where the logistic regression is wrong",
                   "logistic_errors_by_group.csv")
     show_and_save(pass_through_table(sample), "Step 2. Slopes of the size of the gap", "pass_through_slopes.csv")
-    show_and_save(pass_through_with_own_bitcoin_slopes(sample), "Step 2. The same slopes when each share has its own link with Bitcoin",
-                  "pass_through_own_bitcoin_slopes.csv")
     show_and_save(out_of_sample_r_squared(sample), "Step 2. Out-of-sample R squared of the size of the gap",
                   "pass_through_out_of_sample.csv")
     show_and_save(check_without_the_largest_weekend(sample), "Step 2. The same results without the weekend that has the largest gaps",

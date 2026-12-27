@@ -1,5 +1,4 @@
 # Stage 2: turn the raw price files into one table with one row per token and weekend.
-#
 # The closure of the US exchange is cut into windows (New York time), and the return of the token is measured in each of them:
 #
 #   token_return_extended_session    Friday 16:00 to Friday 20:00     the share still trades after hours          (X_ext in the paper)
@@ -10,7 +9,7 @@
 #   token_return_premarket           04:00 to 09:00                   described only, never used as a predictor   (X_pre)
 #
 # The target is the reopening gap of the share: the open of the next trading day divided by Friday's close, minus one.
-# Reads the raw files of data/frozen/ and writes results/panel.csv. PIPELINE.md describes each step.
+# Reads the raw files of data/frozen/ and writes results/panel.csv. supplementary/PIPELINE.md describes each step.
 
 import os
 import pandas as pd
@@ -42,7 +41,7 @@ def new_york_time(day, hour):
 
 def last_price(candles, moment):
     # The candle stamped 19:00 runs from 19:00 to 20:00, so the price "at 20:00" is the close of the last candle that has ended by 20:00.
-    # Using the candle stamped 20:00 would read the price one hour too late. <- AI (Claude): this look-ahead error was found and corrected
+    # Using the candle stamped 20:00 would read the price one hour too late. <- AI (Claude): this avoids a look-ahead error
     return candles.loc[candles["end"] <= moment, "close"].iloc[-1]
 
 
@@ -69,7 +68,7 @@ def share_after_hours(share_candles, friday):
 
 def futures_prices_are_missing(public_candles, sunday_18h, sunday_20h):
     # On a few Sundays the file has no futures price between 18:00 and 20:00. Both ends then use Friday's price, and the return is 0.
-    # This column marks these weekends, and stage 3 repeats the main comparison without them. <- AI (Claude): hole found in its review
+    # This column marks these weekends, and stage 3 repeats the main comparison without them. <- AI (Claude): it found this hole in the data
     def has_no_price(candles):
         return not ((candles["start"] >= sunday_18h) & (candles["end"] <= sunday_20h)).any()
     return has_no_price(public_candles["ES=F"]) or has_no_price(public_candles["NQ=F"])

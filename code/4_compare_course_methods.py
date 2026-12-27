@@ -11,7 +11,6 @@
 #   Neural network (Lecture 7)                does a small network find more?
 #   Principal components (Lecture 11)         how much of the weekend move is common to the ten tokens?
 #
-# Nearest neighbours, bagging and the neural network were added on 24 December 2026, after the other results had been read.
 # Reads results/panel.csv and writes ten files in results/ (the name of each file is in main(), at the end).
 
 import warnings

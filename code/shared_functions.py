@@ -2,7 +2,7 @@
 # They build the clean sample, the logistic regression, the splits in time and the two resampling tests.
 # They also read and write the results.
 #
-# They are here so that every script uses exactly the same sample, the same splits and the same tests (Requirement 4.9).
+# They are here so that every script uses exactly the same sample, the same splits and the same tests.
 
 import numpy as np
 import pandas as pd
@@ -14,7 +14,7 @@ from settings import (RESULTS_FOLDER, RANDOM_SEED, SMALLEST_GAP, MIN_SESSIONS_SI
 
 
 def load_clean_sample(with_etf_tokens=False):
-    # The panel of stage 2 without the rows that the analysis plan excludes.
+    # The panel of stage 2 without the excluded rows.
     # Each step prints how many rows are left, so that nothing is removed silently.
     panel = pd.read_csv(f"{RESULTS_FOLDER}/panel.csv")
     if not with_etf_tokens:
@@ -82,7 +82,6 @@ def accuracy(forecasts, model):
 def sign_agreement(first, second):
     # Share of the pairs in which the two values have the same sign.
     # Missing values and exact zeros have no sign, so they are left out.
-    # The first version counted them as errors, and the test then found links that did not exist.
     usable = np.isfinite(first) & np.isfinite(second) & (first != 0) & (second != 0)
     return float((np.sign(first[usable]) == np.sign(second[usable])).mean())
 

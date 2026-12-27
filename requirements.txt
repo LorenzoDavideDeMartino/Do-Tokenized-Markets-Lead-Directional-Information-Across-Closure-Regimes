@@ -4,4 +4,5 @@ requests>=2.31
 yfinance>=0.2.40
 matplotlib>=3.7
 scikit-learn>=1.8
+joblib>=1.2
 notebook>=6.5

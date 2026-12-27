@@ -1,20 +1,10 @@
 # Settings shared by every script: which data are used, the tokens, the hours of each window, and the exclusion rules.
-#
 # Every script is run from the root of the repository, so the folders below are relative to it.
-#
-# How to read the origin marks in the code:
-#   "# Course, Lecture N"  the method is taught in the course file named on that line. The comment says what is different here.
-#   "<- AI (Claude)"       an idea proposed by Claude that is not in the course, with the reason for it.
-#   "# <- TA"              a check asked by the teaching assistant in the answer to the proposal.
-# The other lines prepare the data, the tables and the figures. Their comments say what they do and why.
-# README.md explains how Claude was used to write the code.
 
 import joblib
-
-
 # False: use the frozen files of data/frozen/. This is the version of the paper, and it needs no internet access.
 # True: download fresh prices into data/live/ and analyse them. The frozen files and the results of the paper stay untouched.
-USE_LIVE_DATA = False       # Course, Lecture 4: same switch as FETCH_LIVE_DATA in the notebook Stock_prediction_ML_Lecture4
+USE_LIVE_DATA = False  # Course, Lecture 4: same switch as FETCH_LIVE_DATA in the notebook Stock_prediction_ML_Lecture4
 
 FROZEN_DATA_FOLDER = "data/frozen"
 LIVE_DATA_FOLDER = "data/live"
@@ -24,30 +14,26 @@ if USE_LIVE_DATA:
     RESULTS_FOLDER = "results_live"
     FIGURES_FOLDER = "results_live/figures"
     TABLES_FOLDER = "results_live/tables"
-    LAST_FRIDAY = None              # every weekend that has reopened
+    LAST_FRIDAY = None   # every weekend that has reopened
 else:
     DATA_FOLDER = FROZEN_DATA_FOLDER
     RESULTS_FOLDER = "results"
     FIGURES_FOLDER = "figures"
     TABLES_FOLDER = "paper/tables"
-    LAST_FRIDAY = "2026-12-04"      # the last weekend of the paper, which reopened on 7 December 2026
+    LAST_FRIDAY = "2026-12-04"  # the last weekend of the paper, which reopened on 7 December 2026
 
-
-# The ten tokens traded on Bybit, and the share that each one follows.
+# The ten tokens traded on Bybit, and the share that each one follows
 SHARE_OF_TOKEN = {
     "AAPLXUSDT": "AAPL", "AMZNXUSDT": "AMZN", "COINXUSDT": "COIN", "CRCLXUSDT": "CRCL", "GOOGLXUSDT": "GOOGL",
-    "HOODXUSDT": "HOOD", "MCDXUSDT": "MCD", "METAXUSDT": "META", "NVDAXUSDT": "NVDA", "TSLAXUSDT": "TSLA",
-}
+    "HOODXUSDT": "HOOD", "MCDXUSDT": "MCD", "METAXUSDT": "META", "NVDAXUSDT": "NVDA", "TSLAXUSDT": "TSLA"}
 
-# Three tokenized funds traded on Kraken (S&P 500, Nasdaq-100 and gold), used only in a check.
-# Kraken quotes them in US dollars, and they trade at weekends only since December 2025.
+# Three tokenized funds traded on Kraken (S&P 500, Nasdaq-100 and gold), used only in a check. Kraken quotes them in US dollars, and they trade at weekends only since December 2025.
 FUND_OF_ETF_TOKEN = {"SPYx": "SPY", "QQQx": "QQQ", "GLDx": "GLD"}
 
 # Public information: Yahoo Finance ticker -> name used in the file. ES and NQ are the S&P 500 and Nasdaq-100 futures.
 PUBLIC_SERIES = {"BTC-USD": "BTC-USD", "USDT-USD": "USDT-USD", "ES=F": "ESF", "NQ=F": "NQF"}
 
-
-NEW_YORK = "America/New_York"   # all times in the project are New York times
+NEW_YORK = "America/New_York" # all times in the project are New York times
 
 FRIDAY_CLOSE = 16               # the regular session ends
 EXTENDED_SESSION_END = 20       # the after-hours trading of the share ends
@@ -58,12 +44,12 @@ LAST_HOUR_BEFORE_OPEN = 9       # the last full hourly candle before the 09:30 o
 
 
 SMALLEST_GAP = 1e-6             # below this the share reopened at Friday's close, so the gap has no sign
-HALF_DAY_FRIDAYS = ["2025-11-28", "2026-11-27"]     # the exchange closed at 13:00 (add the next ones here for live data)
+HALF_DAY_FRIDAYS = ["2025-11-28", "2026-11-27"] # the exchange closed at 13:00 (add the next ones here for live data)
 MIN_HOURS_WITH_TRADES = 3       # a weekend needs at least this many hourly candles with trades
 MIN_SESSIONS_SINCE_LISTING = 10     # a Friday counts from the 10th session of a token, because its market is being set up before
 
 
-RANDOM_SEED = 20261220          # one seed for every random draw, so that two runs give the same numbers
-NUMBER_OF_DRAWS = 10000         # permutations and bootstrap draws
-NUMBER_OF_CORES = max(1, joblib.cpu_count() // 2)  # half of the cores this machine may use (1 on Nuvolos); the results do not depend on it
-TRAINING_SHARE = 0.8            # the first 80% of the weekends train the models, the last 20% test them
+RANDOM_SEED = 20261220     # one seed for every random draw, so that two runs give the same numbers
+NUMBER_OF_DRAWS = 10000    # permutations and bootstrap draws
+NUMBER_OF_CORES = max(1, joblib.cpu_count() // 2) # half of the cores this machine may use (1 on Nuvolos); the results do not depend on it
+TRAINING_SHARE = 0.8       # the first 80% of the weekends train the models, the last 20% test them

@@ -1,4 +1,4 @@
-# Python and editor caches (Requirement 4.12)
+# Python and editor caches
 __pycache__/
 .ipynb_checkpoints/
 .venv/

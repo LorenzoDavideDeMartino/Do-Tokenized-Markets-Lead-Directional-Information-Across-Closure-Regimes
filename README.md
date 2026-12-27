@@ -35,7 +35,7 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-This rebuilds the panel, every result, the figures and the tables from the frozen data, without internet access and without any API key.
+This rebuilds the panel, every result, the figure and the tables from the frozen data, without internet access and without any API key.
 It takes about six minutes on a laptop with 8 logical cores, and needs no GPU, no paid service and no other special resource. On Nuvolos (1 CU, Python 3.12), it takes about five minutes.
 Two runs give the same numbers, because every random draw uses the seed of `code/settings.py`.
 On another operating system, a few log-loss and AUC values can differ in the last decimal shown, because of the rounding of the computer. The accuracies and the conclusions stay the same.
@@ -87,8 +87,8 @@ Each stage is a separate script that reads what the previous one wrote. It can b
 | 2 | `code/2_build_panel.py` | turns the raw prices into one row per token and weekend | `results/panel.csv` |
 | 3 | `code/3_test_token_signal.py` | sign agreement, permutation tests, nested logistic regressions, checks | twelve tables in `results/` |
 | 4 | `code/4_compare_course_methods.py` | the other methods of the course on the same splits | tables in `results/` |
-| 5 | `code/5_complementary_analyses.py` | where the models are wrong, size of the gap, power of the test, types of weekends | nine tables in `results/` |
-| 6 | `code/6_make_figures_and_tables.py` | figures and tables of the paper | `figures/`, `paper/tables/` |
+| 5 | `code/5_complementary_analyses.py` | where the models are wrong, size of the gap, power of the test, types of weekends | eight tables in `results/` |
+| 6 | `code/6_make_figures_and_tables.py` | figure and tables of the paper | `figures/`, `paper/tables/` |
 
 ## Repository structure
 
@@ -106,7 +106,7 @@ notebooks/                       the project explained step by step, with its re
   04_course_methods_and_errors.ipynb        the other methods of the course, the errors, the size of the gap, the power
 data/frozen/                     the raw files of the paper, never modified
 results/                         the tables written by the scripts
-figures/                         the figures written by stage 6
+figures/                         the figure of the paper, written by stage 6
 paper/                           the paper in PDF, and tables/ with its tables (written by stage 6)
 supplementary/                   optional reading, not needed to run the project
 ```
@@ -116,11 +116,11 @@ supplementary/                   optional reading, not needed to run the project
 The paper and this README are enough to understand the project and to run it. Two short files give more details:
 
 - [`supplementary/PIPELINE.md`](supplementary/PIPELINE.md): how the raw prices become the sample, and which file holds each result
-- [`supplementary/analysis_plan.md`](supplementary/analysis_plan.md): what was planned, what changed and why
+- [`supplementary/analysis_plan.md`](supplementary/analysis_plan.md): the plan of the analysis, its hypotheses and what was left out
 
 ## Use of AI tools and of the course material
 
-The code was drafted with Claude (Anthropic) at the author's request, and Claude also helped with the text. DeepL translated text during the writing of the paper. The appendix of the paper declares this use.
+The code was drafted with Claude (Anthropic) at the author's request and Claude also helped with the text. DeepL translated text during the writing of the paper. The appendix of the paper declares this use.
 Three marks in the code show where an idea comes from:
 
 - `# Course, Lecture N`: the method is taught in the course file named on the line, and the comment says what is different here

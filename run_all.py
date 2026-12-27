@@ -22,7 +22,7 @@ STAGES = [
     ("3. Test the signal of the tokens", "code/3_test_token_signal.py"),
     ("4. Compare the methods of the course (about 4 minutes)", "code/4_compare_course_methods.py"),
     ("5. Complementary analyses", "code/5_complementary_analyses.py"),
-    ("6. Make the figures and tables", "code/6_make_figures_and_tables.py"),
+    ("6. Make the figure and tables", "code/6_make_figures_and_tables.py"),
 ]
 if USE_LIVE_DATA:
     STAGES.insert(0, ("1. Download fresh prices (about 8 minutes)", "code/1_download_data.py"))
