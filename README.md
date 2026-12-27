@@ -24,7 +24,7 @@ Out of sample, the tokens add about two points of accuracy (95% interval 0.0 to 
 This gain is fragile. It falls to 0.3 points without the seven weekends whose futures prices are missing in the Yahoo data.
 Complementary analyses show that the weekend return is also related to the size of the gap, and that a sample of 68 weekends can only detect an agreement of about 58% or more reliably.
 
-**Deliverables.** The paper is [`paper/paper.pdf`](paper/paper.pdf) (source `paper/main.tex`). The recording is linked here: RECORDING_LINK_TO_ADD.
+**Deliverables.** The paper is [`paper/Do_tokenized_markets_lead.pdf`](paper/Do_tokenized_markets_lead.pdf). The recording is linked here: RECORDING_LINK_TO_ADD.
 
 ## Quick start
 
@@ -110,14 +110,9 @@ notebooks/                       the project explained step by step, with its re
 data/frozen/                     the raw files of the paper, never modified
 results/                         the tables written by the scripts
 figures/                         the figures written by stage 6
-paper/                           main.tex, one file per section, tables/ (written by stage 6), references.bib and paper.pdf
+paper/                           the paper in PDF, and tables/ with its tables (written by stage 6)
 PIPELINE.md, analysis_plan.md    how the results are obtained, and what was planned
 ```
-
-## Building the paper
-
-The paper uses the SIAM article class. Open the Overleaf template "Template for SIAM Journals" (Open as Template), upload the content of `paper/` and the `figures/` folder, and compile `main.tex`.
-The template provides the SIAM class files that `main.tex` needs.
 
 ## Use of AI tools and of the course material
 

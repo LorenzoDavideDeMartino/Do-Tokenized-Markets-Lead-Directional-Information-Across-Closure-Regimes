@@ -18,8 +18,7 @@ results_live/
 # Written at each run
 run_log.txt
 
-# LaTeX build files (the submitted copy is paper/paper.pdf)
-paper/main.pdf
+# LaTeX build files
 *.aux
 *.bbl
 *.blg
