@@ -24,11 +24,11 @@ Out of sample, the tokens add about two points of accuracy (95% interval 0.0 to 
 This gain is fragile. It falls to 0.3 points without the seven weekends whose futures prices are missing in the Yahoo data.
 Complementary analyses show that the weekend return is also related to the size of the gap, and that a sample of 68 weekends can only detect an agreement of about 58% or more reliably.
 
-**Deliverables.** The paper is [`paper/Do_tokenized_markets_lead.pdf`](paper/Do_tokenized_markets_lead.pdf). The recording is linked here: RECORDING_LINK_TO_ADD.
+**Deliverables.** The paper is [`paper/do_tokenized_markets_lead.pdf`](paper/do_tokenized_markets_lead.pdf). The recording is linked here: RECORDING_LINK_TO_ADD.
 
 ## Quick start
 
-Python 3.11 or later, and scikit-learn 1.8 or later. The results were produced with Python 3.11 and scikit-learn 1.9.
+Python 3.11 or later, and scikit-learn 1.8 to 1.10. The results were produced with Python 3.11 and scikit-learn 1.9.
 
 ```
 pip install -r requirements.txt
