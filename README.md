@@ -24,7 +24,7 @@ Out of sample, the tokens add about two points of accuracy (95% interval 0.0 to 
 This gain is fragile. It falls to 0.3 points without the seven weekends whose futures prices are missing in the Yahoo data.
 Complementary analyses show that the weekend return is also related to the size of the gap, and that a sample of 68 weekends can only detect an agreement of about 58% or more reliably.
 
-**Deliverables.** The paper is [`paper/do_tokenized_markets_lead.pdf`](paper/do_tokenized_markets_lead.pdf). The recording is linked here: RECORDING_LINK_TO_ADD.
+**Deliverables.** The paper is [`paper/do_tokenized_markets_lead.pdf`](paper/do_tokenized_markets_lead.pdf). The recording (14 minutes) is [`recording.mp4`](recording.mp4). It is also on YouTube: https://youtu.be/18Fgk35lrB0
 
 ## Quick start
 
@@ -108,6 +108,7 @@ data/frozen/                     the raw files of the paper, never modified
 results/                         the tables written by the scripts
 figures/                         the figure of the paper, written by stage 6
 paper/                           the paper in PDF, and tables/ with its tables (written by stage 6)
+recording.mp4                    the presentation of the project (14 minutes)
 supplementary/                   optional reading, not needed to run the project
 ```
 
