@@ -9,7 +9,7 @@
 # The other lines prepare the data, the tables and the figures. Their comments say what they do and why.
 # README.md explains how Claude was used to write the code.
 
-import os
+import joblib
 
 
 # False: use the frozen files of data/frozen/. This is the version of the paper, and it needs no internet access.
@@ -65,5 +65,5 @@ MIN_SESSIONS_SINCE_LISTING = 10     # a Friday counts from the 10th session of a
 
 RANDOM_SEED = 20261220          # one seed for every random draw, so that two runs give the same numbers
 NUMBER_OF_DRAWS = 10000         # permutations and bootstrap draws
-NUMBER_OF_CORES = max(1, (os.cpu_count() or 2) // 2)      # half of the computer; the results do not depend on it
+NUMBER_OF_CORES = max(1, joblib.cpu_count() // 2)  # half of the cores this machine may use (1 on Nuvolos); the results do not depend on it
 TRAINING_SHARE = 0.8            # the first 80% of the weekends train the models, the last 20% test them
