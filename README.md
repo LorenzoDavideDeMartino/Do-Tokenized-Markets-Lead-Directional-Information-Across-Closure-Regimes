@@ -90,9 +90,6 @@ Each stage is a separate script that reads what the previous one wrote. It can b
 | 5 | `code/5_complementary_analyses.py` | where the models are wrong, size of the gap, power of the test, types of weekends | nine tables in `results/` |
 | 6 | `code/6_make_figures_and_tables.py` | figures and tables of the paper | `figures/`, `paper/tables/` |
 
-**[`PIPELINE.md`](PIPELINE.md) describes every transformation of the data, step by step, with the name of each result file.**
-[`analysis_plan.md`](analysis_plan.md) says what was planned, what was done, and why the two differ.
-
 ## Repository structure
 
 ```
@@ -111,8 +108,15 @@ data/frozen/                     the raw files of the paper, never modified
 results/                         the tables written by the scripts
 figures/                         the figures written by stage 6
 paper/                           the paper in PDF, and tables/ with its tables (written by stage 6)
-PIPELINE.md, analysis_plan.md    how the results are obtained, and what was planned
+supplementary/                   optional reading, not needed to run the project
 ```
+
+## Supplementary documentation
+
+The paper and this README are enough to understand the project and to run it. Two short files give more details:
+
+- [`supplementary/PIPELINE.md`](supplementary/PIPELINE.md): how the raw prices become the sample, and which file holds each result
+- [`supplementary/analysis_plan.md`](supplementary/analysis_plan.md): what was planned, what changed and why
 
 ## Use of AI tools and of the course material
 
