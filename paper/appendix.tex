@@ -4,55 +4,30 @@
 \section{Declaration of tools}
 \label{sec:tools}
 
-\paragraph{Generative AI}
-Claude (Anthropic), used through Claude Code, was used for the following tasks.
+Two AI tools were used. DeepL translated text during the writing of this paper. Claude (Anthropic),
+used through Claude Code, did the tasks below. The author decided the question, the data, the windows,
+the exclusions, the specifications and the methods.
 \begin{itemize}
-\item \emph{Code.} It drafted the scripts of the repository
-(\texttt{code/*.py}, \texttt{run\_all.py}) and the four notebooks, at the author's
-request and under the author's decisions on the question, the data, the
-windows, the exclusions, the specifications and the methods. In the code, the mark \texttt{<- AI (Claude)} shows the
-techniques that it proposed and that are not in the course, such as the
-permutation and the bootstrap by date and the power simulation.
-\item \emph{Review.} It reviewed the analysis step by step and reported errors,
-which the author decided how to correct. The main one, missing cells counted as
-errors in the permutation test, was confirmed on synthetic data before it was
-corrected. A separate session, without the history of the project, then reviewed the paper and the code. Each of its
-findings was recomputed before any correction.
-\item \emph{Analyses.} It proposed the complementary analyses of
-Section~\ref{sec:complements}, which the author approved before they were run. It also
-reported the weight of one weekend in the size results and proposed the check of
-Section~\ref{sec:size}, which the author approved.
-\item \emph{Literature.} It helped locate passages in the source articles and
-checked every citation against the PDF of the article. Each cited passage is
-logged with its page in a citation log kept by the author.
-\item \emph{Writing.} It drafted parts of the text of this paper from the
-author's notes and results.
+\setlength{\itemsep}{0pt}
+\item \emph{Code.} It drafted the scripts and the four notebooks at the author's request. The mark
+\texttt{<- AI (Claude)} shows the techniques that it proposed and that are not in the course, such as
+the permutation test, the bootstrap by date and the power simulation.
+\item \emph{Analyses.} It proposed the analyses of Section~\ref{sec:complements}, which the author
+approved before they were run. It also proposed the check without one weekend of Section~\ref{sec:size},
+which the author approved.
+\item \emph{Review.} It reviewed the analysis, the code and the paper, and reported errors. The author
+decided how to correct them. The main one, missing cells counted as errors in the permutation test,
+was confirmed on synthetic data first.
+\item \emph{Literature and writing.} It helped locate passages in the sources, checked the citations
+against the PDF files, and drafted parts of the text from the author's notes and results.
 \end{itemize}
-No other generative AI tool was used.
-
-
-All statistical results come from the code of the repository and can be
-regenerated with \texttt{python run\_all.py}.
 
 \paragraph{Course material}
-\begin{sloppypar}
-The code follows the material of Advanced Data Analytics, and the mark
-\texttt{Course, Lecture N} names it where it is used. Lecture 4 gave the linear regression, the
-cross-validation, LASSO and ridge (\texttt{Stock\_prediction\_ML\_Lecture4},
-\texttt{ridge\_regression.py}). Lecture 6 gave the logistic regression, the nearest neighbours, the
-trees, bagging, AdaBoost and the quality measures (\texttt{auto\_class.py},
-\texttt{auto\_class\_knn.py}, \texttt{auto\_tree.py}, \texttt{bagging.py}, \texttt{AdaBoost.py},
-\texttt{CompQualityMeasures.py}). Lecture 7 gave the neural network, Lecture 9 the recap on
-classification, Lecture 10 the Gaussian process classifier and the log-loss
-(\texttt{scikit-gpc.py}), Lecture 11 the principal components (\texttt{PCA.py},
-\texttt{Principal\_ComponentAnalysis\_01}) and Lecture 12 the Gaussian mixture
-(\texttt{GMM\_scikit\_example.py}).
-\end{sloppypar}
-
-\paragraph{Other code}
-No code was copied from repositories, forums, textbooks or other students. The
-packages pandas, numpy, scikit-learn, matplotlib, requests and yfinance
-are used as published.
+The code follows the scripts of Advanced Data Analytics. The mark \texttt{Course, Lecture N} names the
+script where it is used. The lectures are 4 (linear regression, cross-validation, LASSO, ridge), 6
+(logistic regression, nearest neighbours, trees, bagging, AdaBoost, quality measures), 7 (neural
+network), 9 (recap on classification), 10 (Gaussian process, log-loss), 11 (principal components) and 12
+(Gaussian mixture).
 
 \paragraph{Data}
 The data come from the public APIs of Bybit and Kraken and from Yahoo Finance
@@ -63,7 +38,6 @@ terms of use of their providers.
 \section{Code repository}
 \label{sec:repository}
 
-\begin{sloppypar}
 The code, the data and this paper are in the public GitHub repository
 \repositoryurl. It follows the stages of Section~\ref{sec:implementation}.
 \texttt{data/frozen/} holds the raw data of this paper, \texttt{code/} the six numbered
@@ -74,7 +48,6 @@ results, and \texttt{paper/} this paper. \texttt{requirements.txt} lists the pac
 explains how to run each stage, and \texttt{PIPELINE.md} documents every
 transformation of the data and links the names of the code to the notation of this paper. The command \texttt{python run\_all.py}
 rebuilds every number, table and figure of the paper from the raw files.
-\end{sloppypar}
 
 \begin{lstlisting}[float=htb,label=lst:permutation,caption={Permutation test by date, \eqref{eq:pvalue} (abridged from \texttt{code/shared\_functions.py}).}]
 signal = one_row_per_weekend(sample, signal_column).to_numpy()

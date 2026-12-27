@@ -120,7 +120,7 @@ Without the SIAM class files, `main.tex` falls back to the article class with th
 
 ## Use of AI tools and of the course material
 
-The code was drafted with Claude (Anthropic) at the author's request, and Claude also helped with the text. The appendix of the paper declares this use.
+The code was drafted with Claude (Anthropic) at the author's request, and Claude also helped with the text. DeepL translated text during the writing of the paper. The appendix of the paper declares this use.
 Three marks in the code show where an idea comes from:
 
 - `# Course, Lecture N`: the method follows the material of that lecture, named on the line

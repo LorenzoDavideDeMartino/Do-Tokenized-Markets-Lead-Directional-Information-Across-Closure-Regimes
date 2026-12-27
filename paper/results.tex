@@ -18,7 +18,7 @@ The results come in three steps. Sections~\ref{sec:windows} to~\ref{sec:public} 
 main question, on the direction of the gap. Section~\ref{sec:size} looks at its size.
 Sections~\ref{sec:checks} to~\ref{sec:errors} test how solid these answers are.
 
-\subsection{Does the token have the sign of the gap?}
+\subsection{Sign agreement with the gap}
 \label{sec:windows}
 
 Figure~\ref{fig:permutation} shows the sign agreement of each window. Each line starts at the
@@ -28,7 +28,7 @@ the link.
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.78\linewidth]{fig_permutation}
-\caption{Sign agreement with the gap, from chance (start) to the data (dot).}
+\caption{Sign agreement with the gap, from chance (start) to the data (dot), with unadjusted $p$-values.}
 \label{fig:permutation}
 \end{figure}
 
@@ -51,7 +51,7 @@ the same hours, Bitcoin alone thus predicts the sign of the gaps better than the
 No single token stands out. The best one, NVDAx, reaches 63.6\%. But the best of ten tokens is
 often high by luck alone, and its adjusted $p$-value is 0.195.
 
-\subsection{Friday evening or the weekend?}
+\subsection{Friday evening against the weekend}
 \label{sec:nested}
 
 Table~\ref{tab:specs} gives the accuracy of the nested regressions. Three facts answer the
@@ -86,7 +86,7 @@ the majority class? The link is not stable. The agreement is 62.0\% in the first
 more efficient, or the first half may have been lucky. The data cannot separate the two, and this
 split was made after the results had been read.
 
-\subsection{Do the tokens add to public information?}
+\subsection{What the tokens add to public information}
 \label{sec:public}
 
 This is the most demanding test. An investor who waits for the open can already see Bitcoin, the
@@ -120,7 +120,8 @@ Bitcoin. A part of the first slope is therefore a common move with the crypto ma
 The right columns answer a doubt about these numbers. A regression minimises \emph{squared} errors, so
 one date with very large gaps can decide the result. The weekend of 20 November 2026 is such a date.
 Nine of the ten shares opened higher, and NVDA opened 33\% higher. The jump is not an error in the
-data, since the token shows it as well. The weekend therefore stays in the sample. But a result that
+data. At 09:00, half an hour before the open, the token was already 26\% above its level of Friday
+16:00. The weekend therefore stays in the sample. But a result that
 needs one weekend is not a general result, so I computed everything again without it. This check was
 decided after the results had been read. It measures how sensitive they are.
 
@@ -161,7 +162,7 @@ changes it by more than two points.
 \emph{The gain of the tokens stays between 0.3 and 2.7 points.} It is never negative, but its interval
 excludes zero in only one of the six rows. It is a small gain at best.
 
-\subsection{News about the firm or common mood?}
+\subsection{Common mood against news about the firm}
 
 A token may agree with the gap for a simple reason. On a good weekend for all markets, every token
 rises and every share opens higher. To test this, I remove the average of the ten tokens and of the ten
@@ -178,7 +179,7 @@ large part of the specific agreement is thus a difference in sensitivity, not ne
 The gap is not an overreaction either. The share moves against its gap during the reopening day in
 49.9\% of the cases, which is a coin flip.
 
-\subsection{Do more flexible methods find more?}
+\subsection{More flexible methods}
 
 Table~\ref{tab:methods} compares the methods of the course on the eight predictors of
 specification I.
@@ -203,7 +204,7 @@ the Gaussian process reach the accuracy of the logistic regression, but no bette
 few weekends, a flexible model mostly learns noise. The mixture finds no useful types of weekends
 either. It makes groups of 58, 8 and 2 weekends, so almost all of them are in one group.
 
-\subsection{Where does the model fail, and what could it miss?}
+\subsection{Errors of the model and power of the test}
 \label{sec:errors}
 
 \emph{The model is too optimistic.} It finds 125 of the 175 rises, but only 78 of the 155 falls. It
