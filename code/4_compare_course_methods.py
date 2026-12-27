@@ -1,5 +1,5 @@
 # Stage 4: do the other methods of the course do better than the logistic regression?
-#
+
 # Every model gets the same eight predictors (specification I), the same splits, the same benchmark and the same bootstrap as in stage 3.
 # The question behind each method:
 #
@@ -43,7 +43,7 @@ OUTCOME = "gap_is_positive"
 
 def weekend_folds(training_rows):
     # Course, Lecture 4 (k-fold_cross_validation.py): 5 folds. Each setting is tried on rows that did not train the model.
-    # Our folds are made of whole weekends.     # <- AI (Claude): tokens of one weekend on both sides would make every setting look too good
+    # Our folds are made of whole weekends. <- AI (Claude): tokens of one weekend on both sides would make every setting look too good
     return list(GroupKFold(n_splits=5).split(training_rows, groups=training_rows["friday"]))
 
 
@@ -66,7 +66,7 @@ def make_ridge(training_rows):
 def make_tree(training_rows):
     # Course, Lecture 6 (auto_tree.py, and auto_tree_simple.py for the small depth): a deep tree would learn the noise by heart.
     # Course, Lecture 10 (Kernel.py): GridSearchCV tries every setting and keeps the best one.
-    # The best one has the lowest Brier score.     # <- AI (Claude): a leaf with one class only would give an infinite log-loss
+    # The best one has the lowest Brier score. <- AI (Claude): a leaf with one class only would give an infinite log-loss
     settings = {"max_depth": [1, 2, 3], "min_samples_leaf": [20, 50]}
     return GridSearchCV(DecisionTreeClassifier(random_state=RANDOM_SEED), settings, cv=weekend_folds(training_rows), scoring="neg_brier_score")
 
@@ -105,7 +105,7 @@ def make_bagging(training_rows):
 def make_neural_network(training_rows):
     # Course, Lecture 7 (02_Multi-layer_Perceptron.ipynb): a network with one hidden layer. The course writes it by hand.
     # We use the version of scikit-learn, with 8 neurons only because about 500 rows cannot train a large network.
-    # The penalty alpha replaces the early stopping of the course.     # <- AI (Claude): early stopping needs weekends that we cannot spare
+    # The penalty alpha replaces the early stopping of the course. <- AI (Claude): early stopping needs weekends that we cannot spare
     settings = {"mlpclassifier__alpha": [1.0, 10.0, 100.0]}
     network = MLPClassifier(hidden_layer_sizes=(8,), solver="lbfgs", max_iter=2000, random_state=RANDOM_SEED)
     return GridSearchCV(make_pipeline(StandardScaler(), network), settings, cv=weekend_folds(training_rows), scoring="neg_brier_score")
@@ -146,7 +146,7 @@ def fit_and_forecast(training_rows, test_rows):
 
 def forecast_with_every_method(sample, evaluation):
     # One row per predicted token and weekend.
-    # Each split is fitted alone, so several cores work at the same time.     # <- AI (Claude): joblib saves several minutes
+    # Each split is fitted alone, so several cores work at the same time. <- AI (Claude): joblib saves several minutes
     splits = [split_rows(sample, *split) for split in train_test_splits(sample["friday"].unique(), evaluation)]
     results = Parallel(n_jobs=NUMBER_OF_CORES)(delayed(fit_and_forecast)(*split) for split in splits)
     return pd.concat([forecasts for forecasts, _ in results]), [coefficients for _, coefficients in results]
@@ -154,10 +154,10 @@ def forecast_with_every_method(sample, evaluation):
 
 def probability_scores(forecasts, model):
     # Two scores of a probability, one value per forecast. Lower is better, and always saying 50% gives 0.25 and 0.693.
-    # The Brier score is the squared distance between the probability and the outcome.     # <- AI (Claude): not in the course, easy to read
+    # The Brier score is the squared distance between the probability and the outcome. <- AI (Claude): not in the course, easy to read
     # Course, Lecture 10 (scikit-gpc.py): the log-loss punishes a confident mistake much more.
     # We need one value per row for the bootstrap, so we write its formula instead of calling scikit-learn.
-    probability = np.clip(forecasts[f"{model}_probability"].to_numpy(float), 1e-6, 1 - 1e-6)      # <- AI (Claude): avoids log(0)
+    probability = np.clip(forecasts[f"{model}_probability"].to_numpy(float), 1e-6, 1 - 1e-6) # <- AI (Claude): avoids log(0)
     outcome = forecasts[OUTCOME].to_numpy(float)
     return {"brier": (probability - outcome) ** 2,
             "log_loss": -(outcome * np.log(probability) + (1 - outcome) * np.log(1 - probability))}
@@ -234,7 +234,7 @@ def principal_components(sample):
     # One row per weekend and one column per token. The PCA has no target, so it uses all the weekends, as a description.
     returns = one_row_per_weekend(sample, "token_return_weekend")
     # Course, Lecture 6 (01_Feature_Engineering.ipynb): a missing value is replaced by a mean, because PCA needs a full table.
-    # We take the mean of the other tokens of that weekend.     # <- AI (Claude): the tokens move together, so it is the closest guess
+    # We take the mean of the other tokens of that weekend. <- AI (Claude): the tokens move together, so it is the closest guess
     returns = returns.apply(lambda weekend: weekend.fillna(weekend.mean()), axis=1)
     # Each token is standardised, so that the components describe common moves rather than the most volatile tokens.
     average, spread = returns.mean(), returns.std(ddof=0)

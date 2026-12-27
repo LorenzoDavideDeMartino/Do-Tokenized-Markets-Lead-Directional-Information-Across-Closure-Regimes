@@ -53,7 +53,7 @@ def majority_class(training_rows):
 
 def train_test_splits(weekends, evaluation):
     # Returns a list of (training weekends, test weekends), always in the order of time.
-    # The ten tokens of a weekend move together, so a weekend is never cut in two.     # <- AI (Claude): no leak between train and test
+    # The ten tokens of a weekend move together, so a weekend is never cut in two. <- AI (Claude): no leak between train and test
     weekends = sorted(weekends)
 
     # Course, Lecture 8 (problem_set_5, data.py): with time, the first 80% train and the rest tests. A random split would use the future.
@@ -62,7 +62,7 @@ def train_test_splits(weekends, evaluation):
         return [(weekends[:number_of_training_weekends], weekends[number_of_training_weekends:])]
 
     # Walk-forward: train on all the past weekends, predict the next one, then move one weekend forward.
-    # It starts in the middle of the sample. It gives 34 test weekends instead of 14.     # <- AI (Claude): not in the course
+    # It starts in the middle of the sample. It gives 34 test weekends instead of 14. <- AI (Claude): not in the course
     first_predicted = len(weekends) // 2
     return [(weekends[:position], [weekends[position]]) for position in range(first_predicted, len(weekends))]
 
@@ -89,7 +89,7 @@ def sign_agreement(first, second):
 
 def permutation_p_value(shuffled_values, observed_value):
     # Share of the shuffles that do at least as well as the real data.
-    # The real data count as one shuffle, so the p-value is never zero.     # <- AI (Claude): 10,000 shuffles cannot prove a zero chance
+    # The real data count as one shuffle, so the p-value is never zero. <- AI (Claude): 10,000 shuffles cannot prove a zero chance
     at_least_as_high = (shuffled_values >= observed_value).sum()
     return float((at_least_as_high + 1) / (len(shuffled_values) + 1))
 
@@ -107,7 +107,7 @@ def one_row_per_weekend(sample, column):
 def permutation_test_by_weekend(sample, signal_column, outcome_column="reopening_gap"):
     # Does the signal have the same sign as the outcome more often than chance?
     # Each shuffle puts the weekends of the gaps in a random order. If the token knows nothing, the real order is not special.
-    # The ten gaps of a weekend stay together, because they are not independent.     # <- AI (Claude): permutation test, not in the course
+    # The ten gaps of a weekend stay together, because they are not independent. <- AI (Claude): permutation test, not in the course
     random_generator = np.random.default_rng(RANDOM_SEED)
     complete_rows = sample[[signal_column, outcome_column, "friday", "token"]].dropna()
     signal = one_row_per_weekend(complete_rows, signal_column).to_numpy()
@@ -123,7 +123,7 @@ def permutation_test_by_weekend(sample, signal_column, outcome_column="reopening
 
 def draw_weekends(number_of_weekends):
     # Bootstrap: draw as many weekends as in the data, with replacement, and see how much a result moves from one draw to another.
-    # Each line is one draw. Whole weekends are drawn, because their ten rows are not independent.     # <- AI (Claude): not in the course
+    # Each line is one draw. Whole weekends are drawn, because their ten rows are not independent. <- AI (Claude): not in the course
     # The seed is always the same, so every model is compared on the same draws.
     random_generator = np.random.default_rng(RANDOM_SEED)
     return random_generator.integers(0, number_of_weekends, size=(NUMBER_OF_DRAWS, number_of_weekends))

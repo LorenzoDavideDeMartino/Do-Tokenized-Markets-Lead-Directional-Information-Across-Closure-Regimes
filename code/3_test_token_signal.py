@@ -18,7 +18,7 @@ from shared_functions import (load_clean_sample, make_logistic_regression, major
                               sign_agreement, permutation_p_value, one_row_per_weekend, permutation_test_by_weekend,
                               bootstrap_accuracy_differences, weekend_with_the_largest_gaps, show_and_save)
 
-# The windows and benchmarks of step 1, with their role. Only the three main windows are adjusted for multiple testing.
+# The windows and benchmarks of step 1, with their role. Only the three main windows are adjusted for multiple testing
 ROLE_OF_WINDOW = {
     "token_return_extended_session": "main",
     "token_return_weekend": "main",
@@ -32,8 +32,7 @@ ROLE_OF_WINDOW = {
     "share_return_after_hours": "public information",
 }
 
-# The predictors of each logistic regression. The letters are those of the paper.
-# A to D answer the question of the paper, E to I are robustness checks. H and I were added after the other results had been read.
+# The predictors of each logistic regression. The letters are those of the paper. A to D answer the question of the paper, E to I are robustness checks. H and I were added after the other results had been read.
 WEEKEND_CONTROLS = ["bitcoin_return_weekend", "usdt_return_weekend"]
 SUNDAY_FUTURES = ["sp500_futures_return_sunday", "nasdaq_futures_return_sunday"]
 SPECIFICATIONS = {
@@ -75,7 +74,7 @@ COMPARISONS = [
 
 
 def holm_adjustment(p_values):
-    # Three tests give three chances to be lucky, so the p-values are made larger.     # <- AI (Claude): Holm adjustment, not in the course
+    # Three tests give three chances to be lucky, so the p-values are made larger. <- AI (Claude): Holm adjustment, not in the course
     # The smallest one is multiplied by 3, the next by 2 and the last by 1. An adjusted p-value is never smaller than the one before it.
     sorted_p_values = p_values.sort_values()
     multipliers = np.arange(len(sorted_p_values), 0, -1)
@@ -98,7 +97,7 @@ def test_each_window(sample):
 
 def test_each_token(sample):
     # Among ten tokens, the best one looks good by luck alone. We keep the best of the ten in each shuffle,
-    # and we compare every token with it.     # <- AI (Claude): maximum statistic of Westfall and Young, not in the course
+    # and we compare every token with it. <- AI (Claude): maximum statistic of Westfall and Young, not in the course
     random_generator = np.random.default_rng(RANDOM_SEED)
     signal = one_row_per_weekend(sample, "token_return_weekend")
     gaps = one_row_per_weekend(sample, "reopening_gap")
@@ -119,8 +118,7 @@ def test_each_token(sample):
 
 
 def forecast_out_of_sample(sample, predictors_of_model, evaluation):
-    # Fits each logistic regression on the training weekends and predicts the test weekends.
-    # Returns one row per predicted token and weekend, and the models of the last split.
+    # Fits each logistic regression on the training weekends and predicts the test weekends. Returns one row per predicted token and weekend, and the models of the last split
     forecasts, fitted_models = [], {}
     for training_weekends, test_weekends in train_test_splits(sample["friday"].unique(), evaluation):
         training_rows, test_rows = split_rows(sample, training_weekends, test_weekends)
@@ -242,7 +240,7 @@ def check_etf_tokens(sample_with_etfs):
 
 def check_gain_of_the_tokens(sample):
     # Is the gain of the tokens over public information (I - H) solid?
-    # We change one data choice at a time and see if it stays.     # <- AI (Claude): the data have holes, found in its review
+    # We change one data choice at a time and see if it stays. <- AI (Claude): the data have holes, found in its review
     # The walk-forward starts in the middle of the weekends. Without one weekend, it therefore starts one weekend earlier.
     public, with_tokens = SPECIFICATIONS["H"], SPECIFICATIONS["I"]
     bitcoin_sunday = ["bitcoin_return_sunday_evening"]

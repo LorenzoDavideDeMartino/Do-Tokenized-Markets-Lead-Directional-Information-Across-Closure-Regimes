@@ -143,4 +143,4 @@ Reads the files above and writes `figures/fig_permutation.pdf` (Figure 1 of the 
 
 ## Randomness
 
-Every random draw starts from the seed 20261220, and each test creates its own generator from it, so two runs give the same results to the last digit.
+Every random draw starts from the seed 20261220, and each test creates its own generator from it, so two runs on the same computer give the same results to the last digit.

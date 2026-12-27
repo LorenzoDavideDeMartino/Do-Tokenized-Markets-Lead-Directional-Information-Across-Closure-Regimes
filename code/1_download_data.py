@@ -38,14 +38,14 @@ def add_new_hours(new_prices, file_name):
 
 def download_bybit_token(token):
     # Bybit returns at most 1000 hourly candles per request, the newest first.
-    # We ask again and again for the 1000 hours before the oldest one received.     # <- AI (Claude): the only way to get the full history
+    # We ask again and again for the 1000 hours before the oldest one received <- AI (Claude): the only way to get the full history
     # Documentation of the API: https://bybit-exchange.github.io/docs/v5/market/kline
     candles = []
     request = {"category": "spot", "symbol": token, "interval": "60", "limit": 1000}
     while True:
         page = requests.get("https://api.bybit.com/v5/market/kline", params=request, timeout=60).json()["result"]["list"]
         candles += page
-        if len(page) < 1000:                        # a short page means that we reached the listing date
+        if len(page) < 1000:    # a short page means that we reached the listing date
             break
         request["end"] = int(page[-1][0]) - 1       # one millisecond before the oldest candle received
         time.sleep(0.35)                            # stay polite with the public server
@@ -57,7 +57,7 @@ def download_bybit_token(token):
 
 def download_kraken_token(token):
     # Kraken only keeps the last 720 hourly candles, which is too short for this project.
-    # We download every trade since the listing and build the hourly candles ourselves.     # <- AI (Claude): way around the 720 hours
+    # We download every trade since the listing and build the hourly candles ourselves. <- AI (Claude): way around the 720 hours
     # Documentation of the API: https://docs.kraken.com/api/docs/rest-api/get-recent-trades
     trades = []
     request = {"pair": f"{token}/USD", "since": 0, "asset_class": "tokenized_asset"}
@@ -66,7 +66,7 @@ def download_kraken_token(token):
         pair_name = [key for key in answer if key != "last"][0]     # the answer has two parts, the trades of the pair and "last"
         page = answer[pair_name]
         trades += page
-        if len(page) < 1000:                        # a short page means that we reached the present
+        if len(page) < 1000:  # a short page means that we reached the present
             break
         request["since"] = answer["last"]           # the next request starts where this one ended
         time.sleep(1.1)                             # Kraken allows about one request per second
@@ -89,8 +89,7 @@ def download_tokens():
 
 
 def download_yahoo_hours(ticker, with_extended_session=False):
-    # Course, Lecture 4 (Stock_prediction_ML_Lecture4.ipynb): prices from Yahoo Finance with yfinance.
-    # The course takes daily prices. We take hourly prices, which Yahoo Finance only keeps for two years (730 days).
+    # Course, Lecture 4 (Stock_prediction_ML_Lecture4.ipynb): prices from Yahoo Finance with yfinance. The course takes daily prices. I take hourly prices, which Yahoo Finance only keeps for two years (730 days)
     prices = yf.Ticker(ticker).history(period="730d", interval="1h", prepost=with_extended_session)
     utc_times = pd.to_datetime(prices.index, utc=True)
     prices["time"] = (utc_times - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta(seconds=1)      # Unix seconds, as on Bybit
@@ -124,6 +123,7 @@ def download_shares_and_public_information():
     for ticker, name in PUBLIC_SERIES.items():
         add_new_hours(download_yahoo_hours(ticker), f"ctrl_{name}_60.csv")
         time.sleep(0.4)
+
 
 
 if __name__ == "__main__":

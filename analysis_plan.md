@@ -201,7 +201,8 @@ Two measures are used, and they are not interchangeable:
   learned on past weekends. It is used for specifications (A) to (D) and the
   walk-forward. Because gaps are positive slightly more often than not, the
   model forecasts a positive gap unless the token falls by more than about
-  0.18%, so the two measures differ on 9% of the observations for `X_we`.
+  0.17%, so the two measures differ on about 11% of the observations for `X_we`
+  (model B fitted on the first 54 weekends, rows with a zero return left out).
 
 - Permutation test across dates, 10,000 draws, seed 20261220, for every
   window, written to `results/sign_agreement_by_window.csv`. Each test has its own

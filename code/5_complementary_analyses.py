@@ -33,7 +33,7 @@ def classification_scores(forecasts):
     # Course, Lecture 6 (CompQualityMeasures.py). The positive class is a rise: the share opens above Friday's close.
     # Precision: when the model announces a rise, how often is it right?
     # Recall: how many of the real rises does it announce?
-    # AUC: the chance that a random rise gets a higher probability than a random fall.     # <- AI (Claude): it needs no 50% threshold
+    # AUC: the chance that a random rise gets a higher probability than a random fall. <- AI (Claude): it needs no 50% threshold
     outcome = forecasts[OUTCOME]
     models = [column.replace("_probability", "") for column in forecasts.columns if column.endswith("_probability")]
     table = []

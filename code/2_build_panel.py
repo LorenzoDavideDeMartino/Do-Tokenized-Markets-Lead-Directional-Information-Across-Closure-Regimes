@@ -13,7 +13,6 @@
 # Reads the raw files of data/frozen/ and writes results/panel.csv. PIPELINE.md describes each step.
 
 import os
-
 import pandas as pd
 
 from settings import (DATA_FOLDER, RESULTS_FOLDER, NEW_YORK, SHARE_OF_TOKEN, FUND_OF_ETF_TOKEN, PUBLIC_SERIES, LAST_FRIDAY, FRIDAY_CLOSE,
@@ -22,9 +21,8 @@ from settings import (DATA_FOLDER, RESULTS_FOLDER, NEW_YORK, SHARE_OF_TOKEN, FUN
 
 ONE_HOUR = pd.Timedelta(hours=1)
 
-
+    # The raw files store the opening time of each candle in Unix seconds (UTC). We convert it to New York time
 def read_hourly_prices(file_name):
-    # The raw files store the opening time of each candle in Unix seconds (UTC). We convert it to New York time.
     candles = pd.read_csv(f"{DATA_FOLDER}/{file_name}").rename(columns={"Close": "close", "Volume": "volume"})
     candles["start"] = pd.to_datetime(candles["time"], unit="s", utc=True).dt.tz_convert(NEW_YORK)
     candles["end"] = candles["start"] + ONE_HOUR
@@ -44,7 +42,7 @@ def new_york_time(day, hour):
 
 def last_price(candles, moment):
     # The candle stamped 19:00 runs from 19:00 to 20:00, so the price "at 20:00" is the close of the last candle that has ended by 20:00.
-    # Using the candle stamped 20:00 would read the price one hour too late.     # <- AI (Claude): this look-ahead error was found and corrected
+    # Using the candle stamped 20:00 would read the price one hour too late. <- AI (Claude): this look-ahead error was found and corrected
     return candles.loc[candles["end"] <= moment, "close"].iloc[-1]
 
 
@@ -59,9 +57,8 @@ def hours_since_last_trade(candles, moment):
     return (moment - last_trade) / ONE_HOUR
 
 
+# The move of the share itself on Friday evening: from the last regular bar (it ends at 16:00) to the last bar that has ended by 20:00. In winter the file has no bar after 19:00, so we also return the time at which the last bar ends
 def share_after_hours(share_candles, friday):
-    # The move of the share itself on Friday evening: from the last regular bar (it ends at 16:00) to the last bar that has ended by 20:00.
-    # In winter the file has no bar after 19:00, so we also return the time at which the last bar ends.
     friday_candles = share_candles[share_candles["start"].dt.date == friday]
     is_regular = friday_candles["start"] < new_york_time(friday, FRIDAY_CLOSE)
     is_over_by_20h = friday_candles["end"] <= new_york_time(friday, EXTENDED_SESSION_END)
@@ -72,7 +69,7 @@ def share_after_hours(share_candles, friday):
 
 def futures_prices_are_missing(public_candles, sunday_18h, sunday_20h):
     # On a few Sundays the file has no futures price between 18:00 and 20:00. Both ends then use Friday's price, and the return is 0.
-    # This column marks these weekends, and stage 3 repeats the main comparison without them.     # <- AI (Claude): hole found in its review
+    # This column marks these weekends, and stage 3 repeats the main comparison without them. <- AI (Claude): hole found in its review
     def has_no_price(candles):
         return not ((candles["start"] >= sunday_18h) & (candles["end"] <= sunday_20h)).any()
     return has_no_price(public_candles["ES=F"]) or has_no_price(public_candles["NQ=F"])
@@ -90,10 +87,10 @@ def build_rows_of_token(token, share, venue, token_candles, events, public_candl
 
     rows = []
     candle_starts = token_candles["start"]
-    fridays = candle_starts[candle_starts.dt.dayofweek == 4].dt.date.unique()       # Monday is 0, so Friday is 4
+    fridays = candle_starts[candle_starts.dt.day_of_week == 4].dt.date.unique()       # Monday is 0, so Friday is 4
     for friday in sorted(fridays):
-        if LAST_FRIDAY is not None and str(friday) > LAST_FRIDAY:
-            continue                                            # after the end of the frozen sample
+        if LAST_FRIDAY is not None and str(friday) > LAST_FRIDAY: # after the end of the frozen sample
+            continue
         friday_date = pd.Timestamp(friday)
         following_sessions = daily_prices.index[daily_prices.index > friday_date]
         if friday_date not in daily_prices.index or len(following_sessions) == 0:
@@ -111,8 +108,8 @@ def build_rows_of_token(token, share, venue, token_candles, events, public_candl
 
         weekend_candles = token_candles[(token_candles["start"] >= friday_20h) & (token_candles["end"] <= sunday_18h)]
         hours_with_trades = int((weekend_candles["volume"] > 0).sum())
-        if hours_with_trades < MIN_HOURS_WITH_TRADES:
-            continue                                            # too few trades to give a usable weekend price
+        if hours_with_trades < MIN_HOURS_WITH_TRADES: # too few trades to give a usable weekend price
+            continue
         share_return_friday_evening, share_last_bar_end = share_after_hours(share_candles, friday)
 
         rows.append({

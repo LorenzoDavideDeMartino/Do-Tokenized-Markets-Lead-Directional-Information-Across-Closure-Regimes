@@ -4,7 +4,7 @@
 #
 # How to read the origin marks in the code:
 #   "# Course, Lecture N"  the method is taught in the course file named on that line. The comment says what is different here.
-#   "# <- AI (Claude)"     an idea proposed by Claude that is not in the course, with the reason for it.
+#   "<- AI (Claude)"       an idea proposed by Claude that is not in the course, with the reason for it.
 #   "# <- TA"              a check asked by the teaching assistant in the answer to the proposal.
 # The other lines prepare the data, the tables and the figures. Their comments say what they do and why.
 # README.md explains how Claude was used to write the code.

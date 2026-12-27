@@ -38,8 +38,9 @@ python run_all.py
 This rebuilds the panel, every result, the figures and the tables from the frozen data, without internet access and without any API key.
 It takes about six minutes on a laptop with 8 logical cores, and needs no GPU, no paid service and no other special resource.
 Two runs give the same numbers, because every random draw uses the seed of `code/settings.py`.
+On another operating system, a few log-loss and AUC values can differ in the last decimal shown, because of the rounding of the computer. The accuracies and the conclusions stay the same.
 The terminal shows the main tables only. The full output of every stage is written to `run_log.txt`, and a script that is run alone, for example `python code/3_test_token_signal.py`, prints all its tables.
-Two stages give a scikit-learn warning, kept in `run_log.txt`. In stage 3, a single fit does not fully converge, and another solver gives the same forecasts. In stage 4, the message only announces a change in a future version of scikit-learn.
+A stage can give a warning, kept in `run_log.txt`. It depends on the versions installed. In stage 3, a single fit does not fully converge, and another solver gives the same forecasts. The other messages only announce a change in a future version of a package.
 
 ## The data: frozen by default, live on request
 
@@ -124,5 +125,5 @@ The code was drafted with Claude (Anthropic) at the author's request, and Claude
 Three marks in the code show where an idea comes from:
 
 - `# Course, Lecture N`: the method is taught in the course file named on the line, and the comment says what is different here
-- `# <- AI (Claude)`: an idea proposed by Claude that is not in the course, with the reason for it
+- `<- AI (Claude)`: an idea proposed by Claude that is not in the course, with the reason for it
 - `# <- TA`: a check asked by the teaching assistant
