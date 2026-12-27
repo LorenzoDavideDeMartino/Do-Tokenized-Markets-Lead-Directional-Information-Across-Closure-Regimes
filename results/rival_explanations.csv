@@ -5,4 +5,4 @@ token_return_extended_session: token-specific part and share-specific gap,57.1,5
 token_return_extended_session: common part and gap,52.1,49.4,0.2402,657,
 "day against the gap, all reopening days",49.9,,,657,-0.036
 "day against the gap, weekend return and gap of the same sign",48.0,,,367,-0.02
-"day against the gap, weekend return and gap of opposite signs",52.4,,,290,-0.098
+"day against the gap, weekend return and gap of opposite signs",52.6,,,285,-0.095

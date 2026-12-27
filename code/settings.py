@@ -3,9 +3,11 @@
 # Every script is run from the root of the repository, so the folders below are relative to it.
 #
 # How to read the origin marks in the code:
-#   "# Course, Lecture N"  the method, and often the scikit-learn call, follows the course material named on that line
-#   "# <- AI (Claude)"     a technique or a safeguard proposed by Claude that is not in the course, with the reason for it
-#   "# <- TA"              a check asked by the teaching assistant when she approved the proposal
+#   "# Course, Lecture N"  the method is taught in the course file named on that line. The comment says what is different here.
+#   "# <- AI (Claude)"     an idea proposed by Claude that is not in the course, with the reason for it.
+#   "# <- TA"              a check asked by the teaching assistant in the answer to the proposal.
+# The other lines prepare the data, the tables and the figures. Their comments say what they do and why.
+# README.md explains how Claude was used to write the code.
 
 import os
 
@@ -28,7 +30,7 @@ else:
     RESULTS_FOLDER = "results"
     FIGURES_FOLDER = "figures"
     TABLES_FOLDER = "paper/tables"
-    LAST_FRIDAY = "2026-12-04"      # the last weekend of the paper: it reopened on 7 December, and the data were downloaded on 11 December
+    LAST_FRIDAY = "2026-12-04"      # the last weekend of the paper, which reopened on 7 December 2026
 
 
 # The ten tokens traded on Bybit, and the share that each one follows.
@@ -58,7 +60,7 @@ LAST_HOUR_BEFORE_OPEN = 9       # the last full hourly candle before the 09:30 o
 SMALLEST_GAP = 1e-6             # below this the share reopened at Friday's close, so the gap has no sign
 HALF_DAY_FRIDAYS = ["2025-11-28", "2026-11-27"]     # the exchange closed at 13:00 (add the next ones here for live data)
 MIN_HOURS_WITH_TRADES = 3       # a weekend needs at least this many hourly candles with trades
-MIN_SESSIONS_SINCE_LISTING = 10     # the market of a new token is still being set up during its first sessions
+MIN_SESSIONS_SINCE_LISTING = 10     # a Friday counts from the 10th session of a token, because its market is being set up before
 
 
 RANDOM_SEED = 20261220          # one seed for every random draw, so that two runs give the same numbers

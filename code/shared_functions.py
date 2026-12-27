@@ -1,6 +1,8 @@
-# Functions used by several scripts: the clean sample, the logistic regression, the out-of-sample splits, the two resampling tests, and the reading and writing of the results.
+# Functions used by several scripts.
+# They build the clean sample, the logistic regression, the splits in time and the two resampling tests.
+# They also read and write the results.
 #
-# They live here so that every script uses exactly the same sample, the same splits and the same tests (Requirement 4.9).
+# They are here so that every script uses exactly the same sample, the same splits and the same tests (Requirement 4.9).
 
 import numpy as np
 import pandas as pd
@@ -19,6 +21,8 @@ def load_clean_sample(with_etf_tokens=False):
         panel = panel[panel["venue"] == "Bybit"]        # the main analysis uses the ten Bybit tokens only
     print(f"Panel: {len(panel)} rows ({panel['token'].nunique()} tokens)")
 
+    # The proposal leaves these days out, because an earnings release moves the price for a known reason.
+    # For dividends it is only a precaution, because Yahoo already corrects its prices for them.
     sample = panel[~panel["event_on_reopening_day"]]
     print(f"  without an earnings release or an ex-dividend date on the reopening day: {len(sample)}")
     sample = sample[sample["reopening_gap"].abs() >= SMALLEST_GAP]
@@ -26,7 +30,7 @@ def load_clean_sample(with_etf_tokens=False):
     sample = sample[~sample["half_day_friday"]]
     print(f"  without the half-day Fridays: {len(sample)}")
     sample = sample[sample["sessions_since_listing"] >= MIN_SESSIONS_SINCE_LISTING].copy()
-    print(f"  without the first {MIN_SESSIONS_SINCE_LISTING} sessions after a token was listed: {len(sample)}")
+    print(f"  without the weekends before session {MIN_SESSIONS_SINCE_LISTING} of a token: {len(sample)}")
 
     # What every model predicts: 1 if the share opens above Friday's close, 0 if it opens below.
     sample["gap_is_positive"] = (sample["reopening_gap"] > 0).astype(int)
@@ -34,32 +38,37 @@ def load_clean_sample(with_etf_tokens=False):
 
 
 def make_logistic_regression():
-    # Course, Lecture 6 (auto_class.py) and Lecture 9 (recap on classification): logistic regression with scikit-learn.
-    # The pipeline standardises the predictors with the mean and the standard deviation of the training rows only.
-    # C = 1000 is a very weak penalty: the fit is almost the plain maximum likelihood one, the penalty only keeps it stable.
+    # Course, Lecture 6 (auto_class.py) and Lecture 9 (02_recap_supervised_learning_classification.ipynb): logistic regression.
+    # Course, Lecture 6 (auto_class_knn.py): the predictors are standardised with the mean and spread of the training rows only.
+    # C = 1000 is a very weak penalty. The fit is almost the one without penalty, and it stays stable when predictors look alike.
+    # The small tolerance and the many iterations let the solver reach the exact solution.
     return make_pipeline(StandardScaler(), LogisticRegression(C=1000.0, tol=1e-10, max_iter=10000))
 
 
 def majority_class(training_rows):
-    # The benchmark to beat: always predict the outcome that was the more frequent one in the training rows.
+    # The benchmark of the proposal: always predict the outcome that was more frequent in the training rows.
+    # Course, Lecture 6 (problem_set_3.ipynb): a useful classifier must beat this simple answer.
     return int(training_rows["gap_is_positive"].mean() >= 0.5)
 
 
 def train_test_splits(weekends, evaluation):
     # Returns a list of (training weekends, test weekends), always in the order of time.
-    # A weekend is never split between the two sides, because its ten tokens move together.    # <- AI (Claude): avoids a leak between train and test
+    # The ten tokens of a weekend move together, so a weekend is never cut in two.     # <- AI (Claude): no leak between train and test
     weekends = sorted(weekends)
 
+    # Course, Lecture 8 (problem_set_5, data.py): with time, the first 80% train and the rest tests. A random split would use the future.
     if evaluation == "80/20 test part":
         number_of_training_weekends = int(len(weekends) * TRAINING_SHARE)
         return [(weekends[:number_of_training_weekends], weekends[number_of_training_weekends:])]
 
-    # Walk-forward: from the middle of the sample on, train on all the past weekends and predict the next one.
-    first_predicted = max(20, len(weekends) // 2)
+    # Walk-forward: train on all the past weekends, predict the next one, then move one weekend forward.
+    # It starts in the middle of the sample. It gives 34 test weekends instead of 14.     # <- AI (Claude): not in the course
+    first_predicted = len(weekends) // 2
     return [(weekends[:position], [weekends[position]]) for position in range(first_predicted, len(weekends))]
 
 
 def split_rows(sample, training_weekends, test_weekends):
+    # The rows of the training weekends, and the rows of the test weekends.
     training_rows = sample[sample["friday"].isin(training_weekends)]
     test_rows = sample[sample["friday"].isin(test_weekends)]
     return training_rows, test_rows
@@ -72,14 +81,15 @@ def accuracy(forecasts, model):
 
 def sign_agreement(first, second):
     # Share of the pairs in which the two values have the same sign.
-    # Missing values and exact zeros are left out: counting them as errors made the first version of the test reject far too often.
+    # Missing values and exact zeros have no sign, so they are left out.
+    # The first version counted them as errors, and the test then found links that did not exist.
     usable = np.isfinite(first) & np.isfinite(second) & (first != 0) & (second != 0)
     return float((np.sign(first[usable]) == np.sign(second[usable])).mean())
 
 
 def permutation_p_value(shuffled_values, observed_value):
     # Share of the shuffles that do at least as well as the real data.
-    # The real data count as one shuffle, so the p-value is never exactly zero.     # <- AI (Claude): usual correction for a finite number
+    # The real data count as one shuffle, so the p-value is never zero.     # <- AI (Claude): 10,000 shuffles cannot prove a zero chance
     at_least_as_high = (shuffled_values >= observed_value).sum()
     return float((at_least_as_high + 1) / (len(shuffled_values) + 1))
 
@@ -90,14 +100,14 @@ def weekend_with_the_largest_gaps(sample):
 
 
 def one_row_per_weekend(sample, column):
-    # A table with one row per weekend and one column per token.
+    # A table with one row per weekend and one column per token, so that a whole weekend can be moved in one piece.
     return sample.pivot_table(index="friday", columns="token", values=column)
 
 
 def permutation_test_by_weekend(sample, signal_column, outcome_column="reopening_gap"):
     # Does the signal have the same sign as the outcome more often than chance?
-    # Each shuffle gives every weekend the ten gaps of another weekend, all together.
-    # This keeps the link between the ten tokens of a weekend, which a shuffle of single rows would break.      # <- AI (Claude): permutation by block
+    # Each shuffle puts the weekends of the gaps in a random order. If the token knows nothing, the real order is not special.
+    # The ten gaps of a weekend stay together, because they are not independent.     # <- AI (Claude): permutation test, not in the course
     random_generator = np.random.default_rng(RANDOM_SEED)
     complete_rows = sample[[signal_column, outcome_column, "friday", "token"]].dropna()
     signal = one_row_per_weekend(complete_rows, signal_column).to_numpy()
@@ -112,15 +122,16 @@ def permutation_test_by_weekend(sample, signal_column, outcome_column="reopening
 
 
 def draw_weekends(number_of_weekends):
-    # Each line is one bootstrap sample: as many weekends as in the data, drawn with replacement.
+    # Bootstrap: draw as many weekends as in the data, with replacement, and see how much a result moves from one draw to another.
+    # Each line is one draw. Whole weekends are drawn, because their ten rows are not independent.     # <- AI (Claude): not in the course
+    # The seed is always the same, so every model is compared on the same draws.
     random_generator = np.random.default_rng(RANDOM_SEED)
     return random_generator.integers(0, number_of_weekends, size=(NUMBER_OF_DRAWS, number_of_weekends))
 
 
 def bootstrap_accuracy_differences(forecasts, comparisons):
-    # 95% interval of the accuracy difference between two models, for each (label, model, reference model) of the comparisons.
-    # Whole weekends are drawn with replacement, because the ten rows of a weekend are not independent.      # <- AI (Claude): bootstrap by block
-    # The forecasts stay fixed, so the interval describes the uncertainty of the evaluation, not the one of the fitted model.
+    # Accuracy difference between two models, with its 95% interval, for each (label, model, reference model) of the comparisons.
+    # The models are not fitted again. The interval says how much the result depends on the weekends that were tested.
     weekends = forecasts["friday"].unique()
     rows_per_weekend = forecasts.groupby("friday").size().loc[weekends].to_numpy()
     draws = draw_weekends(len(weekends))
@@ -133,6 +144,7 @@ def bootstrap_accuracy_differences(forecasts, comparisons):
     for label, model, reference in comparisons:
         extra_correct = correct_forecasts_per_weekend(model) - correct_forecasts_per_weekend(reference)
         difference = extra_correct.sum() / rows_per_weekend.sum()
+        # In each draw, add up the extra correct forecasts of its weekends and divide by their number of rows.
         resampled_differences = extra_correct[draws].sum(axis=1) / rows_per_weekend[draws].sum(axis=1)
         low, high = np.percentile(resampled_differences, [2.5, 97.5])
         table.append({"comparison": label, "points": round(100 * difference, 1), "interval_low": round(100 * low, 1),
@@ -141,10 +153,12 @@ def bootstrap_accuracy_differences(forecasts, comparisons):
 
 
 def show_and_save(table, title, file_name):
+    # Prints a table and writes it in results/. Every table of the project goes through here.
     print(f"\n{title}")
     print(table.to_string(index=False))
     table.to_csv(f"{RESULTS_FOLDER}/{file_name}", index=False)
 
 
 def read_results(file_name):
+    # Reads a table written by an earlier stage.
     return pd.read_csv(f"{RESULTS_FOLDER}/{file_name}")

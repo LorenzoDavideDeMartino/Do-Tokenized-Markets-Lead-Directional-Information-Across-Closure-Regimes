@@ -61,7 +61,7 @@ The paper does not run this stage: its data are frozen in `data/frozen/`. The st
 2. **Price at a moment.** The price "at 20:00" is the close of the last candle that has ended by 20:00 (the candle stamped 19:00). For a token, only candles with trades count, so a price is always a real trade. The public series need no such filter.
 3. **Weekends.** Every Friday on which the token has a candle, up to `LAST_FRIDAY`, is a candidate. A Friday is skipped if the share did not trade that day (Good Friday) or if its reopening day is not in the data yet.
 4. **Reopening day.** The next day with a daily price of the share: a Monday, or a Tuesday after a holiday (49 rows of the final sample).
-5. **Minimum of trades.** The pure weekend has 46 hourly candles. If fewer than 3 of them have trades, the weekend is skipped for that token, because its weekend price would be stale.
+5. **Minimum of trades.** The pure weekend has 46 hourly candles, or 47 when the clocks go back. If fewer than 3 of them have trades, the weekend is skipped for that token, because its weekend price would be stale.
 6. **Token returns.** For a window from a to b: price at b / price at a - 1. The six windows are in the table of names above.
 7. **Target.** The reopening gap, from the daily prices. The return of the reopening day is only used to look for a reversal.
 8. **Public information.** Bitcoin and USDT over the pure weekend, the two futures until Sunday 20:00, and the share after hours: from the last regular hourly bar (stamped 15:30, it ends at 16:00) to the last after-hours bar that has ended by 20:00. Three facts about these prices:
@@ -81,17 +81,19 @@ The main analysis keeps the ten Bybit tokens. The ETF tokens are added only for 
 | Step | Rows left |
 |---|---|
 | Panel | 710 |
-| Without an earnings release or an ex-dividend date on the reopening day (the gap is then mechanical) | 691 |
+| Without an earnings release or an ex-dividend date on the reopening day | 691 |
 | Without zero gaps, `abs(gap) < 1e-6` (they have no sign) | 687 |
 | Without the two half-day Fridays (no extended session) | 669 |
-| Without the first 10 sessions after a token was listed | 657 (68 weekends) |
+| Without the weekends before the 10th session of a token | 657 (68 weekends) |
+
+An earnings release moves the price for a known reason. The ex-dividend days are left out as a precaution, because Yahoo Finance already corrects its prices for dividends.
 
 The outcome `gap_is_positive` is 1 in 52.7% of the rows.
 
 ## Stage 3. The tests of the paper (`code/3_test_token_signal.py`)
 
 1. **Sign agreement.** For a window, the share of rows in which the return of the token and the gap have the same sign. Nothing is estimated.
-2. **Permutation test by weekend** -> `sign_agreement_by_window.csv`. The data are put in a table with one row per weekend and one column per token. The rows of the gap table are shuffled, so each weekend receives the ten gaps of another weekend, and the agreement is computed again. After 10,000 shuffles, the p-value is the share of shuffles with an agreement at least as high as the real one, counting the real one as a shuffle: (k + 1) / (10,000 + 1). Shuffling whole weekends keeps the link between the ten tokens of a weekend.
+2. **Permutation test by weekend** -> `sign_agreement_by_window.csv`. The data are put in a table with one row per weekend and one column per token. The rows of the gap table are shuffled, so each weekend receives the ten gaps of a weekend drawn at random, and the agreement is computed again. After 10,000 shuffles, the p-value is the share of shuffles with an agreement at least as high as the real one, counting the real one as a shuffle: (k + 1) / (10,000 + 1). Shuffling whole weekends keeps the link between the ten tokens of a weekend.
 3. **Holm adjustment.** The p-values of the three main windows (extended session, pure weekend, Friday to Sunday) are sorted. The smallest is multiplied by 3, the next by 2, the last by 1, and an adjusted p-value is never below the previous one.
 4. **Each token alone** -> `sign_agreement_by_token.csv`. Same test for the pure weekend, token by token. In each shuffle the best agreement among the ten tokens is kept, and the p-value of a token compares its agreement with that best of ten.
 5. **Logistic regressions A to I.** The predictors are standardised with the mean and standard deviation of the training rows, then a logistic regression is fitted (scikit-learn, almost no penalty, C = 1000). The forecast is 1 when the predicted probability of a rise is above 50%.
@@ -107,7 +109,7 @@ The outcome `gap_is_positive` is 1 in 52.7% of the rows.
    - ETF tokens -> `check_etf_tokens.csv`. The same test on the thirteen assets together, the three ETF tokens together and each one alone.
 
 10. **Checks added after a review by Claude** (24 December 2026).
-   - Gain of the tokens -> `check_gain_of_the_tokens.csv`. H and I in the walk-forward again, with one data choice changed at a time: without the weekends that have no futures price, with Bitcoin also followed from Sunday 18:00 to 20:00, with the token stopped on Friday at the last price of the share, and without the weekend that has the largest gaps (added on 26 December 2026).
+   - Gain of the tokens -> `check_gain_of_the_tokens.csv`. H and I in the walk-forward again, with one data choice changed at a time: without the weekends that have no futures price, with Bitcoin also followed from Sunday 18:00 to 20:00, with the token stopped on Friday at the last price of the share, and without the weekend that has the largest gaps (added on 26 December 2026). The walk-forward starts in the middle of the weekends, so without this weekend it starts one weekend earlier.
    - Pure weekend over time -> `check_weekend_agreement_over_time.csv`. The permutation test on the first 34 weekends, on the last 34 (those predicted in the walk-forward) and without the weekends that have no futures price. The cut in two halves is exploratory.
 11. **The sample in numbers** -> `sample_description.csv`. The medians, the correlation and the counts quoted in the data section of the paper.
 
@@ -132,12 +134,12 @@ Decided on 24 December 2026, after the results above had been read, and written 
 3. **Size of the gap** -> `pass_through_slopes.csv`. Linear regressions of the gap (not of its sign) on the token returns, then with public information, on all rows and without the 1% largest gaps. The intervals come from the bootstrap over weekends: each sample of weekends gives new slopes. In `pass_through_own_bitcoin_slopes.csv`, each share also has its own constant and its own Bitcoin slope (added after the review by Claude).
 4. **Size of the gap, out of sample** -> `pass_through_out_of_sample.csv`. In the walk-forward, 1 - (sum of squared errors of the regression) / (sum of squared errors of the average past gap).
 5. **Without the weekend that has the largest gaps** -> `check_without_largest_weekend.csv`. A regression minimises squared errors, so one date with very large gaps can decide the slope and the R squared. The weekend of 20 November 2026 is such a date (NVDA opened 33% higher). The sign agreement, the slopes and the out-of-sample R squared are computed with all the weekends, then without this one. The date is found by the code: it has the largest average size of the gaps. Added on 26 December 2026, after all the results had been read.
-6. **Power of the permutation test** -> `power_of_permutation_test.csv`. For each strength b, 1000 artificial samples: signal = b x real gap + real token returns of another weekend, both in standard deviations. The table gives the average sign agreement and the share of samples in which the permutation test (1000 shuffles) has a p-value below 5%.
+6. **Power of the permutation test** -> `power_of_permutation_test.csv`. For each strength b, 1000 artificial samples: signal = b x real gap + real token returns of another weekend, both in standard deviations. An empty cell stays empty. The table gives the average sign agreement and the share of samples in which the permutation test (1000 shuffles) has a p-value below 5%.
 7. **Types of weekends** -> `weekend_types_bic.csv`, `weekend_types.csv`. Gaussian mixtures with 1 to 5 groups on three standardised numbers per weekend (Bitcoin return, average token return, spread between tokens). The BIC chooses the number of groups, then the table describes each group and its sign agreement.
 
 ## Stage 6. Figures and tables (`code/6_make_figures_and_tables.py`)
 
-Reads the files above and writes `figures/fig_permutation.pdf` (Figure 1 of the paper), `figures/fig_edges.pdf` and `figures/fig_size.pdf` (recording only), and the four tables `tab_specs.tex`, `tab_size.tex`, `tab_checks.tex` and `tab_methods.tex` in `paper/tables/`. No number of these figures and tables is typed by hand.
+Reads the files above and writes `figures/fig_permutation.pdf` (Figure 1 of the paper), `figures/fig_edges.pdf` and `figures/fig_size.pdf` (recording only), and the four tables `tab_specs.tex`, `tab_size.tex`, `tab_checks.tex` and `tab_methods.tex` in `paper/tables/`. No result is typed by hand. Only the labels are, for example the number of weekends and the date of the largest weekend.
 
 ## Randomness
 

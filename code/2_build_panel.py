@@ -32,11 +32,13 @@ def read_hourly_prices(file_name):
 
 
 def read_daily_prices(share):
+    # Daily prices of the share, with the date as index. They give Friday's close and the next open.
     daily_prices = pd.read_csv(f"{DATA_FOLDER}/ref_{share}_1d.csv", parse_dates=["date"])
     return daily_prices.set_index("date")
 
 
 def new_york_time(day, hour):
+    # A full hour of a day in New York. pandas handles daylight saving time.
     return pd.Timestamp(f"{day} {hour}:00", tz=NEW_YORK)
 
 
@@ -47,7 +49,14 @@ def last_price(candles, moment):
 
 
 def return_between(candles, start, end):
+    # Return between two moments, for example 0.02 when the price has gained 2%.
     return last_price(candles, end) / last_price(candles, start) - 1
+
+
+def hours_since_last_trade(candles, moment):
+    # Age of the price at this moment. 0 means that the token still traded in the hour before.
+    last_trade = candles.loc[candles["end"] <= moment, "end"].iloc[-1]
+    return (moment - last_trade) / ONE_HOUR
 
 
 def share_after_hours(share_candles, friday):
@@ -62,14 +71,15 @@ def share_after_hours(share_candles, friday):
 
 
 def futures_prices_are_missing(public_candles, sunday_18h, sunday_20h):
-    # On a few Sundays the file has no futures price between 18:00 and 20:00. The return is then exactly 0, because both ends use Friday's price.
-    # This column marks these weekends, and stage 3 repeats the main comparison without them.      # <- AI (Claude): found in its review
+    # On a few Sundays the file has no futures price between 18:00 and 20:00. Both ends then use Friday's price, and the return is 0.
+    # This column marks these weekends, and stage 3 repeats the main comparison without them.     # <- AI (Claude): hole found in its review
     def has_no_price(candles):
         return not ((candles["start"] >= sunday_18h) & (candles["end"] <= sunday_20h)).any()
     return has_no_price(public_candles["ES=F"]) or has_no_price(public_candles["NQ=F"])
 
 
 def build_rows_of_token(token, share, venue, token_candles, events, public_candles):
+    # One row for each weekend of one token. A weekend is skipped when the share or the token did not really trade.
     daily_prices = read_daily_prices(share)
     share_candles = read_hourly_prices(f"ext_{share}_60.csv")
     event_days = set(events.loc[events["symbol"] == share, "date"])
@@ -79,7 +89,9 @@ def build_rows_of_token(token, share, venue, token_candles, events, public_candl
     first_trading_day = traded_candles["start"].min().tz_localize(None).normalize()
 
     rows = []
-    for friday in sorted({moment.date() for moment in token_candles["start"] if moment.dayofweek == 4}):
+    candle_starts = token_candles["start"]
+    fridays = candle_starts[candle_starts.dt.dayofweek == 4].dt.date.unique()       # Monday is 0, so Friday is 4
+    for friday in sorted(fridays):
         if LAST_FRIDAY is not None and str(friday) > LAST_FRIDAY:
             continue                                            # after the end of the frozen sample
         friday_date = pd.Timestamp(friday)
@@ -136,10 +148,10 @@ def build_rows_of_token(token, share, venue, token_candles, events, public_candl
             "share_last_price_hour": share_last_bar_end.hour,
             "token_return_until_share_stops": return_between(traded_candles, friday_16h, share_last_bar_end),
 
-            # How well the token traded over the weekend. An age of 0 means that the last hour before the boundary had trades.
+            # How well the token traded over the weekend
             "weekend_hours_with_trades": hours_with_trades,
-            "price_age_friday_20h": (friday_20h - traded_candles.loc[traded_candles["end"] <= friday_20h, "end"].iloc[-1]) / ONE_HOUR,
-            "price_age_sunday_18h": (sunday_18h - traded_candles.loc[traded_candles["end"] <= sunday_18h, "end"].iloc[-1]) / ONE_HOUR,
+            "price_age_friday_20h": hours_since_last_trade(traded_candles, friday_20h),
+            "price_age_sunday_18h": hours_since_last_trade(traded_candles, sunday_18h),
             "weekend_value_traded": weekend_candles["turnover"].sum(),          # in USDT on Bybit, in US dollars on Kraken
 
             # Facts used later to exclude a row (see load_clean_sample in shared_functions.py)
@@ -151,6 +163,7 @@ def build_rows_of_token(token, share, venue, token_candles, events, public_candl
 
 
 def main():
+    # Builds the rows of the ten Bybit tokens, then those of the three Kraken tokens, and writes them in one file.
     os.makedirs(RESULTS_FOLDER, exist_ok=True)
     events = pd.read_csv(f"{DATA_FOLDER}/events.csv", parse_dates=["date"])
     public_candles = {ticker: read_hourly_prices(f"ctrl_{name}_60.csv") for ticker, name in PUBLIC_SERIES.items()}

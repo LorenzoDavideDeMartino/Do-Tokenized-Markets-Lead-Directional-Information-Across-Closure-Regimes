@@ -75,8 +75,8 @@ COMPARISONS = [
 
 
 def holm_adjustment(p_values):
-    # Testing three windows gives three chances to be lucky. Holm multiplies the smallest p-value by 3, the next one by 2 and the last one by 1.
-    # An adjusted p-value is never smaller than the one before it.      # <- AI (Claude): added after its review of the first results
+    # Three tests give three chances to be lucky, so the p-values are made larger.     # <- AI (Claude): Holm adjustment, not in the course
+    # The smallest one is multiplied by 3, the next by 2 and the last by 1. An adjusted p-value is never smaller than the one before it.
     sorted_p_values = p_values.sort_values()
     multipliers = np.arange(len(sorted_p_values), 0, -1)
     adjusted = (sorted_p_values * multipliers).clip(upper=1.0).cummax()
@@ -84,6 +84,7 @@ def holm_adjustment(p_values):
 
 
 def test_each_window(sample):
+    # One permutation test for each window. The Holm adjustment only concerns the three main windows.
     table = []
     for window, role in ROLE_OF_WINDOW.items():
         test = permutation_test_by_weekend(sample, window)
@@ -96,8 +97,8 @@ def test_each_window(sample):
 
 
 def test_each_token(sample):
-    # With ten tokens, the best one looks good by luck alone. In each shuffle we therefore keep the best agreement among the ten tokens,
-    # and we compare every token with this "best of ten".       # <- AI (Claude): maximum statistic, the usual correction for this case
+    # Among ten tokens, the best one looks good by luck alone. We keep the best of the ten in each shuffle,
+    # and we compare every token with it.     # <- AI (Claude): maximum statistic of Westfall and Young, not in the course
     random_generator = np.random.default_rng(RANDOM_SEED)
     signal = one_row_per_weekend(sample, "token_return_weekend")
     gaps = one_row_per_weekend(sample, "reopening_gap")
@@ -110,7 +111,7 @@ def test_each_token(sample):
     observed = agreement_of_each_token(gaps)
     best_of_ten = np.empty(NUMBER_OF_DRAWS)
     for draw in range(NUMBER_OF_DRAWS):
-        best_of_ten[draw] = np.nanmax(agreement_of_each_token(gaps[random_generator.permutation(len(gaps))]))
+        best_of_ten[draw] = np.max(agreement_of_each_token(gaps[random_generator.permutation(len(gaps))]))
 
     table = pd.DataFrame({"token": tokens, "sign_agreement_%": np.round(100 * observed, 1),
                           "p_value_best_of_ten": [round(permutation_p_value(best_of_ten, value), 4) for value in observed]})
@@ -123,17 +124,18 @@ def forecast_out_of_sample(sample, predictors_of_model, evaluation):
     forecasts, fitted_models = [], {}
     for training_weekends, test_weekends in train_test_splits(sample["friday"].unique(), evaluation):
         training_rows, test_rows = split_rows(sample, training_weekends, test_weekends)
-        block = test_rows[["friday", "gap_is_positive"]].copy()
-        block["majority"] = majority_class(training_rows)
+        forecasts_of_split = test_rows[["friday", "gap_is_positive"]].copy()
+        forecasts_of_split["majority"] = majority_class(training_rows)
         for name, predictors in predictors_of_model.items():
             model = make_logistic_regression().fit(training_rows[predictors], training_rows["gap_is_positive"])
-            block[name] = model.predict(test_rows[predictors])
+            forecasts_of_split[name] = model.predict(test_rows[predictors])
             fitted_models[name] = model
-        forecasts.append(block)
+        forecasts.append(forecasts_of_split)
     return pd.concat(forecasts), fitted_models
 
 
 def accuracy_of_each_specification(forecasts):
+    # Accuracy of each regression, and its edge over the majority class on the same rows.
     table = []
     for letter, description in DESCRIPTION_OF_SPECIFICATION.items():
         model_accuracy, majority_accuracy = accuracy(forecasts, letter), accuracy(forecasts, "majority")
@@ -153,24 +155,26 @@ def add_coefficients(table, fitted_models):
 def test_rival_explanations(sample):
     table = []
 
-    # The common mood of the weekend: we subtract the mean over the ten tokens, from the token returns and from the gaps.
-    # If the tokens only carried the common mood, what is left of the token would not agree with what is left of the gap.
+    # Planned in analysis_plan.md (H5): do the tokens only follow the common mood of the weekend?
+    # We subtract the mean of the ten tokens, from their returns and from the gaps, and test if what is left still agrees.
     for window in ["token_return_weekend", "token_return_extended_session"]:
-        data = sample.copy()
-        data["common_part"] = data.groupby("friday")[window].transform("mean")
-        data["token_specific_part"] = data[window] - data["common_part"]
-        data["share_specific_gap"] = data["reopening_gap"] - data.groupby("friday")["reopening_gap"].transform("mean")
+        parts = sample.copy()
+        parts["common_part"] = parts.groupby("friday")[window].transform("mean")
+        parts["token_specific_part"] = parts[window] - parts["common_part"]
+        parts["share_specific_gap"] = parts["reopening_gap"] - parts.groupby("friday")["reopening_gap"].transform("mean")
         for label, signal, outcome in (("token-specific part and share-specific gap", "token_specific_part", "share_specific_gap"),
                                        ("common part and gap", "common_part", "reopening_gap")):
-            test = permutation_test_by_weekend(data, signal, outcome)
+            test = permutation_test_by_weekend(parts, signal, outcome)
             table.append({"test": f"{window}: {label}", "value_%": round(100 * test["observed"], 1),
                           "expected_by_chance_%": round(100 * test["expected_by_chance"], 1),
-                          "p_value": round(test["p_value"], 4), "rows": len(data)})
+                          "p_value": round(test["p_value"], 4), "rows": len(parts)})
 
-    # A move without information should be undone during the day: the share would then often go back against its gap.
-    same_sign = np.sign(sample["token_return_weekend"]) == np.sign(sample["reopening_gap"])
-    for label, rows in (("all reopening days", sample), ("weekend return and gap of the same sign", sample[same_sign]),
-                        ("weekend return and gap of opposite signs", sample[~same_sign])):
+    # Planned in analysis_plan.md (H4): a gap that is only an overreaction is undone during the day, so the share goes back against it.
+    # The slope of the day on the gap is negative when the share gives a part of its gap back.
+    # The product is positive when the token and the gap go in the same direction. Rows where the token did not move are in no group.
+    agreement = np.sign(sample["token_return_weekend"] * sample["reopening_gap"])
+    for label, rows in (("all reopening days", sample), ("weekend return and gap of the same sign", sample[agreement == 1]),
+                        ("weekend return and gap of opposite signs", sample[agreement == -1])):
         goes_against_gap = np.sign(rows["reopening_day_return"]) == -np.sign(rows["reopening_gap"])
         slope = (rows["reopening_gap"] * rows["reopening_day_return"]).sum() / (rows["reopening_gap"] ** 2).sum()
         table.append({"test": f"day against the gap, {label}", "value_%": round(100 * float(goes_against_gap.mean()), 1),
@@ -180,8 +184,9 @@ def test_rival_explanations(sample):
 
 def check_token_fixed_effects(sample, sample_name):
     # <- TA: "asset fixed effects". Each token gets its own 0/1 column, so it has its own baseline chance of a rise.
+    # Course, Lecture 4 (multi_par_reg_add_features.py): get_dummies makes these columns. The first token is the reference.
     token_columns = pd.get_dummies(sample["token"], prefix="token", drop_first=True).astype(float)
-    data = sample.join(token_columns)
+    sample_with_columns = sample.join(token_columns)
     predictors_of_model = {}
     for letter in ("B", "C", "H", "I"):
         predictors_of_model[letter] = SPECIFICATIONS[letter]
@@ -190,7 +195,7 @@ def check_token_fixed_effects(sample, sample_name):
 
     tables = []
     for evaluation in ("80/20 test part", "walk-forward"):
-        forecasts, _ = forecast_out_of_sample(data, predictors_of_model, evaluation)
+        forecasts, _ = forecast_out_of_sample(sample_with_columns, predictors_of_model, evaluation)
         accuracies = pd.DataFrame([{"comparison": f"{model} accuracy", "points": round(100 * accuracy(forecasts, model), 1),
                                     "predictions": len(forecasts), "weekends": forecasts["friday"].nunique()}
                                    for model in ["majority"] + list(predictors_of_model)])
@@ -202,6 +207,7 @@ def check_token_fixed_effects(sample, sample_name):
 
 
 def weekend_agreement_on(rows, label):
+    # The permutation test of the pure weekend on one part of the sample. The checks below all use it.
     test = permutation_test_by_weekend(rows, "token_return_weekend")
     return {"sample": label, "rows": len(rows), "weekends": rows["friday"].nunique(),
             "median_hours_with_trades": float(rows["weekend_hours_with_trades"].median()),
@@ -213,7 +219,8 @@ def check_liquidity(sample):
     # <- TA: "volumes and bid-ask spreads". Bybit gives no past bid-ask quotes, so we use the age of the prices and the value traded.
     # A price that is hours old can look like predictability, so the first check only keeps weekends whose two prices are fresh.
     both_prices_are_fresh = (sample["price_age_friday_20h"] == 0) & (sample["price_age_sunday_18h"] == 0)
-    rank_within_token = sample.groupby("token")["weekend_value_traded"].rank(pct=True)      # from 0 (least traded) to 1 (most traded)
+    # The rank goes from almost 0 for the least traded weekend of a token to 1 for its most traded one.
+    rank_within_token = sample.groupby("token")["weekend_value_traded"].rank(pct=True)
     return pd.DataFrame([
         weekend_agreement_on(sample, "all rows"),
         weekend_agreement_on(sample[both_prices_are_fresh], "both prices from a trade in the last hour"),
@@ -234,21 +241,24 @@ def check_etf_tokens(sample_with_etfs):
 
 
 def check_gain_of_the_tokens(sample):
-    # How solid is the gain of the tokens over public information (I - H)? We change one data choice at a time.     # <- AI (Claude): added after its review
-    H, I = SPECIFICATIONS["H"], SPECIFICATIONS["I"]
+    # Is the gain of the tokens over public information (I - H) solid?
+    # We change one data choice at a time and see if it stays.     # <- AI (Claude): the data have holes, found in its review
+    # The walk-forward starts in the middle of the weekends. Without one weekend, it therefore starts one weekend earlier.
+    public, with_tokens = SPECIFICATIONS["H"], SPECIFICATIONS["I"]
     bitcoin_sunday = ["bitcoin_return_sunday_evening"]
-    without_largest_weekend = sample[sample["friday"] != weekend_with_the_largest_gaps(sample)]      # 20 November 2026, explained in stage 5
+    # The weekend with the largest gaps is the one of 20 November 2026 (see stage 5).
+    without_largest_weekend = sample[sample["friday"] != weekend_with_the_largest_gaps(sample)]
     token_stops_with_share = sample.assign(token_return_extended_session=sample["token_return_until_share_stops"])
     choices = [
-        ("as in the paper", sample, H, I),
-        ("without the weekends that have no futures price", sample[~sample["futures_prices_missing"]], H, I),
-        ("Bitcoin also followed until Sunday 20:00", sample, H + bitcoin_sunday, I + bitcoin_sunday),
-        ("Friday evening: the token stops at the last price of the share", token_stops_with_share, H, I),
-        ("without the weekend that has the largest gaps", without_largest_weekend, H, I),
+        ("as in the paper", sample, public, with_tokens),
+        ("without the weekends that have no futures price", sample[~sample["futures_prices_missing"]], public, with_tokens),
+        ("Bitcoin also followed until Sunday 20:00", sample, public + bitcoin_sunday, with_tokens + bitcoin_sunday),
+        ("Friday evening: the token stops at the last price of the share", token_stops_with_share, public, with_tokens),
+        ("without the weekend that has the largest gaps", without_largest_weekend, public, with_tokens),
     ]
     table = []
-    for label, rows, public_information, with_tokens in choices:
-        forecasts, _ = forecast_out_of_sample(rows, {"H": public_information, "I": with_tokens}, "walk-forward")
+    for label, rows, predictors_of_H, predictors_of_I in choices:
+        forecasts, _ = forecast_out_of_sample(rows, {"H": predictors_of_H, "I": predictors_of_I}, "walk-forward")
         gain = bootstrap_accuracy_differences(forecasts, [("I - H", "I", "H")]).iloc[0]
         table.append({"data_choice": label, "H_accuracy_%": round(100 * accuracy(forecasts, "H"), 1),
                       "I_accuracy_%": round(100 * accuracy(forecasts, "I"), 1), "gain_points": gain["points"],
@@ -258,8 +268,8 @@ def check_gain_of_the_tokens(sample):
 
 
 def check_weekend_agreement_over_time(sample):
-    # Is the agreement of the pure weekend the same all along? The cut is the start of the walk-forward.     # <- AI (Claude): added after its review
-    # This cut was made after the results had been read, so it is exploratory.
+    # Is the agreement of the pure weekend the same all along? The cut is the start of the walk-forward.
+    # <- AI (Claude): a real link should not live in one half only. The cut was made after reading the results, so it is exploratory.
     first_predicted_weekend = train_test_splits(sample["friday"].unique(), "walk-forward")[0][1][0]
     is_first_half = sample["friday"] < first_predicted_weekend
     return pd.DataFrame([
@@ -287,6 +297,7 @@ def describe_sample(sample):
 
 
 def main():
+    # Runs the seven steps in order. Each line computes a table, prints it and writes it in results/.
     sample = load_clean_sample()
     print(f"{len(sample)} rows on {sample['friday'].nunique()} weekends")
     show_and_save(describe_sample(sample), "The sample in numbers", "sample_description.csv")
@@ -298,11 +309,13 @@ def main():
     walk_forecasts, _ = forecast_out_of_sample(sample, SPECIFICATIONS, "walk-forward")
     test_accuracy = add_coefficients(accuracy_of_each_specification(test_forecasts), fitted_models)
     show_and_save(test_accuracy, "Step 3. Logistic regressions, last 20% of the weekends", "logistic_accuracy_test_part.csv")
-    show_and_save(accuracy_of_each_specification(walk_forecasts), "Step 3. Logistic regressions, walk-forward", "logistic_accuracy_walk_forward.csv")
+    show_and_save(accuracy_of_each_specification(walk_forecasts), "Step 3. Logistic regressions, walk-forward",
+                  "logistic_accuracy_walk_forward.csv")
 
     test_differences = bootstrap_accuracy_differences(test_forecasts, COMPARISONS).assign(evaluation="80/20 test part")
     walk_differences = bootstrap_accuracy_differences(walk_forecasts, COMPARISONS).assign(evaluation="walk-forward")
-    show_and_save(pd.concat([test_differences, walk_differences]), "Step 4. Accuracy differences, in points", "logistic_accuracy_differences.csv")
+    show_and_save(pd.concat([test_differences, walk_differences]), "Step 4. Accuracy differences, in points",
+                  "logistic_accuracy_differences.csv")
 
     show_and_save(test_rival_explanations(sample), "Step 5. Rival explanations", "rival_explanations.csv")
 
@@ -313,8 +326,10 @@ def main():
     show_and_save(check_liquidity(sample), "Step 6. Liquidity", "check_liquidity.csv")
     show_and_save(check_etf_tokens(sample_with_etfs), "Step 6. ETF tokens", "check_etf_tokens.csv")
 
-    show_and_save(check_gain_of_the_tokens(sample), "Step 7. Gain of the tokens over public information, walk-forward", "check_gain_of_the_tokens.csv")
-    show_and_save(check_weekend_agreement_over_time(sample), "Step 7. The pure weekend over time", "check_weekend_agreement_over_time.csv")
+    show_and_save(check_gain_of_the_tokens(sample), "Step 7. Gain of the tokens over public information, walk-forward",
+                  "check_gain_of_the_tokens.csv")
+    show_and_save(check_weekend_agreement_over_time(sample), "Step 7. The pure weekend over time",
+                  "check_weekend_agreement_over_time.csv")
 
 
 if __name__ == "__main__":

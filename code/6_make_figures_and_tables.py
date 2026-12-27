@@ -1,6 +1,7 @@
 # Stage 6: the figures and tables of the paper, read from results/.
 #
-# Nothing is computed here, so no number of the paper is copied by hand (Requirement 4.11).
+# Nothing is computed here. The results are read from the files, so none of them is copied by hand (Requirement 4.11).
+# Only the labels are typed, for example "All 68 weekends" and the date of the largest weekend. Check them if you use live data.
 #
 #   figures/fig_permutation.pdf    sign agreement of each window (Figure 1 of the paper)
 #   figures/fig_edges.pdf          walk-forward accuracy of each model against the majority class (recording only)
@@ -25,7 +26,7 @@ from shared_functions import read_results
 os.makedirs(FIGURES_FOLDER, exist_ok=True)
 os.makedirs(TABLES_FOLDER, exist_ok=True)
 
-# Blue for the tokens and the models, orange for public information: two colours that colour-blind readers can tell apart.
+# Two colours that colour-blind readers can tell apart. Blue is for the tokens and the models, orange for public information.
 TOKEN_COLOUR = "#257de0"
 PUBLIC_COLOUR = "#f47230"
 TEXT_COLOUR = "#191919"
@@ -58,6 +59,7 @@ LABEL_OF_MODEL = {"majority": "Majority class", "logistic": "Logistic", "lasso":
 
 
 def save_figure(figure, name):
+    # Writes the figure as a PDF.
     figure.savefig(f"{FIGURES_FOLDER}/{name}.pdf", metadata={"CreationDate": None})      # no date, so that two runs write the same file
     plt.close(figure)
 
@@ -107,6 +109,7 @@ def draw_edges_over_majority():
 
 
 def draw_agreement_by_size():
+    # Do larger moves of the token agree more often with the gap? Blue is the pure weekend, orange is Friday evening.
     by_size = read_results("sign_agreement_by_move_size.csv")
     figure, axis = plt.subplots(figsize=(5.1, 2.6))
     for window, colour, label in (("token_return_weekend", TOKEN_COLOUR, r"$X^{we}$"),
@@ -123,6 +126,7 @@ def draw_agreement_by_size():
 
 
 def write_table(name, lines):
+    # Writes the lines of a LaTeX table in paper/tables/.
     with open(f"{TABLES_FOLDER}/{name}.tex", "w", encoding="utf-8") as file:
         file.write("% Written by code/6_make_figures_and_tables.py from results/. Do not edit by hand.\n")
         text = re.sub(r"(?<![\w-])-(?=\d)", "$-$", "\n".join(lines))       # a real minus sign in front of the negative numbers
@@ -130,6 +134,7 @@ def write_table(name, lines):
 
 
 def interval_text(row):
+    # The 95% interval as text, with the sign of each number.
     return f"[{row['interval_low']:+.1f}, {row['interval_high']:+.1f}]"
 
 
@@ -146,11 +151,13 @@ def write_specification_table():
         edge = differences.loc[f"{letter} - majority"]
         lines.append(f"{letter} & {test_part.loc[letter, 'accuracy_%']:.1f} & {walk_forward.loc[letter, 'accuracy_%']:.1f} & "
                      f"{edge['points']:+.1f} & {interval_text(edge)} \\\\")
-    lines += [r"\midrule", f"Majority & {test_part['majority_accuracy_%'].iloc[0]:.1f} & {walk_forward['majority_accuracy_%'].iloc[0]:.1f} & & \\\\",
-              r"\midrule", r"\multicolumn{5}{l}{Differences between specifications, walk-forward} \\"]
+    majority_accuracies = f"{test_part['majority_accuracy_%'].iloc[0]:.1f} & {walk_forward['majority_accuracy_%'].iloc[0]:.1f}"
+    lines += [r"\midrule", f"Majority & {majority_accuracies} & & \\\\", r"\midrule",
+              r"\multicolumn{5}{l}{Differences between specifications, walk-forward} \\"]
     for comparison, difference in differences.iterrows():
         if not comparison.endswith("- majority"):
-            label = comparison.replace("weekend added to extended session", r"$X^{\mathrm{we}}$ added to $X^{\mathrm{ext}}$")       # the notation of the paper
+            # The notation of the paper replaces the words of the result file.
+            label = comparison.replace("weekend added to extended session", r"$X^{\mathrm{we}}$ added to $X^{\mathrm{ext}}$")
             label = label.replace(" - ", " $-$ ")
             lines.append(f"\\multicolumn{{3}}{{l}}{{{label}}} & {difference['points']:+.1f} & {interval_text(difference)} \\\\")
     write_table("tab_specs", lines + [r"\bottomrule", r"\end{tabular}"])
@@ -200,16 +207,17 @@ def write_check_table():
         lines.append(f"{label} & {check['rows']:.0f} & {check['sign_agreement_%']:.1f} & {check['p_value']:.3f} \\\\")
     lines.append(f"Without 20 November 2026 & {without_largest['rows']:.0f} & {without_largest['value']:.1f} & {without_largest['p_value']:.3f} \\\\")
 
-    gains = read_results("check_gain_of_the_tokens.csv").set_index("data_choice")
+    gains = read_results("check_gain_of_the_tokens.csv").set_index("data_choice").rename(columns={"gain_points": "points"})
     fixed_effects = read_results("check_token_fixed_effects.csv")
     fixed_effects = fixed_effects[(fixed_effects["sample"] == "10 tokens") & (fixed_effects["evaluation"] == "walk-forward")].set_index("comparison")
+    token_stopped = gains.loc["Friday evening: the token stops at the last price of the share"]
     gain_checks = [
-        ("As in Table~\\ref{tab:specs}", gains.loc["as in the paper"].rename({"gain_points": "points"})),
+        ("As in Table~\\ref{tab:specs}", gains.loc["as in the paper"]),
         ("One constant per token", fixed_effects.loc["I + token effects - H + token effects"]),
-        ("Without the 7 weekends with no futures price", gains.loc["without the weekends that have no futures price"].rename({"gain_points": "points"})),
-        ("Bitcoin until Sunday 20:00", gains.loc["Bitcoin also followed until Sunday 20:00"].rename({"gain_points": "points"})),
-        ("Token stopped with the share on Friday", gains.loc["Friday evening: the token stops at the last price of the share"].rename({"gain_points": "points"})),
-        ("Without 20 November 2026", gains.loc["without the weekend that has the largest gaps"].rename({"gain_points": "points"})),
+        ("Without the 7 weekends with no futures price", gains.loc["without the weekends that have no futures price"]),
+        ("Bitcoin until Sunday 20:00", gains.loc["Bitcoin also followed until Sunday 20:00"]),
+        ("Token stopped with the share on Friday", token_stopped),
+        ("Without 20 November 2026", gains.loc["without the weekend that has the largest gaps"]),
     ]
     lines += [r"\midrule", r"Gain of the tokens, I $-$ H, walk-forward & Predictions & Gain (points) & 95\% interval \\", r"\midrule"]
     for label, check in gain_checks:
@@ -218,6 +226,7 @@ def write_check_table():
 
 
 def write_method_table():
+    # One row per method of the course, with its accuracy on the two evaluations and its two probability scores.
     accuracies = read_results("course_methods_accuracy.csv").set_index(["comparison", "evaluation"])["points"]
     scores = read_results("course_methods_probability_scores.csv").set_index(["comparison", "evaluation"])["value"]
     lines = [r"\begin{tabular}{lrrrr}", r"\toprule",

@@ -21,6 +21,7 @@ SHARES_AND_FUNDS = list(SHARE_OF_TOKEN.values()) + list(FUND_OF_ETF_TOKEN.values
 
 
 def start_from_frozen_files():
+    # The first download starts from a copy of the frozen files. They stay untouched, and no old weekend is lost.
     if not os.path.exists(LIVE_DATA_FOLDER):
         shutil.copytree(FROZEN_DATA_FOLDER, LIVE_DATA_FOLDER)
         print(f"Copied {FROZEN_DATA_FOLDER}/ to {LIVE_DATA_FOLDER}/ as a starting point")
@@ -37,7 +38,8 @@ def add_new_hours(new_prices, file_name):
 
 def download_bybit_token(token):
     # Bybit returns at most 1000 hourly candles per request, the newest first.
-    # We therefore ask again and again for the 1000 hours before the oldest one received.       # <- AI (Claude): paging through the API
+    # We ask again and again for the 1000 hours before the oldest one received.     # <- AI (Claude): the only way to get the full history
+    # Documentation of the API: https://bybit-exchange.github.io/docs/v5/market/kline
     candles = []
     request = {"category": "spot", "symbol": token, "interval": "60", "limit": 1000}
     while True:
@@ -55,12 +57,14 @@ def download_bybit_token(token):
 
 def download_kraken_token(token):
     # Kraken only keeps the last 720 hourly candles, which is too short for this project.
-    # We download every trade since the listing instead, and build the hourly candles ourselves.  # <- AI (Claude): way around the 720 hours
+    # We download every trade since the listing and build the hourly candles ourselves.     # <- AI (Claude): way around the 720 hours
+    # Documentation of the API: https://docs.kraken.com/api/docs/rest-api/get-recent-trades
     trades = []
     request = {"pair": f"{token}/USD", "since": 0, "asset_class": "tokenized_asset"}
     while True:
         answer = requests.get("https://api.kraken.com/0/public/Trades", params=request, timeout=60).json()["result"]
-        page = answer[next(key for key in answer if key != "last")]
+        pair_name = [key for key in answer if key != "last"][0]     # the answer has two parts, the trades of the pair and "last"
+        page = answer[pair_name]
         trades += page
         if len(page) < 1000:                        # a short page means that we reached the present
             break
@@ -85,15 +89,16 @@ def download_tokens():
 
 
 def download_yahoo_hours(ticker, with_extended_session=False):
-    # Course, Lecture 4 (Stock_prediction_ML_Lecture4): yfinance. Yahoo Finance keeps two years (730 days) of hourly prices.
+    # Course, Lecture 4 (Stock_prediction_ML_Lecture4.ipynb): prices from Yahoo Finance with yfinance.
+    # The course takes daily prices. We take hourly prices, which Yahoo Finance only keeps for two years (730 days).
     prices = yf.Ticker(ticker).history(period="730d", interval="1h", prepost=with_extended_session)
     utc_times = pd.to_datetime(prices.index, utc=True)
-    prices["time"] = (utc_times - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta(seconds=1)
+    prices["time"] = (utc_times - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta(seconds=1)      # Unix seconds, as on Bybit
     return prices[["time", "Open", "High", "Low", "Close", "Volume"]]
 
 
 def download_event_dates(share):
-    # Earnings releases and ex-dividend dates: the gap of those days is mechanical, so stage 3 leaves them out.
+    # Earnings releases and ex-dividend dates. The proposal leaves these days out (see load_clean_sample in shared_functions.py).
     ticker = yf.Ticker(share)
     earnings_dates = ticker.get_earnings_dates(limit=24)
     events = []

@@ -186,7 +186,8 @@ Whatever they show, the main conclusions rest on the tests of sections 3 and 4.
 1. Logistic regression: precision 61.9%, recall 71.4%, AUC 0.695. It is right in 50.9% of the smallest third of the gaps and 70.9% of the largest third, and in 79.1% of its most confident forecasts.
 2. Slope of the gap on `X_we`: 0.69 [0.22, 1.29], and 0.50 [0.24, 0.76] without the 1% largest gaps. With the eight predictors: 0.45 [0.16, 0.80] and 0.37 [0.14, 0.63].
    Out of sample, the R squared is 7.1% [-18.5, 15.2] with `X_we` alone, 31.0% with public information and 31.8% with public information and the tokens.
-3. An agreement of 58.1% is found in 83% of the simulations, and one of 56.4%, close to the 56.3% observed for `X_we`, in 62%.
+3. An agreement of 58.2% is found in 82% of the simulations, and one of 56.7%, close to the 56.3% observed for `X_we`, in 65%.
+   (Corrected on 27 December 2026. The first version counted the 23 empty cells of the table as correct forecasts, and gave 58.1% in 83% and 56.4% in 62%.)
 4. Walk-forward accuracy: k nearest neighbours 61.5%, bagging 55.5%, neural network 62.4%, against 61.5% for the logistic regression. No difference is significant.
 5. The BIC prefers three groups of 58, 8 and 2 weekends. Two of them are below the limit of 10 weekends, so the groups are not interpreted.
 

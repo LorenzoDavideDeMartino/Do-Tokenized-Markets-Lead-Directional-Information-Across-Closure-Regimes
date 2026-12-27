@@ -4,7 +4,8 @@
 # To analyse fresh prices instead, set USE_LIVE_DATA = True in code/settings.py. The results then go to results_live/.
 #
 # Each stage is a separate script that reads what the previous one wrote. If a stage fails, the run stops there.
-# The terminal shows the main tables only. The full output of every stage is in run_log.txt, and a script that is run alone, for example python code/3_test_token_signal.py, prints all its tables.
+# The terminal shows the main tables only, and run_log.txt keeps the full output of every stage.
+# A script that is run alone, for example python code/3_test_token_signal.py, prints all its tables.
 
 import subprocess
 import sys
@@ -14,6 +15,7 @@ import pandas as pd
 
 sys.path.append("code")
 from settings import RESULTS_FOLDER, USE_LIVE_DATA
+from shared_functions import read_results
 
 STAGES = [
     ("2. Build the panel", "code/2_build_panel.py"),
@@ -26,25 +28,21 @@ if USE_LIVE_DATA:
     STAGES.insert(0, ("1. Download fresh prices (about 8 minutes)", "code/1_download_data.py"))
 
 
-# The tables shown in the terminal. They are read from the result files, so nothing is computed here.
-def read_result(name):
-    return pd.read_csv(f"{RESULTS_FOLDER}/{name}.csv")
-
-
+# The functions below print the main tables. They read the result files, so nothing is computed here.
 def show_table(title, table):
     print(f"\n{title}")
     print(table.to_string(index=False, na_rep="-"))
 
 
 def show_token_signal():
-    windows = read_result("sign_agreement_by_window")
+    windows = read_results("sign_agreement_by_window.csv")
     windows = windows[windows["role"] != "descriptive"]
     show_table("Sign agreement with the gap (%)", windows.drop(columns="role"))
 
-    models = read_result("logistic_accuracy_walk_forward")
+    models = read_results("logistic_accuracy_walk_forward.csv")
     show_table("Logistic regressions, walk-forward", models[["specification", "description", "accuracy_%", "edge_points"]])
 
-    differences = read_result("logistic_accuracy_differences")
+    differences = read_results("logistic_accuracy_differences.csv")
     between_models = ~differences["comparison"].str.contains("majority")
     differences = differences[(differences["evaluation"] == "walk-forward") & between_models]
     show_table("What each group of predictors adds, in points of accuracy",
@@ -52,9 +50,9 @@ def show_token_signal():
 
 
 def show_course_methods():
-    accuracies = read_result("course_methods_accuracy")
+    accuracies = read_results("course_methods_accuracy.csv")
     accuracies = accuracies[(accuracies["evaluation"] == "walk-forward") & accuracies["comparison"].str.endswith(" accuracy")]
-    scores = read_result("course_methods_probability_scores")
+    scores = read_results("course_methods_probability_scores.csv")
     scores = scores[scores["evaluation"] == "walk-forward"].set_index("comparison")["value"]
 
     methods = accuracies["comparison"].str.replace(" accuracy", "")
@@ -66,18 +64,19 @@ def show_course_methods():
 
 
 def show_complementary_analyses():
-    errors = read_result("classification_scores")
+    errors = read_results("classification_scores.csv")
     show_table("Errors of the logistic regression, walk-forward", errors[errors["model"] == "logistic"])
 
-    slopes = read_result("pass_through_slopes")
+    slopes = read_results("pass_through_slopes.csv")
     slopes = slopes[(slopes["sample"] == "all rows") & (slopes["predictor"] == "token_return_weekend")]
     show_table("Size of the gap: slope of the weekend return of the token",
                slopes[["regression", "slope", "interval_low", "interval_high"]])
 
-    show_table("Size of the gap: out-of-sample R squared", read_result("pass_through_out_of_sample").drop(columns="weekends"))
+    show_table("Size of the gap: out-of-sample R squared", read_results("pass_through_out_of_sample.csv").drop(columns="weekends"))
 
 
 def show_main_results(script, output):
+    # What the terminal shows once a stage has finished.
     if script == "code/3_test_token_signal.py":
         print(output.strip().split("\n\n")[0])          # the first lines: how the sample is cleaned
         show_token_signal()
@@ -89,8 +88,7 @@ def show_main_results(script, output):
         print(output.strip().split("\n")[-1])           # the last line: what was written
 
 
-
-# Run the stages
+# Run the stages. A stage that fails stops everything, so that no old result is mistaken for a new one.
 with open("run_log.txt", "w", encoding="utf-8") as log:
     for title, script in STAGES:
         print(f"\n{title}", flush=True)

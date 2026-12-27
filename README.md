@@ -123,6 +123,6 @@ The template provides the SIAM class files that `main.tex` needs.
 The code was drafted with Claude (Anthropic) at the author's request, and Claude also helped with the text. DeepL translated text during the writing of the paper. The appendix of the paper declares this use.
 Three marks in the code show where an idea comes from:
 
-- `# Course, Lecture N`: the method follows the material of that lecture, named on the line
-- `# <- AI (Claude)`: a technique or a safeguard proposed by Claude that is not in the course, with the reason for it
+- `# Course, Lecture N`: the method is taught in the course file named on the line, and the comment says what is different here
+- `# <- AI (Claude)`: an idea proposed by Claude that is not in the course, with the reason for it
 - `# <- TA`: a check asked by the teaching assistant
