@@ -17,7 +17,7 @@ from sklearn.preprocessing import StandardScaler
 
 from settings import RESULTS_FOLDER, RANDOM_SEED, NUMBER_OF_CORES
 from shared_functions import (load_clean_sample, train_test_splits, split_rows, one_row_per_weekend, permutation_p_value, permutation_test_by_weekend,
-                              draw_weekends, weekend_with_the_largest_gaps)
+                              draw_weekends, weekend_with_the_largest_gaps, show_and_save)
 
 OUTCOME = "gap_is_positive"
 PUBLIC_INFORMATION = ["bitcoin_return_weekend", "usdt_return_weekend", "sp500_futures_return_sunday", "nasdaq_futures_return_sunday",
@@ -101,7 +101,7 @@ def pass_through_table(sample):
 def pass_through_with_own_bitcoin_slopes(sample):
     # The regressions above give every share the same link with Bitcoin, although COIN follows it much more closely than MCD.
     # Here each share has its own constant and its own Bitcoin slope, so this difference cannot be mistaken for information in the token.
-    # Added after an independent review.      # <- AI (Claude)
+    # Added after a review by Claude.      # <- AI (Claude)
     is_token = pd.get_dummies(sample["token"]).astype(float)
     bitcoin_by_token = is_token.mul(sample["bitcoin_return_weekend"], axis=0).add_prefix("bitcoin_")
     own_constants = is_token.iloc[:, 1:]                # the first token is the reference
@@ -228,12 +228,6 @@ def types_of_weekends(sample):
                       "sign_agreement_%": round(100 * test["observed"], 1), "expected_by_chance_%": round(100 * test["expected_by_chance"], 1),
                       "p_value": round(test["p_value"], 4)})
     return bic_table, pd.DataFrame(table)
-
-
-def show_and_save(table, title, file_name):
-    print(f"\n{title}")
-    print(table.to_string(index=False))
-    table.to_csv(f"{RESULTS_FOLDER}/{file_name}", index=False)
 
 
 def main():

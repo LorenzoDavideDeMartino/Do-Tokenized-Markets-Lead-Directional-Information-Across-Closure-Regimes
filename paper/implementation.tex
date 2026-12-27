@@ -7,10 +7,11 @@ The code is written in Python 3.11 with pandas, numpy, scikit-learn 1.9 and matp
 command, \texttt{python run\_all.py}, rebuilds every result in about six minutes, from raw files
 frozen on 11 December 2026.
 
-The logistic regressions have a negligible penalty ($C = 1000$), which keeps the fit stable. All the other settings are chosen by five-fold cross-validation inside the training
-weekends. The folds are made of whole weekends (\texttt{GroupKFold}), so a weekend
+The logistic regressions have a negligible penalty ($C = 1000$), which keeps the fit stable. The penalties, the size of the trees, the settings of AdaBoost and the number of neighbours
+are chosen by five-fold cross-validation inside the training weekends. The folds are made of whole weekends (\texttt{GroupKFold}), so a weekend
 never sits on both sides of a split. LASSO and ridge are
-tuned on the log-loss and the other models on the Brier score. Every random draw uses the seed 20261220.
+tuned on the log-loss and the other models on the Brier score. The Gaussian process sets its kernel by
+maximum likelihood. The 100 bagged trees and the eight neurons are fixed. Every random draw uses the seed 20261220.
 
 I checked the permutation test (Listing~\ref{lst:permutation} in Appendix~\ref{sec:repository})
 on 1{,}000 simulated samples without any link. It rejects in 5.8\% of them, close to the 5\%

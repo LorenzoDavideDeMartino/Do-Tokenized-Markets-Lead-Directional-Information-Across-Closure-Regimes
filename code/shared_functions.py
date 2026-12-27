@@ -1,4 +1,4 @@
-# Functions used by several scripts: the clean sample, the logistic regression, the out-of-sample splits and the two resampling tests.
+# Functions used by several scripts: the clean sample, the logistic regression, the out-of-sample splits, the two resampling tests, and the reading and writing of the results.
 #
 # They live here so that every script uses exactly the same sample, the same splits and the same tests (Requirement 4.9).
 
@@ -138,3 +138,13 @@ def bootstrap_accuracy_differences(forecasts, comparisons):
         table.append({"comparison": label, "points": round(100 * difference, 1), "interval_low": round(100 * low, 1),
                       "interval_high": round(100 * high, 1), "predictions": int(rows_per_weekend.sum()), "weekends": len(weekends)})
     return pd.DataFrame(table)
+
+
+def show_and_save(table, title, file_name):
+    print(f"\n{title}")
+    print(table.to_string(index=False))
+    table.to_csv(f"{RESULTS_FOLDER}/{file_name}", index=False)
+
+
+def read_results(file_name):
+    return pd.read_csv(f"{RESULTS_FOLDER}/{file_name}")

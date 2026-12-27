@@ -63,7 +63,7 @@ def share_after_hours(share_candles, friday):
 
 def futures_prices_are_missing(public_candles, sunday_18h, sunday_20h):
     # On a few Sundays the file has no futures price between 18:00 and 20:00. The return is then exactly 0, because both ends use Friday's price.
-    # This column marks these weekends, and stage 3 repeats the main comparison without them.      # <- AI (Claude): found by an independent review
+    # This column marks these weekends, and stage 3 repeats the main comparison without them.      # <- AI (Claude): found in its review
     def has_no_price(candles):
         return not ((candles["start"] >= sunday_18h) & (candles["end"] <= sunday_20h)).any()
     return has_no_price(public_candles["ES=F"]) or has_no_price(public_candles["NQ=F"])

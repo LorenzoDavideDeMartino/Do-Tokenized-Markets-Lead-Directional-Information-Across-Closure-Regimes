@@ -34,7 +34,7 @@ from sklearn.tree import DecisionTreeClassifier, export_text
 
 from settings import RESULTS_FOLDER, RANDOM_SEED, NUMBER_OF_CORES
 from shared_functions import (load_clean_sample, make_logistic_regression, majority_class, train_test_splits, split_rows, accuracy,
-                              one_row_per_weekend, permutation_test_by_weekend, bootstrap_accuracy_differences, draw_weekends)
+                              one_row_per_weekend, permutation_test_by_weekend, bootstrap_accuracy_differences, draw_weekends, show_and_save)
 
 PREDICTORS = ["token_return_extended_session", "token_return_weekend", "bitcoin_return_weekend", "usdt_return_weekend",
               "token_return_sunday_evening", "sp500_futures_return_sunday", "nasdaq_futures_return_sunday", "share_return_after_hours"]
@@ -269,12 +269,6 @@ def agreement_by_size_of_move(sample):
                           "median_size_of_move_%": round(100 * float(rows[window].abs().median()), 2),
                           "sign_agreement_%": round(100 * test["observed"], 1), "p_value": round(test["p_value"], 4)})
     return pd.DataFrame(table)
-
-
-def show_and_save(table, title, file_name):
-    print(f"\n{title}")
-    print(table.to_string(index=False))
-    table.to_csv(f"{RESULTS_FOLDER}/{file_name}", index=False)
 
 
 def main():

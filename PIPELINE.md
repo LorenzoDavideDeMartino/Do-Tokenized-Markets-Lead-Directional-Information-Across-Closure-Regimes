@@ -33,7 +33,7 @@ The code uses full names. The paper uses a short notation, because it has to fit
 | `price_age_friday_20h`, `price_age_sunday_18h` | | hours since the last trade of the token at the two ends of the pure weekend |
 | `bitcoin_return_sunday_evening` | | return of Bitcoin, Sunday 18:00 to 20:00 (used only in a check) |
 | `futures_prices_missing` | | true if the file has no futures price on Sunday from 18:00 to 20:00 |
-| `share_last_price_hour` | | hour of the share's last price on Friday evening (20, or 19 in winter) |
+| `share_last_price_hour` | | hour of the share's last price on Friday evening (20, mostly 19 in winter, rarely 17) |
 | `token_return_until_share_stops` | | token return, Friday 16:00 to that hour (used only in a check) |
 | `weekend_value_traded` | | value traded over the pure weekend, in USDT on Bybit and in US dollars on Kraken |
 
@@ -106,7 +106,7 @@ The outcome `gap_is_positive` is 1 in 52.7% of the rows.
    - Liquidity -> `check_liquidity.csv`. The permutation test of the pure weekend on the rows whose two prices come from a trade in the last hour, without the 20% least traded weekends of each token, and in each third of value traded (weekends ranked within each token).
    - ETF tokens -> `check_etf_tokens.csv`. The same test on the thirteen assets together, the three ETF tokens together and each one alone.
 
-10. **Checks added after an independent review** (24 December 2026).
+10. **Checks added after a review by Claude** (24 December 2026).
    - Gain of the tokens -> `check_gain_of_the_tokens.csv`. H and I in the walk-forward again, with one data choice changed at a time: without the weekends that have no futures price, with Bitcoin also followed from Sunday 18:00 to 20:00, with the token stopped on Friday at the last price of the share, and without the weekend that has the largest gaps (added on 26 December 2026).
    - Pure weekend over time -> `check_weekend_agreement_over_time.csv`. The permutation test on the first 34 weekends, on the last 34 (those predicted in the walk-forward) and without the weekends that have no futures price. The cut in two halves is exploratory.
 11. **The sample in numbers** -> `sample_description.csv`. The medians, the correlation and the counts quoted in the data section of the paper.
@@ -129,7 +129,7 @@ Decided on 24 December 2026, after the results above had been read, and written 
 
 1. **Classification scores** -> `classification_scores.csv`. For each model, on the 330 walk-forward forecasts: the four cells of the confusion matrix (the positive class is a rise), precision, recall, F1 and AUC.
 2. **Errors of the logistic regression** -> `logistic_errors_by_group.csv`. Accuracy of the model with eight predictors by size of the gap (thirds), by direction, by confidence (thirds of the distance between the probability and 50%) and by token, with a bootstrap interval over weekends.
-3. **Size of the gap** -> `pass_through_slopes.csv`. Linear regressions of the gap (not of its sign) on the token returns, then with public information, on all rows and without the 1% largest gaps. The intervals come from the bootstrap over weekends: each sample of weekends gives new slopes. In `pass_through_own_bitcoin_slopes.csv`, each share also has its own constant and its own Bitcoin slope (added after the independent review).
+3. **Size of the gap** -> `pass_through_slopes.csv`. Linear regressions of the gap (not of its sign) on the token returns, then with public information, on all rows and without the 1% largest gaps. The intervals come from the bootstrap over weekends: each sample of weekends gives new slopes. In `pass_through_own_bitcoin_slopes.csv`, each share also has its own constant and its own Bitcoin slope (added after the review by Claude).
 4. **Size of the gap, out of sample** -> `pass_through_out_of_sample.csv`. In the walk-forward, 1 - (sum of squared errors of the regression) / (sum of squared errors of the average past gap).
 5. **Without the weekend that has the largest gaps** -> `check_without_largest_weekend.csv`. A regression minimises squared errors, so one date with very large gaps can decide the slope and the R squared. The weekend of 20 November 2026 is such a date (NVDA opened 33% higher). The sign agreement, the slopes and the out-of-sample R squared are computed with all the weekends, then without this one. The date is found by the code: it has the largest average size of the gaps. Added on 26 December 2026, after all the results had been read.
 6. **Power of the permutation test** -> `power_of_permutation_test.csv`. For each strength b, 1000 artificial samples: signal = b x real gap + real token returns of another weekend, both in standard deviations. The table gives the average sign agreement and the share of samples in which the permutation test (1000 shuffles) has a p-value below 5%.

@@ -12,9 +12,9 @@ the exclusions, the specifications and the methods.
 \item \emph{Code.} It drafted the scripts and the four notebooks at the author's request. The mark
 \texttt{<- AI (Claude)} shows the techniques that it proposed and that are not in the course, such as
 the permutation test, the bootstrap by date and the power simulation.
-\item \emph{Analyses.} It proposed the analyses of Section~\ref{sec:complements}, which the author
-approved before they were run. It also proposed the check without one weekend of Section~\ref{sec:size},
-which the author approved.
+\item \emph{Analyses.} It proposed specifications H and I, the check without one weekend of
+Section~\ref{sec:size}, and the analyses of Section~\ref{sec:complements}, except the three checks that
+answer comments on the proposal. The author approved them.
 \item \emph{Review.} It reviewed the analysis, the code and the paper, and reported errors. The author
 decided how to correct them. The main one, missing cells counted as errors in the permutation test,
 was confirmed on synthetic data first.
@@ -47,7 +47,7 @@ figures, \texttt{notebooks/} four notebooks that explain the steps with their
 results, and \texttt{paper/} this paper. \texttt{requirements.txt} lists the packages, \texttt{README.md}
 explains how to run each stage, and \texttt{PIPELINE.md} documents every
 transformation of the data and links the names of the code to the notation of this paper. The command \texttt{python run\_all.py}
-rebuilds every number, table and figure of the paper from the raw files.
+rebuilds every result, table and figure of the paper from the raw files.
 
 \begin{lstlisting}[float=htb,label=lst:permutation,caption={Permutation test by date, \eqref{eq:pvalue} (abridged from \texttt{code/shared\_functions.py}).}]
 signal = one_row_per_weekend(sample, signal_column).to_numpy()

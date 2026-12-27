@@ -28,7 +28,7 @@ Complementary analyses show that the weekend return is also related to the size 
 
 ## Quick start
 
-Python 3.10 or later. The results were produced with Python 3.11 and scikit-learn 1.9.
+Python 3.11 or later, and scikit-learn 1.8 or later. The results were produced with Python 3.11 and scikit-learn 1.9.
 
 ```
 pip install -r requirements.txt
@@ -48,7 +48,7 @@ Two stages give a scikit-learn warning, kept in `run_log.txt`. In stage 3, a sin
 | | |
 |---|---|
 | Downloaded on | 11 December 2026 (15 December 2026 for the three ETF tokens and their funds) |
-| First and last weekend used | Friday 11 July 2025 and Friday 4 December 2026 |
+| First and last weekend | Friday 11 July 2025 and Friday 4 December 2026 (the exclusions remove the first one, so the sample starts on 18 July 2025) |
 | Why they are frozen | anyone can check the numbers of the paper, and Yahoo Finance only keeps two years of hourly prices, so the first weekends will no longer be downloadable from the summer of 2027 |
 
 **To run the same analysis on fresh prices**, change one line of `code/settings.py` and run the project again:
@@ -70,7 +70,7 @@ The frozen data and the results of the paper are left untouched. The new numbers
 | `ctrl_*` | Yahoo Finance, through `yfinance` | hourly prices of the S&P 500 and Nasdaq-100 futures, Bitcoin and USDT |
 | `events.csv` | Yahoo Finance, through `yfinance` | earnings and ex-dividend dates |
 
-**Licence and terms of use.** All the data come from free, public endpoints that require no account.
+**Licence and terms of use.** All the data come from free, public endpoints that require no account. This repository gives no open licence on them.
 They are included in this repository only so that the results can be reproduced for academic assessment. They must not be redistributed for commercial use.
 They remain the property of their providers and are subject to their terms of use:
 [Bybit](https://www.bybit.com/en/terms-service/), [Kraken](https://www.kraken.com/legal) and [Yahoo](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html).
@@ -116,7 +116,7 @@ PIPELINE.md, analysis_plan.md    how the results are obtained, and what was plan
 ## Building the paper
 
 The paper uses the SIAM article class. Open the Overleaf template "Template for SIAM Journals" (Open as Template), upload the content of `paper/` and the `figures/` folder, and compile `main.tex`.
-Without the SIAM class files, `main.tex` falls back to the article class with the same text block, so that a draft compiles with any LaTeX installation.
+The template provides the SIAM class files that `main.tex` needs.
 
 ## Use of AI tools and of the course material
 

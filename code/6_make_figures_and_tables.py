@@ -19,7 +19,8 @@ matplotlib.use("Agg")       # draws into files, without opening a window
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from settings import RESULTS_FOLDER, FIGURES_FOLDER, TABLES_FOLDER
+from settings import FIGURES_FOLDER, TABLES_FOLDER
+from shared_functions import read_results
 
 os.makedirs(FIGURES_FOLDER, exist_ok=True)
 os.makedirs(TABLES_FOLDER, exist_ok=True)
@@ -54,10 +55,6 @@ LABEL_OF_WINDOW = {
 LABEL_OF_MODEL = {"majority": "Majority class", "logistic": "Logistic", "lasso": "LASSO", "ridge": "Ridge", "tree": "Tree",
                   "adaboost": "AdaBoost", "gaussian_process": "GPC", "nearest_neighbours": "kNN", "bagging": "Bagging",
                   "neural_network": "Neural network"}
-
-
-def read_results(file_name):
-    return pd.read_csv(f"{RESULTS_FOLDER}/{file_name}")
 
 
 def save_figure(figure, name):
@@ -144,7 +141,7 @@ def write_specification_table():
     differences = differences[differences["evaluation"] == "walk-forward"].set_index("comparison")
 
     lines = [r"\begin{tabular}{lrrrl}", r"\toprule",
-             r"Spec. & Test 80/20 (\%) & Walk-forward (\%) & Edge, walk-forward & 95\% interval \\", r"\midrule"]
+             r"Spec. & Test 80/20 (\%) & Walk-forward (\%) & Edge (points) & 95\% interval \\", r"\midrule"]
     for letter in test_part.index:
         edge = differences.loc[f"{letter} - majority"]
         lines.append(f"{letter} & {test_part.loc[letter, 'accuracy_%']:.1f} & {walk_forward.loc[letter, 'accuracy_%']:.1f} & "

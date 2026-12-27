@@ -22,20 +22,19 @@ Sections~\ref{sec:checks} to~\ref{sec:errors} test how solid these answers are.
 \label{sec:windows}
 
 Figure~\ref{fig:permutation} shows the sign agreement of each window. Each line starts at the
-agreement expected by chance and ends at the one observed. The longer the line, the stronger
-the link.
+agreement expected by chance and ends at the one observed.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.78\linewidth]{fig_permutation}
-\caption{Sign agreement with the gap, from chance (start) to the data (dot), with unadjusted $p$-values.}
+\caption{Sign agreement with the gap, from chance (start) to the data (dot), with unadjusted $p$-values. A longer line means a stronger link.}
 \label{fig:permutation}
 \end{figure}
 
 The pure-weekend return has the sign of the gap in 56.3\% of the cases, against 50.9\%
 expected by chance. Only 3.2\% of the shuffles do at least as well ($p = 0.032$). The
-extended-session return reaches 54.1\% ($p = 0.056$). But three windows were tested, and Holm's
-adjustment takes this into account. Both $p$-values then become 0.064. The evidence for the two
+extended-session return reaches 54.1\% ($p = 0.056$). But three main windows were tested ($\Xext$, $\Xwe$ and
+$X^{\mathrm{tot}}$), and Holm's adjustment takes this into account. Both $p$-values then become 0.064. The evidence for the two
 windows of the question is therefore weak.
 
 The pooled window, up to Sunday 20:00, is clearly significant (63.7\%, adjusted $p = 0.0003$).
@@ -46,7 +45,7 @@ time, and the token can follow them.
 
 Public information does at least as well as the tokens. Bitcoin agrees with the gap in 61.8\%
 of the cases over the pure weekend. The S\&P 500 futures agree in 63.7\% up to Sunday 20:00. Over
-the same hours, Bitcoin alone thus predicts the sign of the gaps better than the tokens do.
+the pure weekend, Bitcoin thus agrees with the gaps more often than the tokens do.
 
 No single token stands out. The best one, NVDAx, reaches 63.6\%. But the best of ten tokens is
 often high by luck alone, and its adjusted $p$-value is 0.195.
@@ -91,7 +90,7 @@ split was made after the results had been read.
 
 This is the most demanding test. An investor who waits for the open can already see Bitcoin, the
 futures and the share after hours. With these series only, specification H reaches 59.4\%. Adding the
-three token windows (I) raises the accuracy to 61.5\%. The gain is 2.1 points, or seven more correct
+token returns $\Xext$, $\Xwe$ and $\Xsun$ (I) raises the accuracy to 61.5\%. The gain is 2.1 points, or seven more correct
 predictions out of 330. Its interval goes from 0.0 to 4.8, so it is at the limit of what can be told
 from zero.
 
@@ -108,6 +107,9 @@ In the left columns, a pure-weekend gain of 1\% goes with a gap 0.69\% higher. T
 0.7 to 0.9\% found for perpetual futures~\cite{liyuan2026}. The slope falls to 0.45 with the seven
 other predictors. It falls to 0.26 when each share also has its own constant and its own link with
 Bitcoin. A part of the first slope is therefore a common move with the crypto market.
+In the regression with all eight predictors, the extended-session return has a slope of 0.46, with an
+interval from $-0.14$ to 1.02. For the size of the gap, the data cannot exclude that Friday evening
+adds something too.
 
 \begin{table}[!htbp]
 \scriptsize
@@ -176,7 +178,7 @@ McDonald's, both as a token and as a share. Removing a simple average leaves thi
 data. When each token's own sensitivity is removed, the agreement falls to 52.7\% ($p = 0.13$). A
 large part of the specific agreement is thus a difference in sensitivity, not news about the firm.
 
-The gap is not an overreaction either. The share moves against its gap during the reopening day in
+The gap does not look like an overreaction either. The share moves against its gap during the reopening day in
 49.9\% of the cases, which is a coin flip.
 
 \subsection{More flexible methods}
@@ -196,7 +198,7 @@ specification I.
 over the logistic regression is 1.5 points, with an interval from $-0.6$ to $+3.9$. The best of nine
 methods is also partly lucky. LASSO is useful for another reason, since it removes weak predictors. It
 keeps the pure-weekend return in 74\% of the 34 windows and the extended-session return in none. This
-agrees with Section~\ref{sec:nested}: on Friday evening, the token has nothing to add.
+agrees with Section~\ref{sec:nested}: on Friday evening, the token adds nothing that these data can detect.
 
 \emph{Flexibility does not help.} The tree uses a single rule, on Bitcoin, and does no better than the
 majority class. Bagging and AdaBoost stay below 57\%. The nearest neighbours, the neural network and
@@ -207,8 +209,7 @@ either. It makes groups of 58, 8 and 2 weekends, so almost all of them are in on
 \subsection{Errors of the model and power of the test}
 \label{sec:errors}
 
-\emph{The model is too optimistic.} It finds 125 of the 175 rises, but only 78 of the 155 falls. It
-learned on weekends in which most gaps were positive.
+\emph{The model is too optimistic.} It finds 125 of the 175 rises, but only 78 of the 155 falls.
 
 \emph{Its errors are mostly on small gaps.} It is right in 50.9\% of the cases for the smallest third of
 the gaps and in 70.9\% for the largest. A gap close to zero is almost a coin flip, and a mistake there

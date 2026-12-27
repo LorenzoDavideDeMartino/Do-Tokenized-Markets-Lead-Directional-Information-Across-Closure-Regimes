@@ -6,17 +6,17 @@
 #   Step 4. 95% intervals of the accuracy differences.
 #   Step 5. Two rival explanations: the common mood of the weekend, and a gap that reverses during the day.
 #   Step 6. Three checks asked by the teaching assistant: token fixed effects, liquidity, and the ETF tokens.
-#   Step 7. Checks added after an independent review: the gain of the tokens with other data choices, and the two halves of the sample.
+#   Step 7. Checks added after a review by Claude: the gain of the tokens with other data choices, and the two halves of the sample.
 #
 # Reads results/panel.csv and writes twelve tables in results/ (the name of each file is in main(), at the end).
 
 import numpy as np
 import pandas as pd
 
-from settings import RESULTS_FOLDER, RANDOM_SEED, NUMBER_OF_DRAWS
+from settings import RANDOM_SEED, NUMBER_OF_DRAWS
 from shared_functions import (load_clean_sample, make_logistic_regression, majority_class, train_test_splits, split_rows, accuracy,
                               sign_agreement, permutation_p_value, one_row_per_weekend, permutation_test_by_weekend,
-                              bootstrap_accuracy_differences, weekend_with_the_largest_gaps)
+                              bootstrap_accuracy_differences, weekend_with_the_largest_gaps, show_and_save)
 
 # The windows and benchmarks of step 1, with their role. Only the three main windows are adjusted for multiple testing.
 ROLE_OF_WINDOW = {
@@ -76,7 +76,7 @@ COMPARISONS = [
 
 def holm_adjustment(p_values):
     # Testing three windows gives three chances to be lucky. Holm multiplies the smallest p-value by 3, the next one by 2 and the last one by 1.
-    # An adjusted p-value is never smaller than the one before it.      # <- AI (Claude): added after an independent review of the first results
+    # An adjusted p-value is never smaller than the one before it.      # <- AI (Claude): added after its review of the first results
     sorted_p_values = p_values.sort_values()
     multipliers = np.arange(len(sorted_p_values), 0, -1)
     adjusted = (sorted_p_values * multipliers).clip(upper=1.0).cummax()
@@ -234,7 +234,7 @@ def check_etf_tokens(sample_with_etfs):
 
 
 def check_gain_of_the_tokens(sample):
-    # How solid is the gain of the tokens over public information (I - H)? We change one data choice at a time.     # <- AI (Claude): independent review
+    # How solid is the gain of the tokens over public information (I - H)? We change one data choice at a time.     # <- AI (Claude): added after its review
     H, I = SPECIFICATIONS["H"], SPECIFICATIONS["I"]
     bitcoin_sunday = ["bitcoin_return_sunday_evening"]
     without_largest_weekend = sample[sample["friday"] != weekend_with_the_largest_gaps(sample)]      # 20 November 2026, explained in stage 5
@@ -258,7 +258,7 @@ def check_gain_of_the_tokens(sample):
 
 
 def check_weekend_agreement_over_time(sample):
-    # Is the agreement of the pure weekend the same all along? The cut is the start of the walk-forward.     # <- AI (Claude): independent review
+    # Is the agreement of the pure weekend the same all along? The cut is the start of the walk-forward.     # <- AI (Claude): added after its review
     # This cut was made after the results had been read, so it is exploratory.
     first_predicted_weekend = train_test_splits(sample["friday"].unique(), "walk-forward")[0][1][0]
     is_first_half = sample["friday"] < first_predicted_weekend
@@ -284,12 +284,6 @@ def describe_sample(sample):
         ("weekends without a futures price on Sunday evening", sample.loc[sample["futures_prices_missing"], "friday"].nunique()),
         ("rows whose share price stops before 20:00 on Friday", int((sample["share_last_price_hour"] < 20).sum())),
     ], columns=["number", "value"])
-
-
-def show_and_save(table, title, file_name):
-    print(f"\n{title}")
-    print(table.to_string(index=False))
-    table.to_csv(f"{RESULTS_FOLDER}/{file_name}", index=False)
 
 
 def main():

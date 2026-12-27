@@ -103,8 +103,8 @@ public information available before the reopening, `btc_we`, `usdt_we`,
 `es_sun`, `nq_sun` and `stock_ext`, and (I) is (H) plus the three token windows
 `X_ext`, `X_we` and `X_sun`. I − H measures what the tokens add to public
 information. It follows from the question (do tokens lead, or relay what other
-markets already show?), but it was added after an independent review of the
-results (12 December 2026), so it is reported as such. The permutation test is
+markets already show?), but it was added after a review of the results by Claude
+(12 December 2026), so it is reported as such. The permutation test is
 also run on `btc_we`, `es_sun`, `nq_sun` and `stock_ext`, as benchmarks for the
 token windows.
 
@@ -122,7 +122,7 @@ token windows.
   the token's move, in `results/sign_agreement_by_move_size.csv`. This table is exploratory,
   since five groups are looked at.
 
-**Added after the independent review of 12 December 2026** (coded in
+**Added after Claude's review of 12 December 2026** (coded in
 `code/4_compare_course_methods.py`, results read after they were run):
 
 - Gaussian process classification (Lecture 10), RBF kernel set by the marginal
@@ -212,7 +212,7 @@ Two measures are used, and they are not interchangeable:
   permutation distribution of the maximum sign agreement across the ten tokens
   (10,000 draws, Westfall and Young). This corrects for testing ten tokens at
   once. The raw agreement is used, not a studentised one, because every token
-  has 65 to 71 weekends.
+  has 62 to 68 weekends after the exclusions.
 - Every permutation p-value is computed as (k + 1) / (n + 1), counting the
   observed value as one of the draws, so it is never exactly zero. With 10,000
   draws the smallest possible p-value is about 0.0001.
@@ -266,7 +266,7 @@ Two measures are used, and they are not interchangeable:
 | Original plan | What the code does | Why |
 |---|---|---|
 | 65 weekends | 71 weekends, data to 11 December 2026 | Data updated during the project. |
-| Sealed holdout, run once | No sealed holdout, every weekend analysed | Decision of the author. The 20% test part had already been seen. |
+| Sealed holdout, run once | No sealed holdout, every weekend analysed | Decision of the author. Most of the 20% test part had already been seen. The five newest weekends (6 November to 4 December 2026) were set aside on 11 December 2026 without being looked at, then added the same day to use all the data. Specifications E to I and the other methods of the course were added after that. |
 | A success criterion based on the edge of (B) | Dropped | (B) alone does not beat the majority class, so a criterion expressed as a share of its edge has no meaning. |
 | Exclusion of windows with fewer than 20 trades | Removed | The hourly candles carry no trade count, so the rule could never apply. Windows with fewer than 3 active candles (`MIN_HOURS_WITH_TRADES`) are dropped instead. None is, since the least active window has 7. |
 | Exclusion of the first 10 sessions after a token's listing | Coded on 11 December 2026 (`MIN_SESSIONS_SINCE_LISTING`) | Applied as planned. 12 observations. The permutation p-value of `X_we` moves from 0.0285 to 0.0322. |
@@ -279,6 +279,6 @@ Two measures are used, and they are not interchangeable:
 | One model per asset, as a check (teaching assistant) | Pooled model, per-token results as a check, plus token fixed effects | Already the design. Fixed effects added as a check. |
 | Liquidity: volumes and bid-ask spreads (teaching assistant) | Age of the weekend prices and value traded | Bybit's free data hold no bid-ask quotes. |
 | Methods of the approved proposal | See section 3 (planned) and section 6 (ruled out) | Each method kept answers a question of the paper. |
-| No check of the public series | Three checks of I − H, the two halves of the sample, and one Bitcoin slope per share (24 December 2026) | Added after an independent review, with all the results known. It found that Yahoo has no futures price on 7 Sundays. I − H falls from +2.1 to +0.3 without them, so the paper calls this gain fragile. The halves are exploratory. |
+| No check of the public series | Three checks of I − H, the two halves of the sample, and one Bitcoin slope per share (24 December 2026) | Added after a review by Claude, with all the results known. It found that Yahoo has no futures price on 7 Sundays. I − H falls from +2.1 to +0.3 without them, so the paper calls this gain fragile. The halves are exploratory. |
 | No check of one extreme weekend | The size results, the agreement and I − H without 20 November 2026 (26 December 2026) | Added with all the results known. A squared error gives one date with very large gaps a very large weight. The slope of `X_we` falls from 0.69 to 0.43 and the out-of-sample R squared of H from 31.0% to 14.7%. The agreement hardly moves (56.3% to 55.6%). The weekend stays in the main sample. |
 | Weekend against weekday overnight | Extended session against pure weekend | The comparison inside the closure is where the question is new. |
